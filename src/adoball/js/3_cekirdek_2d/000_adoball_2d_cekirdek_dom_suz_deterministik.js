@@ -302,7 +302,10 @@
         AV_LOOSE: 1,
         // AV_TLF: takım talimatı dengesi (v192). Savunma çizgisi/mentalite kayması ceza sahası önünde de tam uygulanıyordu: "geride savun" hattı kaleye 7 m'ye indiriyor, ofsayt çizgisi
         //   de indiği için rakip santrfor kale ağzında serbest kalıyordu (maç başı şutu 4,8 → 10,3); "önde savun" aynı yerde arkada boşluk açıyordu. Şimdi kayma top kaleye yaklaştıkça söner
-        //   (AV_TL0 m'de 0 → AV_TL0+AV_TL1 m'de tam). Boşluk artık konumla doğduğu için şut kalitesi çarpanları da küçültülür (AV_TLQ), genişlikte orta ısrarı yarıya iner (AV_TLW). 0 = eski davranış; talimatsız takımda fark yok.
+        //   (AV_TL0 m'de 0 → AV_TL0+AV_TL1 m'de tam) ve toplam kayma AV_TLK ile küçülür; düşük baskı da kendi kalesi önünde müdahaleyi azaltmaz. Geride/dizili savunmanın şut kalitesine etkisi fiziksel şutta yutuluyordu: vuruş sapması olarak geri geldi (AV_TLN). Genişlikte orta ısrarı ve açılma yarıya iner (AV_TLW, AV_TLY).
+        //   Hat geri çekilince markajcı stoper, hattın önünde kalan adamına hattın indiği kadar çıkabilir (AV_TLS; eskiden en çok 1 m: santrfor hatla ön libero arasında boş kalıyordu).
+        //   Önde/hücumda top kaybının kontra payı (AV_TLC), önde hatta karşı koşu artışı (AV_TLR) ve yüksek baskıda aşılanın dengesizlik süresi (AV_TLU) da aynı nedenle küçülür. 
+        //   Eski bitiricilik ayarı (AV_SSD .17) bu çarpıklıkla yapılmıştı; açık veriye göre (isabet %33, takım başına 1,30 gol) .145 oldu. 0 = eski davranış.
         AV_TLF: 1,
         AV_HL: 1      // canlı mod (005) önemli anlar: gerçek xG ile net fırsat eşiği .15, korner ve 28 m içi serbest vuruş da an (motoru etkilemez)
     };
@@ -433,7 +436,10 @@
             return r;
         }
         function tacOf(tm) { return TAC_ON ? S.teams[tm].tac : TAC0; }
-        function tacFade(tm) { return AV_TLF ? clamp((Math.abs(B.x - ownGoalX(tm)) - avp('AV_TL0', 18)) / avp('AV_TL1', 24), 0, 1) : 1; }      // [v192] AV_TLF: çizgi/mentalite kaymasının kaleye yaklaşınca sönmesi
+        function tacFade(tm) { return AV_TLF ? clamp((Math.abs(B.x - ownGoalX(tm)) - avp('AV_TL0', 30)) / avp('AV_TL1', 30), 0, 1) : 1; }
+        function tacShift(tm) { var tc = tacOf(tm), v = avp('AV_SLN', 4) * tc.line + MT_D * tc.ment; return AV_TLF ? v * avp('AV_TLK', .7) * tacFade(tm) : v; }      // savunma hattının talimatla kayması (m)
+        function tacPr(tm) { var v = tacOf(tm).press; return AV_TLF && v < 0 ? v * tacFade(tm) : v; }      // düşük baskı yalnız önde baskı yapmamaktır: kendi kalesi önünde müdahale isteği normal
+        function tacDrop(tm) { if (!AV_TLF) return 0; return avp('AV_TLS', 1) * Math.max(0, -tacShift(tm)); }      // [v192] AV_TLF: çizgi/mentalite kaymasının kaleye yaklaşınca sönmesi
         var AV_CLK = !!PRM.AV_CLK && !(opts.params && opts.params.MATCH_S != null), AV_CLKD = AV_CLK ? PRM.AV_CLKD : 1;      // [av2] AV_CLK: maç saati ölçeği (açıkça MATCH_S verilmişse eski saat)
         var FULL_S = AV_CLK ? PRM.AV_CLKS : PRM.MATCH_S, HALF_S = FULL_S / 2, CK = ((opts.params && opts.params.CLOCK_S) || CLOCK_S) / FULL_S;
         var R = mulberry(opts.seed || 1);
@@ -473,7 +479,7 @@
         var RA = mulberry(((opts.seed || 1) ^ 0x3c6ef372) >>> 0);
         function gaussA() { return (RA() + RA() + RA() + RA() - 2) * 1.732; }
         function avp(k, d) { return opts.params && opts.params[k] != null ? +opts.params[k] : d; }      // [av] ince ayar anahtarı (laboratuvar; DEFAULTS dışında)
-        if (AV_SHOT) { KY_MIN = PRM.AV_SMIN; KY_LON = PRM.AV_SLON; AC_HSH = PRM.AV_HSH; GK_S0 = PRM.AV_GKS0; SHOT_SD = avp('AV_SSD', AV_CLK ? .17 : .29); AC_SBL = avp('AV_SBL', AV_BLK ? (AV_CLK ? 1.75 : 1.5) : .75); AC_SBR = avp('AV_SBR', AV_BLK ? (AV_CLK ? 2.4 : 2.1) : 1.35); KY_SW = avp('AV_KSW', 1.7); }
+        if (AV_SHOT) { KY_MIN = PRM.AV_SMIN; KY_LON = PRM.AV_SLON; AC_HSH = PRM.AV_HSH; GK_S0 = PRM.AV_GKS0; SHOT_SD = avp('AV_SSD', AV_CLK ? (AV_TLF ? .145 : .17) : .29); AC_SBL = avp('AV_SBL', AV_BLK ? (AV_CLK ? 1.75 : 1.5) : .75); AC_SBR = avp('AV_SBR', AV_BLK ? (AV_CLK ? 2.4 : 2.1) : 1.35); KY_SW = avp('AV_KSW', 1.7); }
         if (AV_PASS) { PP_C0 = PRM.AV_PC0; PP_HH = PRM.AV_PHH; PASS_MISS = PRM.AV_PMISS; INT_SLACK = PRM.AV_ISLK; }
         if (AV_MOVE) { MV_BRK = avp('AV_BRK', 5.5); MV_LAT0 = avp('AV_LAT0', 5.2); MV_LATV = avp('AV_LATV', .1); AIS_EFF = avp('AV_EFF', .25); }
         if (AV_OUT) { DEAD_T = avp('AV_DT', 4); DEAD_G = avp('AV_DG', 6); DEAD_F = avp('AV_DF', 5.5); DEAD_C = avp('AV_DC', 7); }
@@ -785,11 +791,12 @@
             emit('PASS', { team: p.team, p: p.id, p2: q.id, x: p.x, y: p.y, x2: q.x, y2: q.y, meta: pmeta });
         }
         function doShot(p, xg, pd, kindTag, wall) {
-            var T = S.teams[p.team], dir = T.dir, gx = dir === 1 ? PW : 0;
+            var T = S.teams[p.team], dir = T.dir, gx = dir === 1 ? PW : 0, crowd = 1;
             if (kindTag !== 'PEN') {      // rakibin savunma talimatları şansın kalitesini değiştirir: geride/defansif/rahat baskı/dar → kale önü kalabalık ve dizili (kalite düşer) · önde/hücum/yüksek baskı/geniş → arkada ya da merkezde boşluk (kalite artar)
-                var td = tacOf(1 - p.team), qm = 1 + (LN_XG * td.line + MT_XG * td.ment + PR_XG * td.press + WD_XG * td.width) * (AV_TLF ? avp('AV_TLQ', .4) : 1);
+                var td = tacOf(1 - p.team), qv = LN_XG * td.line + MT_XG * td.ment + PR_XG * td.press + WD_XG * td.width, qm = 1 + qv;
                 if (S.ctr && S.ctr.team === p.team) qm *= 1 + PRM.CT_XG * S.ctr.k;      /* [port] kontra: savunma dağınık */
                 if (qm !== 1) xg = xg * clamp(qm, .6, 1.7);
+                if (AV_TLF && qv < 0 && kindTag !== 'FK') crowd = 1 + avp('AV_TLN', .25) * Math.min(-qv, .8);      // [v192] fiziksel şut yolunda xG çarpanı okunmuyor (sonuç uçuştan çıkar): dizili blok karşısında vuruş açısı dar, sapma artar
             }
             var fa = kindTag === 'FK' ? p.a.fk * .7 + p.a.fin * .3 : p.a.fin;
             var ox = p.x, oy = p.y;      // şutun çıkış noktası: eski yolda vuruşçu (top önüne konur) · [touch] ayaktaki top / [dead] yerleştirilmiş top / [air] kafa teması: topun kendisi
@@ -816,6 +823,7 @@
             if (fo) sd *= fo.k;
             if (AV_DEC && kindTag === 'FK') sd *= avp('AV_FKSD', .55);      // [v188] AV_DEC: duran topta yan sapma açık oyundaki uzaktan şutun yarısı kadar (eskiden 24 m'de ~7 m: isabet %9); ıska çoğunlukla barajın üstünden üst direğe / üstüne (StatsBomb: %30 isabetli, %32 baraj, %5,9 gol)
             if (FIN_ON && FIN_CL && kindTag !== 'PEN') { var dsh = hyp(gx - ox, CY - oy); sd *= clamp(.45 + dsh * .026, .55, 1); }      // [fin] 5 m ≈ .58 · 10 m ≈ .71 · 14 m ≈ .81 · 21 m+ = 1
+            if (crowd !== 1) sd *= crowd;
             if (AV_KAL && kindTag === 'HEAD') sd *= avp('AV_HSD', 1.5);      // [v190] AV_KAL: kafa vuruşu daha az isabetli (StatsBomb: isabet %31, gol %10,4)
             var ang = Math.atan2(aimY - oy, gx - ox) + gauss() * sd;
             var ngCap = null;
@@ -1466,12 +1474,12 @@
             if (has === p.team && p.role !== 'GK') push += 6.5 * PUSH[p.role]; else if (has !== p.team && has !== -1) push -= 3 * PUSH[p.role];
             var tc = tacOf(p.team), lsh = 0;
             if (p.role !== 'GK') {      // takım talimatları: mentalite bloğu kaydırır · baskı (rakipteyken) geri çekilmeyi azaltır · savunma çizgisi hattı/ön liberoyu kaydırır · genişlik kanat-bek dizilişini açar/daraltır
-                push += MT_PUSH * tc.ment * PUSH[p.role] * (has === p.team ? 1 : tacFade(p.team));
+                push += MT_PUSH * tc.ment * PUSH[p.role] * (has === p.team ? (AV_TLF ? avp('AV_TLK', .7) : 1) : tacFade(p.team));
                 if (has !== p.team && has !== -1) push += PR_PUSH * tc.press * PUSH[p.role];
                 if (OB_ON && S.trigT && has !== p.team && has !== -1 && S.t - S.trigT[p.team] < 1.6) push += OB_TRP * (1 + .5 * tc.press) * PUSH[p.role];
                 if (AV_LATE && has !== p.team && has !== -1 && S.t > FULL_S * .78 && T.score > opp(p.team).score) push -= 4 * PUSH[p.role];      // [av] AV_LATE: son 20 dk önde olan takım bloğu geri çeker      // [ob] pres tetiklendi: blok ileri kayar
                 if (tc.line) lsh = tc.line * (has === p.team ? 1 : tacFade(p.team)) * (/B$|CB/.test(p.role) ? LN_X : /DM/.test(p.role) ? LN_DM : 0);
-                if (tc.width && has === p.team && /^(LW|RW|LB|RB)$/.test(p.role)) hy = CY + (hy - CY) * (1 + WD_Y * tc.width);
+                if (tc.width && has === p.team && /^(LW|RW|LB|RB)$/.test(p.role)) hy = CY + (hy - CY) * (1 + WD_Y * (AV_TLF ? avp('AV_TLY', .5) : 1) * tc.width);
                 if (AV_SHAPE && has === p.team && /^(LW|RW|LB|RB)$/.test(p.role)) hy = clamp(CY + (hy - CY) * avp('AV_HW', 1.05), 2.5, PH - 2.5);      // [av2] AV_SHAPE: hücumda kanatlar çizgiye (Metrica: hücum eden takımın genişliği 45–52 m)
             }
             var tx = hx + d * push + d * lsh;
@@ -1505,7 +1513,7 @@
         function shpDt(tm, bx) {
             var tc = tacOf(tm), T = S.teams[tm], bd = Math.min(Math.abs(bx - ownGoalX(tm)), Math.abs(B.x - ownGoalX(tm)) + avp('AV_SLG', 3)), Dt = clamp(Math.max(avp('AV_SK', .55) * bd + avp('AV_SC', 1), avp('AV_SK2', .35) * bd + avp('AV_SC2', 7.2)), avp('AV_SMN', 9), avp('AV_SMX', 55));      // ceza sahası önünde hat veriye göre (bd 12,5 → 11 m, 22,5 → 16 m)
             if (AV_BOX) { var bdr = Math.abs(B.x - ownGoalX(tm)); if (bdr < avp('AV_BXD', 35)) Dt = Math.min(Dt, avp('AV_BXK', .46) * bdr + avp('AV_BXC', 2)); }      // [v190] AV_BOX: son 35 m'de hat Metrica derinliğinde (gerçek topa göre, gecikmesiz)
-            if (tc.line || tc.ment) Dt += (avp('AV_SLN', 4) * tc.line + MT_D * tc.ment) * tacFade(tm);
+            if (tc.line || tc.ment) Dt += tacShift(tm);
             if (OB_ON && S.trigT && S.t - S.trigT[tm] < 1.6) Dt += avp('AV_STR', 2) * (1 + .5 * tc.press);      // pres tetiği: blok öne çıkar
             if (AV_LATE && S.t > FULL_S * .78 && T.score > opp(tm).score) Dt -= 3;      // son 20 dk önde olan blok geride
             return { Dt: clamp(Dt, 6, 60), bd: bd };      // bd: top kaleye yaklaşırken hat hemen düşer (gerçek top), uzaklaşırken blok gecikmeyle çıkar (AIS izleme)
@@ -1522,7 +1530,7 @@
         // has: topa sahip takım (yoksa -1). Yalnızca savunan takımın oyuncuları için {kind, tx, ty, sf, w} döndürür.
         function defenseOrg(has) {
             if (has < 0) return null;
-            var dTm = 1 - has, out = {}, gxc = ownGoalX(dTm), dDir = S.teams[dTm].dir, ow = B.owner, pj = tacOf(dTm).press;
+            var dTm = 1 - has, out = {}, gxc = ownGoalX(dTm), dDir = S.teams[dTm].dir, ow = B.owner, pj = tacPr(dTm);
             var defs = S.players.filter(function (q) { return q.team === dTm && q.role !== 'GK' && !q.off; }), used = {};
             var bx = ow ? ow.x : B.x, by = ow ? ow.y : B.y;
             var ux = gxc - bx, uy = CY - by, ul = hyp(ux, uy) || 1; ux /= ul; uy /= ul;
@@ -1566,7 +1574,7 @@
                         used[best.id] = 1; best.markId = t.id;
                         var vx = gxc - t.x, vy = CY - t.y, vl = hyp(vx, vy) || 1, gs = MARK_GS * (BR_ON ? clamp(1 - BR_GS * best.br.df, .8, 1.2) : 1);
                         var mtx = t.x + vx / vl * gs + (bx - t.x) * .06;
-                        if (AV_SHAPE && shpW(dTm) > .5) { var bnd = shpBand(best, AIS ? BS.x : B.x), dl = bnd.off < 4, md0 = Math.abs(mtx - gxc), lo = bnd.x - (dl ? avp('AV_SGS', 2.5) + Math.max(0, 20 - bnd.bd) * .3 : avp('AV_SGM', 6)), hi = bnd.x + (dl ? avp('AV_SGF', 1) : avp('AV_SGMF', 6)); if (md0 < lo || md0 > hi) mtx = gxc + dDir * clamp(md0, lo, hi); }      // [av2] AV_SHAPE: markaj hattı bozmaz
+                        if (AV_SHAPE && shpW(dTm) > .5) { var bnd = shpBand(best, AIS ? BS.x : B.x), dl = bnd.off < 4, md0 = Math.abs(mtx - gxc), lo = bnd.x - (dl ? avp('AV_SGS', 2.5) + Math.max(0, 20 - bnd.bd) * .3 : avp('AV_SGM', 6)), hi = bnd.x + (dl ? avp('AV_SGF', 1) + tacDrop(dTm) : avp('AV_SGMF', 6)); if (md0 < lo || md0 > hi) mtx = gxc + dDir * clamp(md0, lo, hi); }      // [av2] AV_SHAPE: markaj hattı bozmaz
                         out[best.id] = { kind: 'mark', tx: mtx, ty: t.y + vy / vl * gs + (by - t.y) * .06, sf: AIS ? (hyp(t.vx, t.vy) > 4.5 && !(FATIGUE && best.ana < FT_EA) ? .95 : .86) : .9, w: MARK_W * mwf * (BR_ON ? clamp(1 + BR_MARKQ * best.br.df, .75, 1.15) : 1) * (FATIGUE ? clamp(1 - FT_MK * (1 - best.stam), .4, 1) : 1) };      // [fatigue] yorgun markajcı gevşer, soluklanan koşucuyu deparla izlemez
                     }
                 });
@@ -1645,7 +1653,7 @@
                     if (!(q.role === 'ST' || q.role === 'LW' || q.role === 'RW' || q.role === 'AM')) return;
                     if ((q.run && q.run.until > S.t) || q.runCd > S.t) return;
                     var dq = Math.abs(gx - q.x); if (dq < lastLine - 3.5 || dq < 14) return;      // hâlâ hat gerisinde (ofsayta yakın) ve kaleye çok yakın değil
-                    var pr0 = (q.trRun || 1) * RUN_RATE * (q.role === 'ST' ? 1.25 : q.role === 'AM' ? .5 : .8) * clamp(.55 + .012 * (q.a.posi - 60), .3, 1.5) * clamp(1 + .01 * (q.a.pac - 70), .75, 1.3) * (BR_ON ? clamp(1 + BR_RUNP * q.br.pc + .5 * BR_RUNP * q.br.po, .5, 1.7) : 1) * (1 + TP_RUN * tacOf(q.team).tempo + MT_RUN * tacOf(q.team).ment + LN_RUN * tacOf(1 - q.team).line + (S.ctr && S.ctr.team === q.team ? PRM.CT_RUN * S.ctr.k : 0)) * (FATIGUE ? clamp(1 - FT_RUN * (1 - q.stam), .3, 1) * Math.max(.3, 1 - 1.5 * q.anaD) : 1);      // [fatigue] yorgun / soluklanan oyuncu daha az koşu atar
+                    var pr0 = (q.trRun || 1) * RUN_RATE * (q.role === 'ST' ? 1.25 : q.role === 'AM' ? .5 : .8) * clamp(.55 + .012 * (q.a.posi - 60), .3, 1.5) * clamp(1 + .01 * (q.a.pac - 70), .75, 1.3) * (BR_ON ? clamp(1 + BR_RUNP * q.br.pc + .5 * BR_RUNP * q.br.po, .5, 1.7) : 1) * (1 + TP_RUN * tacOf(q.team).tempo + MT_RUN * tacOf(q.team).ment + LN_RUN * (AV_TLF ? avp('AV_TLR', .4) : 1) * tacOf(1 - q.team).line + (S.ctr && S.ctr.team === q.team ? PRM.CT_RUN * S.ctr.k : 0)) * (FATIGUE ? clamp(1 - FT_RUN * (1 - q.stam), .3, 1) * Math.max(.3, 1 - 1.5 * q.anaD) : 1);      // [fatigue] yorgun / soluklanan oyuncu daha az koşu atar
                     if (R() > pr0) return;
                     var bestG = null, bs = -1e9;
                     gaps.forEach(function (g) { var w = g[1] - g[0]; if (w < 5) return; var cy = (g[0] + g[1]) / 2, sc = w - .25 * Math.abs(cy - q.y); if (sc > bs) { bs = sc; bestG = cy; } });
@@ -2941,18 +2949,18 @@
                         }
                     }
                 }
-                if (dd > (S.t - (d.pressT || -9) < .15 ? 1.05 + PRESS_REACH * (1 + PR_R * tacOf(d.team).press) : 1.05)) continue;
+                if (dd > (S.t - (d.pressT || -9) < .15 ? 1.05 + PRESS_REACH * (1 + PR_R * tacPr(d.team)) : 1.05)) continue;
                 d.tcd = TACKLE_CD;
                 if (TACKLE) {      // [tackle] girme isteği konuma/gövde yönüne bağlı; kaçan müdahalede savunmacı açı ve hıza göre bir an dengesiz kalır (topçu kurtulur)
                     var g2 = tkGeo(d, o);
-                    if (!(S.forceFoul != null && S.forceFoul.by === o.id) && R() > ENGAGE * (1 + PR_E * tacOf(d.team).press) * tkEng(d, o, g2)) continue;      // [v187] zorla faul: temas kaçmaz
+                    if (!(S.forceFoul != null && S.forceFoul.by === o.id) && R() > ENGAGE * (1 + PR_E * tacPr(d.team)) * tkEng(d, o, g2)) continue;      // [v187] zorla faul: temas kaçmaz
                     var res3 = resolveContest(d, o, .24 * TK_WIN, g2); S.dbg.press[res3] = (S.dbg.press[res3] || 0) + 1; tkLog(g2, res3);
                     if (res3 === 'beaten' && AV_OUT && B.owner === o && !(AV_FGR && S.forceSafe != null && o.id === S.forceSafe && o.team === S.forceGoal)) { var dyo = Math.min(o.y, PH - o.y); if (dyo < 6 && RA() < avp('AV_DUO', AV_OUT2 ? (AV_CLK ? 1 : 1.5) : .6) * (1 - dyo / 6)) { var lt = RA() < .5 ? d : o; B.owner = null; B.vx = (RA() - .5) * 4; B.vy = (o.y < CY ? -1 : 1) * (5 + 3 * RA()); B.avo = S.t; B.last = lt; S.lastTeam = lt.team; o.cd = .4; d.cd = .4; o.dribble = false; S.pass = null; return; } }      // [av] AV_OUT: çizgi kenarındaki ikili mücadelede top çoğu kez taça (son dokunan rastgele)
                     if (res3 !== 'beaten') return;
-                    d.stunT = S.t + Math.max(tkStun(g2), tacOf(d.team).press > 0 ? PR_STUN : 0);
+                    d.stunT = S.t + Math.max(tkStun(g2), tacOf(d.team).press > 0 ? PR_STUN * (AV_TLF ? avp('AV_TLU', .6) : 1) : 0);
                     continue;
                 }
-                if (R() > ENGAGE * (1 + PR_E * tacOf(d.team).press)) continue;   // her temasta müdahaleye girmez
+                if (R() > ENGAGE * (1 + PR_E * tacPr(d.team))) continue;   // her temasta müdahaleye girmez
                 var res2 = resolveContest(d, o, .24); S.dbg.press[res2] = (S.dbg.press[res2] || 0) + 1;
                 if (res2 !== 'beaten') return;
                 if (tacOf(d.team).press > 0) d.stunT = S.t + PR_STUN;      // yüksek baskıda aşılan oyuncu bir an oyun dışı kalır (baskı kırılınca arkada boşluk)
@@ -2986,7 +2994,7 @@
             S.dbg.press[r2] = (S.dbg.press[r2] || 0) + 1; tkLog(g, r2);
             if (r2 === 'beaten' && AV_OUT && B.owner === o && !(AV_FGR && S.forceSafe != null && o.id === S.forceSafe && o.team === S.forceGoal)) { var dyo = Math.min(o.y, PH - o.y); if (dyo < 6 && RA() < avp('AV_DUO', AV_OUT2 ? (AV_CLK ? 1 : 1.5) : .6) * (1 - dyo / 6)) { var lt = RA() < .5 ? d : o; B.owner = null; B.vx = (RA() - .5) * 4; B.vy = (o.y < CY ? -1 : 1) * (5 + 3 * RA()); B.avo = S.t; B.last = lt; S.lastTeam = lt.team; o.cd = .4; d.cd = .4; o.dribble = false; S.pass = null; return true; } }      // [av] AV_OUT: çizgi kenarında top taça
             if (r2 !== 'beaten') return true;
-            d.stunT = S.t + Math.max(tkStun(g), tacOf(d.team).press > 0 ? PR_STUN : 0); return false;
+            d.stunT = S.t + Math.max(tkStun(g), tacOf(d.team).press > 0 ? PR_STUN * (AV_TLF ? avp('AV_TLU', .6) : 1) : 0); return false;
         }
         function duelsTK() {
             var o = B.owner; if (!o || o.role === 'GK') return;
@@ -3021,10 +3029,10 @@
                         }
                     }
                 }
-                if (dd > (S.t - (d.pressT || -9) < .15 ? 1.05 + PRESS_REACH * (1 + PR_R * tacOf(d.team).press) : 1.05)) continue;
+                if (dd > (S.t - (d.pressT || -9) < .15 ? 1.05 + PRESS_REACH * (1 + PR_R * tacPr(d.team)) : 1.05)) continue;
                 d.tcd = TACKLE_CD;
                 var g2 = tkGeo(d, o);
-                if (!(S.forceFoul != null && S.forceFoul.by === o.id) && R() > ENGAGE * (1 + PR_E * tacOf(d.team).press) * tkEng(d, o, g2)) continue;
+                if (!(S.forceFoul != null && S.forceFoul.by === o.id) && R() > ENGAGE * (1 + PR_E * tacPr(d.team)) * tkEng(d, o, g2)) continue;
                 if (tkStart(d, o, g2, .24 * TK_WIN, 'press', false, dd)) return;
             }
         }
@@ -3269,7 +3277,7 @@
             var pt = B.owner ? B.owner.team : (S.pass ? S.pass.team : -1); if (pt >= 0) S.teams[pt].st.poss += DT;
             if (TAC_ON && B.owner && S._pt !== B.owner.team) { var ntm = B.owner.team; if (S._pt === 0 || S._pt === 1) { var ltc = S.teams[1 - ntm].tac, wtc = S.teams[ntm].tac, odir = S.teams[1 - ntm].dir, og = ownGoalX(1 - ntm), bh = 0;
                 for (var ci = 0; ci < 22; ci++) { var cq = S.players[ci]; if (cq.team === ntm || cq.off || cq.role === 'GK') continue; if ((cq.x - og) * odir < (B.x - og) * odir - 1) bh++; }
-                var expo = clamp((6 - bh) / 4, 0, 1), ctk = expo * (.35 + PRM.CT_M * Math.max(0, ltc.ment) + PRM.CT_L * Math.max(0, ltc.line) + PRM.CT_P * Math.max(0, ltc.press) + PRM.CT_D * Math.max(0, -wtc.ment));
+                var expo = clamp((6 - bh) / 4, 0, 1), ctk = expo * (.35 + (PRM.CT_M * Math.max(0, ltc.ment) + PRM.CT_L * Math.max(0, ltc.line) + PRM.CT_P * Math.max(0, ltc.press)) * (AV_TLF ? avp('AV_TLC', .25) : 1) + PRM.CT_D * Math.max(0, -wtc.ment));
                 S.ctr = ctk > .15 ? { team: ntm, until: S.t + PRM.CT_T, k: ctk } : null; if (S.ctr) S.teams[ntm].st.ctr = (S.teams[ntm].st.ctr || 0) + 1; }
                 S._pt = ntm; }
             if (S.ctr && (S.t > S.ctr.until || S.mode === 'dead')) S.ctr = null;      /* [port] kontra penceresi */
