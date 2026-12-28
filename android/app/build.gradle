@@ -1,0 +1,30 @@
+plugins { id 'com.android.application' }
+/* Sürüm ve imza derleme betiğinden gelir (tools/android_derle.sh). İmza anahtarı depoda tutulmaz. */
+def ozellik = { ad, vars -> project.hasProperty(ad) ? project.property(ad) : vars }
+android {
+    namespace 'com.futbolkariyeri.oyun'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+    defaultConfig {
+        applicationId 'com.futbolkariyeri.oyun'
+        minSdk 26
+        targetSdk 36
+        versionCode ozellik('surumKod', '1') as int
+        versionName ozellik('surumAd', '1.0')
+    }
+    signingConfigs {
+        yayin {
+            if (project.hasProperty('anahtar')) {
+                storeFile file(project.property('anahtar'))
+                storePassword project.property('anahtarSifre')
+                keyAlias 'futbol'
+                keyPassword project.property('anahtarSifre')
+            }
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; if (project.hasProperty('anahtar')) signingConfig signingConfigs.yayin }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { checkReleaseBuilds false }
+}

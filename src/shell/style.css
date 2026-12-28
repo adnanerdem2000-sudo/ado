@@ -3309,3 +3309,21 @@ body.pro .sz74-box{background:rgba(255,255,255,.03)}
 @media (max-width:760px){.gz{padding:14px 12px}.gz-govde{grid-template-columns:1fr}.gz-sut{column-count:1}.gz-okurlar{column-count:1}.gz-skor{font-size:36px;gap:10px}.gz-skor svg{width:44px;height:44px}}
 /* v190: hakem — hızlı yönet ikincil düğme */
 .v190-hizli{width:100%;margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:2px}.v190-hizli small{opacity:.75;font-size:11px}
+
+/* v193: telefon — dar ekranda üst çubuk, yatay maçta oyuncu kartı, kurulum penceresi */
+@media (max-width:350px){
+  .top{gap:4px;padding:6px}
+  .top-meta{gap:3px}
+  #top .icon-btn{width:29px;height:29px}
+  .top-club{min-width:0}
+  .fm-cont{padding:0 4px 0 6px}
+}
+@media (orientation:landscape) and (max-height:500px){
+  #fx.abm.pro-t #pl3Hud{top:calc(54px + env(safe-area-inset-top));left:calc(6px + env(safe-area-inset-left));min-width:0;width:112px;padding:4px 7px;font-size:11px}
+}
+.fk-kur{display:block}.fk-kur small{display:block;font-size:12px;opacity:.75;font-weight:500}
+.fk-adim{margin:8px 0;padding-left:22px;line-height:1.55}.fk-adim li{margin:4px 0}
+/* yeşil/lacivert temada soluk düğme yazısı zeminle aynı renkte kalıyordu (genel .btn rengi baskın geliyordu) */
+body.pro.pv-yesil .btn.ghost,body.pro.pv-lacivert .btn.ghost{color:#fff}
+.fk-h{text-transform:none!important}
+a.cta{text-decoration:none}

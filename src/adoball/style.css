@@ -2042,3 +2042,21 @@ body.match-mode:not(.eng-2d):has(#action-overlay.active) #match-bar, body.match-
     .hm-info { display: grid; justify-items: center; }
     .hm-name { display: grid; align-content: end; min-height: 1.9em; }
 }
+
+/* v193: telefon maç ekranı */
+body .v2d-wrap.cv-narrow:not(.cv-tiny) .v2d-view button{padding:4px 7px;font-size:.6875rem;letter-spacing:0}
+body .v2d-wrap.cv-narrow:not(.cv-tiny) .v2d-view{padding:2px}
+@media (orientation:landscape) and (max-height:500px){
+  .pitch-card.ab-fs{padding:4px calc(8px + env(safe-area-inset-right)) 4px calc(8px + env(safe-area-inset-left))!important}
+  body.eng-2d #match-screen .pitch-card.ab-fs .match-bar{order:0;margin:0 0 4px}
+  .pitch-card.ab-fs .match-bar{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;padding:3px 6px;margin:0 0 4px;min-height:0}
+  .pitch-card.ab-fs .match-bar .mb-play{flex:0 1 auto}
+  body .pitch-card.ab-fs .v2d-wrap.cv-tiny .v2d-view{bottom:auto;top:8px;left:auto;right:8px;padding:2px}
+  body .pitch-card.ab-fs .v2d-wrap.cv-tiny .v2d-view button{padding:3px 5px;font-size:.625rem;letter-spacing:0;min-height:26px}
+  .pitch-card.ab-fs .match-bar .mb-ctl{flex:1 1 auto;min-width:0;flex-wrap:nowrap;gap:6px;margin:0}
+  .pitch-card.ab-fs .match-bar .mb-state,.pitch-card.ab-fs .match-bar .mb-end{flex:none;margin:0}
+  .pitch-card.ab-fs .match-bar .btn{min-height:34px;height:34px;padding-top:0;padding-bottom:0}
+  .pitch-card.ab-fs .match-bar .icon-btn,.pitch-card.ab-fs .match-bar .mb-menu-btn{width:36px;min-width:36px}
+  .pitch-card.ab-fs .match-bar .speed-label{display:none}
+  .pitch-card.ab-fs .match-bar .live-tag{padding:4px 9px}
+}

@@ -1908,7 +1908,7 @@
             var top = wrap.getBoundingClientRect().top + (G.scrollY || 0); room = G.innerHeight - Math.min(top, G.innerHeight * .55) - below - 30;
             if (fsOn && pv && pv.clientHeight > 100) room = pv.clientHeight - 4; if (fsOn && pcd && pv) { var oth = 0; for (var ci = 0; ci < pcd.children.length; ci++) { var ch = pcd.children[ci]; if (ch !== pv && ch.offsetParent !== null && getComputedStyle(ch).position !== 'absolute' && getComputedStyle(ch).position !== 'fixed') oth += ch.offsetHeight; } var pcs = getComputedStyle(pcd); var rr = pcd.clientHeight - oth - (parseFloat(pcs.paddingTop) || 0) - (parseFloat(pcs.paddingBottom) || 0) - 12; if (rr > 100) room = Math.min(room, rr); }     // [v150] tam ekranda sahne kartın kalan yüksekliğine sığar (taşma yok)     // [ui22] tam ekran: sahne alanı esnek kutudan (eski hesap tuvali her seferinde küçültüyordu)
             var kh = (room - 2 * M - MB) / PH;
-            if (kh < k) { k = Math.max(kh, k * .72); cw = Math.round(k * PW + 2 * M); }
+            if (kh < k) { k = Math.max(kh, k * (fsOn && G.innerHeight < 520 ? .3 : .72));      /* [v193] yatay telefonda tam ekran: saha bütünüyle sığar */ cw = Math.round(k * PW + 2 * M); }
         }
         if (bc && w > cw) cw = Math.floor(w);                                 // [ui22] saha oranı kilidi yalnız 2B ve 3B Taktik'te
         if (grid && !fsOn) { if (wide) grid.style.setProperty('--pitch-w', (cw + padx) + 'px'); else grid.style.removeProperty('--pitch-w'); }

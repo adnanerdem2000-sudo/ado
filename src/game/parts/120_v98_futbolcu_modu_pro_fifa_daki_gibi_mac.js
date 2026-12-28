@@ -63,7 +63,7 @@ function proCSS(d){if(d.getElementById('pro-style'))return;const st=d.createElem
 #abh-pro .act{position:fixed;left:50%;top:18%;transform:translateX(-50%);font:900 22px 'Barlow Condensed',Inter,sans-serif;letter-spacing:.08em;color:#ffc93c;text-shadow:0 2px 10px rgba(0,0,0,.7);opacity:0;transition:opacity .25s}
 #abh-pro .act.on{opacity:1}
 body.ab-pfs #abh-pro{padding-bottom:calc(128px + env(safe-area-inset-bottom))}@media (orientation:landscape){body.ab-pfs #abh-pro{padding-bottom:14px}}
-@media (max-width:600px){#abh-pro .joy{width:124px;height:124px}#abh-pro .pad{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px);gap:6px}}`;d.head.appendChild(st);}
+@media (max-width:600px){#abh-pro .joy{width:124px;height:124px}#abh-pro .pad{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px);gap:6px}}@media (orientation:landscape) and (max-height:500px){#abh-pro .joy{width:124px;height:124px}#abh-pro .pad{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px);gap:6px}}`;d.head.appendChild(st);}
 function proTouch(){try{return matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);}catch(e){return false;}}
 function proUI(live){const W=ABM.win;if(!W)return;const d=W.document;let o=d.getElementById('abh-pro');
   if(!PRO.on){if(o)o.remove();return;}
