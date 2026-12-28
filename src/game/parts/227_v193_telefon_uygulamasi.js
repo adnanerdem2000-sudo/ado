@@ -3,8 +3,7 @@
    iPhone ana ekran uygulaması) her şey tarayıcının kendi yollarıyla çalışır. Köprü yöntemleri: hazir(), surum(), dosyaKaydet(ad,metin),
    paylas(metin), uyanik(bool), guncelle(). Uygulama bu taraftan fkGeri() ve fkGuncelleme(durum) işlevlerini çağırır. */
 const FKN=(()=>{try{return window.FKNative||null;}catch(e){return null;}})();
-const FKT={/* Android uygulaması gerçek cihazda/öykünücüde açılmadan adres boş kalır: düğme gizlenir, tarayıcının kendi "ana ekrana ekle" önerisi çalışır.
-   Hazır olunca: https://adnanerdem2000-sudo.github.io/ado/futbol-kariyeri.apk */apk:'',kur:null,wl:null,uy:false,gun:''};
+const FKT={apk:'https://adnanerdem2000-sudo.github.io/ado/futbol-kariyeri.apk',kur:null,wl:null,uy:false,gun:''};
 function fkIOS(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);}
 function fkAndroid(){return /Android/.test(navigator.userAgent);}
 /* ana ekrandan (kurulu) mı açıldı */
