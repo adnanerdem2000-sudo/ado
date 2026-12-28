@@ -1571,30 +1571,18 @@ html.bdc-on,html.bdc-on body{overflow:hidden}
 .scn-top{display:flex;gap:10px;align-items:center}.scn-top div{flex:1;min-width:0}.scn-top b{display:block;font-size:16px}.scn-top small{color:var(--chalk-3,#9aa6bd);font-size:12px}.scn-ic{font-size:24px}.scn-ok{font-style:normal;background:#2a9d5c;color:#fff;border-radius:999px;padding:2px 8px;font-weight:800}
 .scn-card p{margin:0;font-size:13px;color:var(--chalk-2,#c9d3e0);line-height:1.4}.scn-goal{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700;color:#ffd166}.scn-goal span{color:#f3c74a;letter-spacing:1px}
 .scn-band{display:flex;gap:12px;align-items:center;border:1px solid rgba(255,209,102,.45);background:linear-gradient(90deg,rgba(255,209,102,.16),rgba(255,209,102,.03))}.scn-band div{flex:1;min-width:0}.scn-band b{display:block}.scn-band small{color:var(--chalk-2,#c9d3e0)}.scn-band em{font-style:normal;font-weight:800;color:#ffd166;white-space:nowrap}
-/* v61: sade arayüz */
-.nav-sade{display:flex;flex-direction:column;gap:4px;padding:4px 0}
-.nav-g{border-radius:12px}.nav-g.on{background:rgba(255,255,255,.04)}
-.nav-gh{width:100%;display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;background:none;border:0;color:var(--chalk-2,#c9d3e0);font-weight:700;font-size:15px;cursor:pointer;text-align:left}
-.nav-gh svg{width:20px;height:20px;flex:0 0 20px}.nav-gh span{flex:1}.nav-gh:hover{background:rgba(255,255,255,.06);color:#fff}.nav-g.on .nav-gh{color:#fff;background:linear-gradient(90deg,rgba(255,59,92,.22),rgba(255,59,92,.04));box-shadow:inset 3px 0 0 var(--hot,#ff3b5c)}
-.nav-n{font-style:normal;font-size:11px;color:var(--chalk-3,#8d97ad);font-weight:700}
-.nav-gi{display:flex;flex-direction:column;padding:2px 0 8px 14px}.nav-gi .nav-i{padding-top:6px;padding-bottom:6px;font-size:13.5px}
-.grp-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-4px 0 12px;padding:2px 0 6px;-webkit-overflow-scrolling:touch}.grp-tabs::-webkit-scrollbar{display:none}
-.grp-t{flex:0 0 auto;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:var(--chalk-2,#c9d3e0);font-weight:700;font-size:13px;white-space:nowrap;cursor:pointer}.grp-t.on{background:var(--hot,#ff3b5c);border-color:transparent;color:#fff}
-html.ui-sade:not(.fm-nav) #tabsIn{display:grid;grid-template-columns:1fr 1fr 1.25fr 1fr 1fr;align-items:end;gap:2px;overflow:visible}
-html.ui-sade:not(.fm-nav) #tabsIn .tab{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
-html.ui-sade:not(.fm-nav) #tabsIn .tab svg{width:22px;height:22px}html.ui-sade:not(.fm-nav) #tabsIn .tab.on{color:#fff}html.ui-sade:not(.fm-nav) #tabsIn .tab.on svg{color:var(--hot,#ff3b5c)}
-html.ui-sade:not(.fm-nav) #tabsIn .tab.cont{background:linear-gradient(135deg,#ff3b5c,#ff7a45);color:#fff;border-radius:16px;height:52px;margin-top:-14px;box-shadow:0 6px 18px rgba(255,59,92,.45);flex-direction:row;justify-content:center;gap:2px}
-html.ui-sade:not(.fm-nav) #tabsIn .tab.cont b{font-size:14px;letter-spacing:.5px}html.ui-sade:not(.fm-nav) #tabsIn .tab.cont svg{width:18px;height:18px;color:#fff}
-html.ui-sade:not(.fm-nav) #tabsIn .tab .badge{position:absolute;top:-2px;right:18%}
-.ui-menu{display:grid;gap:10px}.ui-mg>p{display:flex;gap:8px;align-items:center;margin:0 0 6px;font-size:14px}.ui-mg>p svg{width:18px;height:18px}.ui-mg.on>p b{color:var(--hot,#ff3b5c)}
-.ui-mg>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}.ui-mi{display:flex;gap:8px;align-items:center;padding:9px 10px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:inherit;font-size:13px;text-align:left;cursor:pointer}.ui-mi svg{width:16px;height:16px;flex:0 0 16px;opacity:.8}
-.hub-more{margin-top:12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)}.hub-more>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;flex-direction:column;gap:2px}.hub-more>summary::-webkit-details-marker{display:none}
-.hub-more>summary span{font-weight:800;font-size:15px}.hub-more>summary span::after{content:' ▾';color:var(--chalk-3,#8d97ad)}.hub-more[open]>summary span::after{content:' ▴'}.hub-more>summary small{color:var(--chalk-3,#8d97ad);font-size:12px}.hub-more>*:not(summary){margin-left:10px;margin-right:10px}.hub-more[open]{padding-bottom:10px}
+/* v61 + v194: telefon alt çubuğu, hızlı hazırlık */
+html.alt-cubuk #tabsIn{display:grid;grid-template-columns:1fr 1fr 1.25fr 1fr 1fr;align-items:end;gap:2px;overflow:visible}
+html.alt-cubuk #tabsIn .tab{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+html.alt-cubuk #tabsIn .tab svg{width:22px;height:22px}html.alt-cubuk #tabsIn .tab.on{color:#fff}html.alt-cubuk #tabsIn .tab.on svg{color:var(--hot,#ff3b5c)}
+html.alt-cubuk #tabsIn .tab.cont{background:linear-gradient(135deg,#ff3b5c,#ff7a45);color:#fff;border-radius:16px;height:52px;margin-top:-14px;box-shadow:0 6px 18px rgba(255,59,92,.45);flex-direction:row;justify-content:center;gap:2px}
+html.alt-cubuk #tabsIn .tab.cont b{font-size:14px;letter-spacing:.5px}html.alt-cubuk #tabsIn .tab.cont svg{width:18px;height:18px;color:#fff}
+html.alt-cubuk #tabsIn .tab .badge{position:absolute;top:-2px;right:18%}
+.ui-mi{display:flex;gap:8px;align-items:center;padding:9px 10px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:inherit;font-size:13px;text-align:left;cursor:pointer}.ui-mi svg{width:16px;height:16px;flex:0 0 16px;opacity:.8}
 .prep-q{display:flex;gap:12px;align-items:center;border:1px solid rgba(53,212,154,.4);background:linear-gradient(90deg,rgba(53,212,154,.14),rgba(53,212,154,.02))}.prep-q div{flex:1;min-width:0}.prep-q b{display:block}.prep-q small{color:var(--chalk-2,#c9d3e0)}
 .cz-menu-b{display:none}
 @media(max-width:900px){.cz-nav.sade .cz-menu-b{display:inline-flex}.cz-nav.sade>button:not(.cz-menu-b):not(.cz-x){display:none}.cz-nav.sade.open{position:relative}.cz-nav.sade.open>button:not(.cz-menu-b):not(.cz-x){display:block;position:relative;z-index:5}.cz-nav.sade.open{flex-wrap:wrap}}
-.ui-mi svg,.nav-gh svg,.ui-mg>p svg,html.ui-sade:not(.fm-nav) #tabsIn .tab svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-html.ui-sade #view.sq-sade > .stabs:first-of-type{display:none}
+.ui-mi svg,html.alt-cubuk #tabsIn .tab svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:700px){.prep-q{flex-direction:column;align-items:stretch}.prep-q .cta{width:100%}}
 .prep-q>div{flex:1 1 auto}.prep-q>.cta{flex:0 0 auto;width:auto;min-width:220px;margin:0}
 .fm-slot .pis.slot .pi{font-size:10px!important;padding:0 3px!important;height:auto!important;width:auto!important;min-width:0!important;line-height:14px!important;border-radius:6px!important}
@@ -2518,7 +2506,6 @@ html.v153-try #view>.cta,html.v153-try #view>.btn{align-self:stretch;width:auto}
 @media (max-width:760px){#pl3Hud,#pl3Hud span,#modalCard.pf .ca-row span,#modalCard.pf .ca-row b small,#modalCard.cp .cp-gen .cp-t span{font-size:11px}}
 @media (max-width:700px){.md-go small{font-size:11px}}
 /* v153: kontrast ve dokunma alanları */
-.grp-t:not(.on){color:#f0ebff}
 body.pro .chip[aria-pressed="true"]{background:#6646f0}
 @media (max-width:600px),(pointer:coarse){
   table :not(td):not(tr):not(th)[data-act="club"],table :not(td):not(tr):not(th)[data-act="pcard"]{display:inline-block;padding:8px 0;margin:-8px 0}
@@ -2941,12 +2928,7 @@ body.pro .chip[aria-pressed="true"]{background:#6646f0}
 .gk171-n,.ib-t b .gk171-n,.msg-head b .gk171-n{display:inline-block;width:auto;flex:none;margin:0 6px 0 0;padding:0 6px;border-radius:9px;background:rgba(255,255,255,.12);color:var(--chalk-2,#cfd6dd);font:600 11px/17px system-ui,sans-serif;font-style:normal;vertical-align:1px}
 .gk171-h{margin:8px 0 4px;font-size:12.5px}.gk171-h summary{cursor:pointer;color:var(--chalk-3,#9aa4ae)}
 .gk171-h ul{margin:6px 0 0;padding-left:16px}.gk171-h li{margin:3px 0;color:var(--chalk-2,#cfd6dd)}.gk171-h li small{color:var(--chalk-3,#9aa4ae);margin-right:4px}
-/* v172 menu: sade menüde alt sekmeler, boş ekranlar soluk, güç ölçeği ipucu */
-.v172-alt{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:-2px 0 12px;padding:0 0 2px;border-bottom:1px solid var(--line);-webkit-overflow-scrolling:touch}.v172-alt::-webkit-scrollbar{display:none}
-.v172-at{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 11px 7px;background:none;border:0;border-bottom:2px solid transparent;color:var(--chalk-2,#c9d3e0);font-weight:700;font-size:13px;white-space:nowrap;cursor:pointer;margin-bottom:-1px}
-.v172-at.on{color:#fff;border-bottom-color:var(--hot,#ff3b5c)}
-.v172-at small{font-size:10px;font-weight:600;opacity:.75}
-.v172-at.bos:not(.on){opacity:.55}
+/* v172: güç ölçeği ipucu */
 [data-bos]:not([aria-current]){opacity:.5}
 .v172-ip{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:4px;padding:0;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.08);color:inherit;font-size:10px;font-weight:800;line-height:1;cursor:help;vertical-align:middle}
 /* v172 yarim: maaş gösterimi — yapay zekâ oyuncusu maaşı "tahmini" işareti (kaynak açıklaması title'da) */
@@ -3087,7 +3069,7 @@ body.fut .pill.red::before,body.fut .pill.warn::before{content:'';width:7px;heig
 body.fut .pill.red::before{background:#e5343b}body.fut .pill.warn::before{background:#ffd23f}
 body.fut .pill.red{color:#ff8f8a}
 /* v173 tema: Futbol — taktik tahtası paneller (tebeşir köşe yayları) */
-body.fut .panel,body.fut .msg,body.fut .saved,body.fut .hub-more,body.fut .today{background:radial-gradient(circle at 0 0,transparent 12px,rgba(244,247,238,.2) 12px 13.2px,transparent 13.8px) 0 0/24px 24px no-repeat,radial-gradient(circle at 100% 0,transparent 12px,rgba(244,247,238,.2) 12px 13.2px,transparent 13.8px) 100% 0/24px 24px no-repeat,
+body.fut .panel,body.fut .msg,body.fut .saved,body.fut .today{background:radial-gradient(circle at 0 0,transparent 12px,rgba(244,247,238,.2) 12px 13.2px,transparent 13.8px) 0 0/24px 24px no-repeat,radial-gradient(circle at 100% 0,transparent 12px,rgba(244,247,238,.2) 12px 13.2px,transparent 13.8px) 100% 0/24px 24px no-repeat,
     radial-gradient(ellipse 80% 60% at 30% 0%,rgba(255,255,255,.035),transparent 70%),linear-gradient(180deg,var(--fut-board),var(--fut-board-2));border-color:rgba(244,247,238,.17)}
 body.fut .msg.ib2{background:linear-gradient(90deg,color-mix(in srgb,var(--ic) 11%,transparent),transparent 65%),linear-gradient(180deg,var(--fut-board),var(--fut-board-2))}
 body.fut .sqrow,body.fut .trrow{background:#0f2d1d;border-color:rgba(244,247,238,.13)}
@@ -3103,25 +3085,21 @@ body.fut .btn.ghost{background:transparent;color:var(--chalk-2)}
 body.fut .icon-btn{background:rgba(0,0,0,.35);border-color:rgba(244,247,238,.25)}
 body.fut .chip{background:rgba(9,32,20,.92);border-color:rgba(244,247,238,.2);border-radius:8px}
 body.fut .chip[aria-pressed="true"]{background:#f4f7ee;border-color:#f4f7ee;color:#0b2a1a;box-shadow:inset 0 -3px 0 var(--led)}
-body.fut .grp-t{background:rgba(9,32,20,.85);border-color:rgba(244,247,238,.2);color:var(--chalk);border-radius:8px}
-body.fut .grp-t.on{background:#f4f7ee;color:#0b2a1a;border-color:#f4f7ee;box-shadow:inset 0 -3px 0 var(--led)}
-body.fut .v172-alt{border-bottom:1px dashed rgba(244,247,238,.3)}
-body.fut .v172-at{color:var(--chalk-2)}body.fut .v172-at.on{color:#fff;border-bottom-color:var(--led)}
 body.fut .stabs{background:rgba(0,0,0,.32);border-color:rgba(244,247,238,.16)}
 body.fut .stabs button{color:var(--chalk-2)}body.fut .stabs button.on{background:#f4f7ee;color:#0b2a1a;box-shadow:inset 0 -3px 0 var(--led)}
 body.fut .fm-cont{background:linear-gradient(180deg,#e2363d,#b9222a);border-radius:5px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),0 4px 14px rgba(185,34,42,.4)}
-html.ui-sade:not(.fm-nav) body.fut #tabsIn .tab.cont{background:linear-gradient(180deg,#e2363d,#b9222a);border-radius:9px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 6px 18px rgba(185,34,42,.45);transform:rotate(-2deg)}
-html.ui-sade:not(.fm-nav) body.fut #tabsIn .tab.cont::before{content:'';width:17px;height:17px;flex:0 0 17px;margin-right:2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3.5 11.5a6 6 0 1 0 11.6-2.2H21V6H8.6A6 6 0 0 0 3.5 11.5z' fill='white'/%3E%3Ccircle cx='9.4' cy='11.6' r='2.1' fill='%23b9222a'/%3E%3Cpath d='M17 6V3.5' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
-html.ui-sade:not(.fm-nav) body.fut #tabsIn .tab.cont.mp-rdy{background:linear-gradient(180deg,#2fb86a,#1d8a4c);transform:none}
+html.alt-cubuk body.fut #tabsIn .tab.cont{background:linear-gradient(180deg,#e2363d,#b9222a);border-radius:9px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 6px 18px rgba(185,34,42,.45);transform:rotate(-2deg)}
+html.alt-cubuk body.fut #tabsIn .tab.cont::before{content:'';width:17px;height:17px;flex:0 0 17px;margin-right:2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3.5 11.5a6 6 0 1 0 11.6-2.2H21V6H8.6A6 6 0 0 0 3.5 11.5z' fill='white'/%3E%3Ccircle cx='9.4' cy='11.6' r='2.1' fill='%23b9222a'/%3E%3Cpath d='M17 6V3.5' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
+html.alt-cubuk body.fut #tabsIn .tab.cont.mp-rdy{background:linear-gradient(180deg,#2fb86a,#1d8a4c);transform:none}
 /* v173 tema: Futbol — üst çubuk (skorbord) ve alt çubuk (taç çizgisi) */
 body.fut .top{background:radial-gradient(ellipse 40% 140% at 8% -40%,rgba(255,248,214,.2),transparent 65%),radial-gradient(ellipse 40% 140% at 92% -40%,rgba(255,248,214,.16),transparent 65%),linear-gradient(100deg,color-mix(in srgb,var(--club,#1f4a33) 30%,#07110b) 0%,#060d09 62%);border-color:rgba(244,247,238,.16);box-shadow:inset 0 -2px 0 rgba(255,194,26,.6),0 8px 22px rgba(0,0,0,.4)}
 body.fut .top .led{background:var(--fut-dot) 0 0/3px 3px,#020503;padding:2px 7px;border-radius:4px;border:1px solid rgba(255,194,26,.35);font-style:normal;letter-spacing:.08em}
 body.fut .led{color:var(--led);text-shadow:0 0 8px rgba(255,194,26,.55)}
 body.fut .tabs{background:linear-gradient(180deg,#0d2a1a,#06150d);border-top:2px solid rgba(244,247,238,.78);box-shadow:0 -6px 18px rgba(0,0,0,.4)}
 body.fut .tab{color:var(--chalk-3)}
-body.fut .tab[aria-current="page"],html.ui-sade:not(.fm-nav) body.fut #tabsIn .tab.on{color:#fff}
-body.fut .tab[aria-current="page"] svg,html.ui-sade:not(.fm-nav) body.fut #tabsIn .tab.on svg{color:var(--led);stroke:var(--led)}
-html:not(.fm-nav) body.fut .tab[aria-current="page"]:not(.cont)::after,html.ui-sade:not(.fm-nav) body.fut #tabsIn .tab.on:not(.cont)::after{content:'';position:absolute;top:-4px;left:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:#f4f7ee;box-shadow:0 0 0 2px #06150d}
+body.fut .tab[aria-current="page"],html.alt-cubuk body.fut #tabsIn .tab.on{color:#fff}
+body.fut .tab[aria-current="page"] svg,html.alt-cubuk body.fut #tabsIn .tab.on svg{color:var(--led);stroke:var(--led)}
+html:not(.fm-nav) body.fut .tab[aria-current="page"]:not(.cont)::after,html.alt-cubuk body.fut #tabsIn .tab.on:not(.cont)::after{content:'';position:absolute;top:-4px;left:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:#f4f7ee;box-shadow:0 0 0 2px #06150d}
 html.fm-nav body.fut .tabs{background:radial-gradient(circle at 100% 100%,transparent 30px,rgba(244,247,238,.12) 30px 31px,transparent 32px),linear-gradient(180deg,#0c2418,#06140c);border-top:0;border-right:2px solid rgba(244,247,238,.55)}
 body.fut .nav-cat>p,body.fut .pg-crumb{color:var(--chalk-3)}
 body.fut .pg-crumb i{color:var(--led)}
@@ -3132,7 +3110,6 @@ body.fut .nav-i[aria-current="page"]::before{background:var(--led)}
 body.fut .nav-i[aria-current="page"] svg{stroke:var(--led)}
 body.fut .nav-modal .nav-cat{background:rgba(244,247,238,.04)}
 body.fut .ui-mi{background:rgba(9,32,20,.9);border-color:rgba(244,247,238,.15)}
-body.fut .ui-mg.on>p b{color:var(--led)}
 /* v173 tema: Futbol — maç bileti ve takvim (LED pano) */
 body.fut .ticket{background:repeating-linear-gradient(90deg,rgba(255,255,255,.022) 0 26px,transparent 26px 52px),linear-gradient(180deg,#0f3220,#0a2116);border:1px solid rgba(244,247,238,.2)}
 body.fut .ticket::before,body.fut .ticket::after{background:#071a10;box-shadow:inset 0 0 0 1px rgba(244,247,238,.2)}
@@ -3327,13 +3304,16 @@ body.pro .sz74-box{background:rgba(255,255,255,.03)}
 body.pro.pv-yesil .btn.ghost,body.pro.pv-lacivert .btn.ghost{color:#fff}
 .fk-h{text-transform:none!important}
 a.cta{text-decoration:none}
-/* v194: telefon menüsü */
-.ui-menu.tlm{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.tlm-k{position:relative;display:flex;gap:10px;align-items:center;min-height:58px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;text-align:left;cursor:pointer;min-width:0}
-.tlm-k.on{border-color:var(--led,#ffc21a);background:rgba(255,255,255,.11)}
-.tlm-k svg{flex:0 0 auto;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tlm-k span{min-width:0;flex:1}.tlm-k b{display:block;font-size:14px;line-height:1.2}
-.tlm-k small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font-size:11px;line-height:1.25;color:rgba(255,255,255,.72)}
-.tlm-k .nav-b{font-style:normal}
-.tlm-s .grp-t{min-height:36px}.tlm-s .grp-t.bos{opacity:.6}
-@media (max-height:500px){.ui-menu.tlm{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.tlm-k{min-height:50px}}
+/* v194: klasik menü telefonda — açılır kategoriler */
+.nav-modal.kma{display:flex;flex-direction:column;gap:6px;max-height:none;overflow:visible}
+.kma-k{flex:none;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);overflow:hidden}
+.kma-b{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:7px 12px;background:none;border:0;color:#fff;text-align:left;cursor:pointer}
+.kma-b svg{flex:0 0 auto;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kma-b span{flex:1;min-width:0}.kma-b b{display:block;font-size:15px}.kma-b small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11.5px;color:rgba(255,255,255,.7)}
+.kma-b::after{content:"▾";font-size:13px;opacity:.75;transition:transform .15s}.kma-k.acik .kma-b::after{transform:rotate(180deg)}
+.kma-b .nav-b{font-style:normal}.kma-k.acik .kma-b small{display:none}
+.kma-i{display:none;grid-template-columns:1fr 1fr;gap:2px;padding:0 6px 6px}.kma-k.acik .kma-i{display:grid}
+.kma-i .nav-i{min-height:42px;min-width:0}.kma-i .nav-i span{min-width:0}
+@media (min-width:560px){.kma-i{grid-template-columns:repeat(3,1fr)}}
+/* v194: yatay telefon ve tablette sayfa ekranı kullansın (üst çubuk 480px'lik sütundan taşıyordu) */
+@media (min-width:601px) and (max-width:999px){html.alt-cubuk .app{max-width:940px}}

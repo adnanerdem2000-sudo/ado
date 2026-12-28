@@ -53,8 +53,9 @@ Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yoru
 - Uygulama açılışta yayındaki `surum.json`'u (`tools/surum_json.sh`) denetler, yeni `index.html`'i indirip SHA-256 ile doğrular, sonraki açılışta kullanır. Yalnız oyun değiştiyse yeni APK gerekmez; `android/` değişince gerekir (`APK=<dosya> bash tools/pages_yayinla.sh …` ikisini birlikte yayımlar).
 - JS tarafı `227_v193_telefon_uygulamasi.js`: `window.FKNative` köprüsü, `fkGeri()` (geri tuşu), kurulum penceresi. Köprü yoksa tarayıcı yolları çalışır.
 
-## Telefon menüsü (v194)
-- Kenar çubuğu olmayan ekranda (<1000px) menü `TLM` ailelerinden kurulur (`228_v194`): menüde aile başına bir kutu, ailenin ekranları sayfa üstünde sekme. Yeni ekran eklerken `navCats` yeter; `TLM`'e anahtarı yazılmazsa mesleğin ana kutusuna (Görevim / Oyuncu profilim / Kulüp) düşer. Bilgisayardaki kenar çubuğu bilerek ayrıdır (v175'te kullanıcı isteğiyle eski hâline döndü), sadeleştirme oraya taşınmaz.
+## Menü (v194)
+- Tek menü klasik menüdür (`navCats`: Genel, Takım, Transfer, Rekabet, Kulüp, Kariyer…). "Sade menü" kullanıcı isteğiyle tamamen kaldırıldı; geri getirme, ikinci bir menü düzeni ekleme. Eski kayıtlardaki `setsGet().ui` yok sayılır.
+- Bilgisayar (≥1000px): kenar çubuğu (`navHTML`, 054). Telefon/tablet: `228_v194` alt çubuğu (`html.alt-cubuk`: Ana sayfa · meslek · DEVAM · Lig · Menü) ve Menü penceresinde aynı kategoriler, tek seferde biri açık. Yeni ekran için yalnız `navCats`'e eklemek yeter.
 
 ## Yayın
 Değişiklikten sonra: `bash build.sh` → `node tools/smoke.js` → commit/push. Kullanıcı dosyayı isterse `dist/futbol-kariyeri.html`'i `SendUserFile` (`display: attach`) ile gönder; artifact olarak yayımlanabilir (16 MB sınırı; derleme 16.000.000 baytı aşarsa durur).

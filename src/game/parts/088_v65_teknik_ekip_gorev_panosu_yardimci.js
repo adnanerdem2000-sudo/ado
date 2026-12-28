@@ -31,9 +31,4 @@ viewStaffHub=(old=>function(){const h=old.apply(this,arguments);try{const b=stBo
 ACTX.stJump=()=>{const el=document.querySelector('#view .stab-body')||document.querySelector('#view .stabs');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});};
 /* haftalık takip işaretleri */
 if(typeof ACTX.scLvGo==='function')ACTX.scLvGo=(old=>function(el){const r=old.apply(this,arguments);try{const j=jobInit();j.lvW=G.s.week;}catch(e){}return r;})(ACTX.scLvGo);
-/* sade menü: personelin görev sayfaları "Görevim" altında */
-if(typeof UIG_ORDER!=='undefined'){UIG_ORDER.splice(1,0,'Görevim');UIG_IC['Görevim']=NI('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>');}
-uiGroups=(old=>function(){const L=old.apply(this,arguments);try{if(!isStaff())return L;const JOB=new Set(['club','an','yrp','map','scl','disc','w50','med','drt','refs']);const out=[],job=[];
-    for(const [g,items] of L){const keep=[];for(const it of items){if(JOB.has(it[0]))job.push(it);else keep.push(it);}if(keep.length)out.push([g,keep]);}
-    if(job.length)out.splice(1,0,['Görevim',job]);return out;}catch(e){return L;}})(uiGroups);
 

@@ -461,5 +461,3 @@ function v158Half(S){const W=ABM.win;if(!W)return;const ho=W.document.getElement
   setTimeout(()=>{try{if(FX===S&&W.ado2d.state.hold==='half'){if(!box.dataset.done)LOCA.notes.push('Devre arasında locada kaldın');W.startSecondHalf();}}catch(e){}},22000);}
 /* eski "tribünden izle" düğmesi yeni gerçek motorlu izlemeye yönlenir */
 ACTX.v155Watch=()=>ACTX.rlWatch({dataset:{k:'loca'}});
-/* masaüstü sade ana sayfa: mesleğe özel paneller "Ayrıntılar" altına katlanmasın (TD'ye özgü özet metni de yanlış) */
-uiHubSimplify=(old=>function(v){try{if(isRole()&&v&&v.querySelector('.rl-kpi'))return;}catch(e){}return old.apply(this,arguments);})(uiHubSimplify);

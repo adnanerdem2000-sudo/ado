@@ -386,8 +386,6 @@ try{ST_PAGES.scout.push(['pr172o','Önerilerim']);ST_PAGES.dr.push(['pr172h','Ha
 Object.assign(XV,{pr172o:()=>viewV172Onr(),pr172h:()=>viewV172Hst()});
 XICON.pr172o=NI('<path d="M4 6h10M4 12h10M4 18h7"/><path d="M16 15l2.5 2.5L22 13"/>');XICON.pr172h=NI('<path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/><path d="M9 12h6M12 9v6"/>');
 NICON.pr172o=XICON.pr172o;NICON.pr172h=XICON.pr172h;
-uiGroups=(old=>function(){const L=old.apply(this,arguments);try{if(!isStaff())return L;const mine=new Set(['pr172o','pr172h']),got=[];for(const [,items] of L)for(let i=items.length-1;i>=0;i--)if(mine.has(items[i][0]))got.unshift(items.splice(i,1)[0]);
-    if(!got.length)return L;const gj=L.find(x=>x[0]==='Görevim');if(gj)gj[1].push(...got);else L.splice(1,0,['Görevim',got]);return L.filter(x=>x[1].length);}catch(e){return L;}})(uiGroups);
 /* ---------- hakem ekranlarında kulüp kimliği görünmez (G.club yalnız takvim için içte kalır) ---------- */
 msg=(old=>function(t,title,body){try{if(isRef()&&/kariyeri başlıyor/.test(String(title||''))&&typeof body==='string')body=body.replace(/Bir kulüp seç ve [^.]*\./,'Görev alacağın ligi seç ve bölgesel hakem olarak düdük çalmaya başla.');}catch(e){}const A=[...arguments];A[2]=body;return old.apply(this,A);})(msg);
 v165ViewTl=(old=>function(){let h=old.apply(this,arguments);try{if(!isRef())return h;h=h.replace(/(<section class="panel v5tlh"><div>)[\s\S]*?(<\/div><div><p class="kicker">)/,'$1<span class="ref-ic pr172-tlic">🟨</span>$2');

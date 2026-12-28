@@ -280,10 +280,8 @@ function viewRadar(){const W=wdInit();if(!W)return '<p class="muted">Sezon başl
 ACTX.rdrT=el=>{RDR_T=el.dataset.k;render();};
 XICON.rdr=NI('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/><circle cx="12" cy="12" r="1.2"/>');NICON.rdr=XICON.rdr;
 Object.assign(XV,{rdr:()=>viewRadar()});
-if(typeof UIG_MAP!=='undefined')UIG_MAP.rdr='Maç';
 xtabs=(old=>function(){const L=old.apply(this,arguments);try{if(G&&G.s&&!L.some(x=>x[0]==='rdr'))L.push(['rdr','Rakip radarı']);}catch(e){}return L;})(xtabs);
 navCats=(old=>function(){const C=old.apply(this,arguments);try{if(G&&G.s){const rk=C.find(x=>x[0]==='Rekabet');if(rk&&!rk[1].some(x=>x[0]==='rdr'))rk[1].splice(1,0,['rdr','Rakip radarı',{tab:'rdr'}]);}}catch(e){}return C;})(navCats);
-if(typeof uiHubSimplify==='function')uiHubSimplify=(old=>function(v){const r=old.apply(this,arguments);try{const b=v&&v.querySelector('.hub-more .pw-band'),top=v&&v.querySelector(':scope > .hub-top');if(b&&top){const al=v.querySelector(':scope > .hub-al');(al||top).insertAdjacentElement('afterend',b);}}catch(e){}return r;})(uiHubSimplify);
 
 /* LZ sıkıştırma (lz-string algoritması, UTF-16 çıktı) */
 const LZ=(function(){const fc=String.fromCharCode;

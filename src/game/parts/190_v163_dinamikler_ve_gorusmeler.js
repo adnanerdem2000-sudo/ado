@@ -517,6 +517,5 @@ XV.dyn=()=>{try{return `<h2 class="h">Dinamikler</h2>${v163DynView(true)}`;}catc
 xtabs=(old=>function(){const L=old.apply(this,arguments);try{if(isYrd163()&&G.phase!=='tryout'&&!L.some(x=>x[0]==='dyn'))L.push(['dyn','Dinamikler']);}catch(e){}return L;})(xtabs);
 navCats=(old=>function(){const C=old.apply(this,arguments);try{if(isTD()){for(const [,its] of C)for(const it of its)if(it[0]==='din')it[1]='Dinamikler';}
   else if(isYrd163()){const k=C.find(x=>x[0]==='Kulüp')||C[1];if(k&&!k[1].some(x=>x[2]&&x[2].tab==='dyn'))k[1].push(['din','Dinamikler',{tab:'dyn'}]);}}catch(e){}return C;})(navCats);
-try{UIG_MAP.dyn='Takım';}catch(e){}
 /* ana sayfa: süresi yaklaşan sözler */
 talkAlert=(old=>function(){let h=old.apply(this,arguments);try{if(isTD()){const R=v163PromRows().filter(r=>r.warn);if(R.length)h+=`<button class="talk-alert v163-al" data-act="goDyn"><b>🤝 ${R.length} sözün süresi doluyor</b><small>${R.slice(0,3).map(r=>`${esc(ksur(r.n))} (${r.left} gün)`).join(', ')} · Dinamikler › Sözler</small></button>`;}}catch(e){}return h;})(talkAlert);
