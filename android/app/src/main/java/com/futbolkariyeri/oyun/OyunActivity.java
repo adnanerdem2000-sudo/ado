@@ -2,10 +2,13 @@ package com.futbolkariyeri.oyun;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Color;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
@@ -20,7 +23,10 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Button;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.window.OnBackInvokedDispatcher;
 
 import java.io.ByteArrayInputStream;
@@ -47,6 +53,8 @@ public class OyunActivity extends Activity {
     private ValueCallback<Uri[]> dosyaBekleyen;
     private String kayitMetni;
     private boolean tamEkran;
+    private static int cokme;
+    private static long sonCokme;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -73,8 +81,33 @@ public class OyunActivity extends Activity {
         });
     }
 
+    /** Oyun açılamadığında boş ekran yerine açıklama ve yeniden deneme düğmesi. */
+    private void mesaj(String m) {
+        LinearLayout k = new LinearLayout(this);
+        k.setOrientation(LinearLayout.VERTICAL);
+        k.setGravity(Gravity.CENTER);
+        int b = (int) (24 * getResources().getDisplayMetrics().density);
+        k.setPadding(b, b, b, b);
+        TextView t = new TextView(this);
+        t.setText(m);
+        t.setTextColor(Color.WHITE);
+        t.setTextSize(17);
+        t.setGravity(Gravity.CENTER);
+        Button d = new Button(this);
+        d.setText("Yeniden dene");
+        d.setOnClickListener(v -> { cokme = 0; recreate(); });
+        k.addView(t);
+        k.addView(d);
+        kap.addView(k, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
     private void webKur() {
-        web = new WebView(this);
+        try { web = new WebView(this); }
+        catch (RuntimeException e) { // WebView kapalı, eksik ya da o an güncelleniyor
+            web = null;
+            mesaj("Oyunun çalışması için \"Android System WebView\" gerekli. Play Store'dan yükle ya da güncelle, sonra yeniden dene.");
+            return;
+        }
         web.setBackgroundColor(getColor(R.color.zemin));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         kap.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -236,7 +269,11 @@ public class OyunActivity extends Activity {
             kap.removeView(v);
             v.destroy();
             web = null;
-            recreate();
+            long s = SystemClock.elapsedRealtime();
+            cokme = s - sonCokme < 180000 ? cokme + 1 : 1;
+            sonCokme = s;
+            if (cokme < 3) recreate();
+            else mesaj("Oyun açılamadı. Play Store'dan \"Android System WebView\" ve \"Chrome\" uygulamalarını güncelle, sonra yeniden dene.");
             return true;
         }
     }
