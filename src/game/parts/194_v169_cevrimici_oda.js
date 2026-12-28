@@ -20,7 +20,7 @@ function mpCodeOk(c){return /^[A-Z0-9]{6}$/.test(c);}
 function mpH53(s,seed){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}
   h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
   return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0');}
-function mpLink(code){let b=MP_PAGE;try{if(/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.host))b=location.origin+location.pathname;}catch(e){}return b+'#oda='+code;}
+function mpLink(code){let b=MP_PAGE;try{if(/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent|appassets\.androidplatform/.test(location.host))b=location.origin+location.pathname;}catch(e){}return b+'#oda='+code;}
 const mpOn=()=>!!(G&&G.mp&&G.mp.on&&G.mp.code);
 const mpPid=()=>G&&G.mp?G.mp.pid:MP.tmpPid;
 function mpEpoch(){try{return Math.floor(today().getTime()/864e5);}catch(e){return 0;}}

@@ -83,7 +83,6 @@ public class OyunActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(false);
-        s.setAllowContentAccess(false);
         s.setUseWideViewPort(true);
         s.setTextZoom(100);
         web.addJavascriptInterface(new Kopru(), "FKNative");
