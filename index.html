@@ -1590,30 +1590,18 @@ html.bdc-on,html.bdc-on body{overflow:hidden}
 .scn-top{display:flex;gap:10px;align-items:center}.scn-top div{flex:1;min-width:0}.scn-top b{display:block;font-size:16px}.scn-top small{color:var(--chalk-3,#9aa6bd);font-size:12px}.scn-ic{font-size:24px}.scn-ok{font-style:normal;background:#2a9d5c;color:#fff;border-radius:999px;padding:2px 8px;font-weight:800}
 .scn-card p{margin:0;font-size:13px;color:var(--chalk-2,#c9d3e0);line-height:1.4}.scn-goal{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700;color:#ffd166}.scn-goal span{color:#f3c74a;letter-spacing:1px}
 .scn-band{display:flex;gap:12px;align-items:center;border:1px solid rgba(255,209,102,.45);background:linear-gradient(90deg,rgba(255,209,102,.16),rgba(255,209,102,.03))}.scn-band div{flex:1;min-width:0}.scn-band b{display:block}.scn-band small{color:var(--chalk-2,#c9d3e0)}.scn-band em{font-style:normal;font-weight:800;color:#ffd166;white-space:nowrap}
-/* v61: sade arayüz */
-.nav-sade{display:flex;flex-direction:column;gap:4px;padding:4px 0}
-.nav-g{border-radius:12px}.nav-g.on{background:rgba(255,255,255,.04)}
-.nav-gh{width:100%;display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;background:none;border:0;color:var(--chalk-2,#c9d3e0);font-weight:700;font-size:15px;cursor:pointer;text-align:left}
-.nav-gh svg{width:20px;height:20px;flex:0 0 20px}.nav-gh span{flex:1}.nav-gh:hover{background:rgba(255,255,255,.06);color:#fff}.nav-g.on .nav-gh{color:#fff;background:linear-gradient(90deg,rgba(255,59,92,.22),rgba(255,59,92,.04));box-shadow:inset 3px 0 0 var(--hot,#ff3b5c)}
-.nav-n{font-style:normal;font-size:11px;color:var(--chalk-3,#8d97ad);font-weight:700}
-.nav-gi{display:flex;flex-direction:column;padding:2px 0 8px 14px}.nav-gi .nav-i{padding-top:6px;padding-bottom:6px;font-size:13.5px}
-.grp-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-4px 0 12px;padding:2px 0 6px;-webkit-overflow-scrolling:touch}.grp-tabs::-webkit-scrollbar{display:none}
-.grp-t{flex:0 0 auto;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:var(--chalk-2,#c9d3e0);font-weight:700;font-size:13px;white-space:nowrap;cursor:pointer}.grp-t.on{background:var(--hot,#ff3b5c);border-color:transparent;color:#fff}
-html.ui-sade:not(.fm-nav) #tabsIn{display:grid;grid-template-columns:1fr 1fr 1.25fr 1fr 1fr;align-items:end;gap:2px;overflow:visible}
-html.ui-sade:not(.fm-nav) #tabsIn .tab{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
-html.ui-sade:not(.fm-nav) #tabsIn .tab svg{width:22px;height:22px}html.ui-sade:not(.fm-nav) #tabsIn .tab.on{color:#fff}html.ui-sade:not(.fm-nav) #tabsIn .tab.on svg{color:var(--hot,#ff3b5c)}
-html.ui-sade:not(.fm-nav) #tabsIn .tab.cont{background:linear-gradient(135deg,#ff3b5c,#ff7a45);color:#fff;border-radius:16px;height:52px;margin-top:-14px;box-shadow:0 6px 18px rgba(255,59,92,.45);flex-direction:row;justify-content:center;gap:2px}
-html.ui-sade:not(.fm-nav) #tabsIn .tab.cont b{font-size:14px;letter-spacing:.5px}html.ui-sade:not(.fm-nav) #tabsIn .tab.cont svg{width:18px;height:18px;color:#fff}
-html.ui-sade:not(.fm-nav) #tabsIn .tab .badge{position:absolute;top:-2px;right:18%}
-.ui-menu{display:grid;gap:10px}.ui-mg>p{display:flex;gap:8px;align-items:center;margin:0 0 6px;font-size:14px}.ui-mg>p svg{width:18px;height:18px}.ui-mg.on>p b{color:var(--hot,#ff3b5c)}
-.ui-mg>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}.ui-mi{display:flex;gap:8px;align-items:center;padding:9px 10px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:inherit;font-size:13px;text-align:left;cursor:pointer}.ui-mi svg{width:16px;height:16px;flex:0 0 16px;opacity:.8}
-.hub-more{margin-top:12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)}.hub-more>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;flex-direction:column;gap:2px}.hub-more>summary::-webkit-details-marker{display:none}
-.hub-more>summary span{font-weight:800;font-size:15px}.hub-more>summary span::after{content:' ▾';color:var(--chalk-3,#8d97ad)}.hub-more[open]>summary span::after{content:' ▴'}.hub-more>summary small{color:var(--chalk-3,#8d97ad);font-size:12px}.hub-more>*:not(summary){margin-left:10px;margin-right:10px}.hub-more[open]{padding-bottom:10px}
+/* v61 + v194: telefon alt çubuğu, hızlı hazırlık */
+html.alt-cubuk #tabsIn{display:grid;grid-template-columns:1fr 1fr 1.25fr 1fr 1fr;align-items:end;gap:2px;overflow:visible}
+html.alt-cubuk #tabsIn .tab{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+html.alt-cubuk #tabsIn .tab svg{width:22px;height:22px}html.alt-cubuk #tabsIn .tab.on{color:#fff}html.alt-cubuk #tabsIn .tab.on svg{color:var(--hot,#ff3b5c)}
+html.alt-cubuk #tabsIn .tab.cont{background:linear-gradient(135deg,#ff3b5c,#ff7a45);color:#fff;border-radius:16px;height:52px;margin-top:-14px;box-shadow:0 6px 18px rgba(255,59,92,.45);flex-direction:row;justify-content:center;gap:2px}
+html.alt-cubuk #tabsIn .tab.cont b{font-size:14px;letter-spacing:.5px}html.alt-cubuk #tabsIn .tab.cont svg{width:18px;height:18px;color:#fff}
+html.alt-cubuk #tabsIn .tab .badge{position:absolute;top:-2px;right:18%}
+.ui-mi{display:flex;gap:8px;align-items:center;padding:9px 10px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:inherit;font-size:13px;text-align:left;cursor:pointer}.ui-mi svg{width:16px;height:16px;flex:0 0 16px;opacity:.8}
 .prep-q{display:flex;gap:12px;align-items:center;border:1px solid rgba(53,212,154,.4);background:linear-gradient(90deg,rgba(53,212,154,.14),rgba(53,212,154,.02))}.prep-q div{flex:1;min-width:0}.prep-q b{display:block}.prep-q small{color:var(--chalk-2,#c9d3e0)}
 .cz-menu-b{display:none}
 @media(max-width:900px){.cz-nav.sade .cz-menu-b{display:inline-flex}.cz-nav.sade>button:not(.cz-menu-b):not(.cz-x){display:none}.cz-nav.sade.open{position:relative}.cz-nav.sade.open>button:not(.cz-menu-b):not(.cz-x){display:block;position:relative;z-index:5}.cz-nav.sade.open{flex-wrap:wrap}}
-.ui-mi svg,.nav-gh svg,.ui-mg>p svg,html.ui-sade:not(.fm-nav) #tabsIn .tab svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-html.ui-sade #view.sq-sade > .stabs:first-of-type{display:none}
+.ui-mi svg,html.alt-cubuk #tabsIn .tab svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:700px){.prep-q{flex-direction:column;align-items:stretch}.prep-q .cta{width:100%}}
 .prep-q>div{flex:1 1 auto}.prep-q>.cta{flex:0 0 auto;width:auto;min-width:220px;margin:0}
 .fm-slot .pis.slot .pi{font-size:10px!important;padding:0 3px!important;height:auto!important;width:auto!important;min-width:0!important;line-height:14px!important;border-radius:6px!important}
@@ -2537,7 +2525,6 @@ html.v153-try #view>.cta,html.v153-try #view>.btn{align-self:stretch;width:auto}
 @media (max-width:760px){#pl3Hud,#pl3Hud span,#modalCard.pf .ca-row span,#modalCard.pf .ca-row b small,#modalCard.cp .cp-gen .cp-t span{font-size:11px}}
 @media (max-width:700px){.md-go small{font-size:11px}}
 /* v153: kontrast ve dokunma alanları */
-.grp-t:not(.on){color:#f0ebff}
 body.pro .chip[aria-pressed="true"]{background:#6646f0}
 @media (max-width:600px),(pointer:coarse){
   table :not(td):not(tr):not(th)[data-act="club"],table :not(td):not(tr):not(th)[data-act="pcard"]{display:inline-block;padding:8px 0;margin:-8px 0}
@@ -2960,12 +2947,7 @@ body.pro .chip[aria-pressed="true"]{background:#6646f0}
 .gk171-n,.ib-t b .gk171-n,.msg-head b .gk171-n{display:inline-block;width:auto;flex:none;margin:0 6px 0 0;padding:0 6px;border-radius:9px;background:rgba(255,255,255,.12);color:var(--chalk-2,#cfd6dd);font:600 11px/17px system-ui,sans-serif;font-style:normal;vertical-align:1px}
 .gk171-h{margin:8px 0 4px;font-size:12.5px}.gk171-h summary{cursor:pointer;color:var(--chalk-3,#9aa4ae)}
 .gk171-h ul{margin:6px 0 0;padding-left:16px}.gk171-h li{margin:3px 0;color:var(--chalk-2,#cfd6dd)}.gk171-h li small{color:var(--chalk-3,#9aa4ae);margin-right:4px}
-/* v172 menu: sade menüde alt sekmeler, boş ekranlar soluk, güç ölçeği ipucu */
-.v172-alt{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:-2px 0 12px;padding:0 0 2px;border-bottom:1px solid var(--line);-webkit-overflow-scrolling:touch}.v172-alt::-webkit-scrollbar{display:none}
-.v172-at{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 11px 7px;background:none;border:0;border-bottom:2px solid transparent;color:var(--chalk-2,#c9d3e0);font-weight:700;font-size:13px;white-space:nowrap;cursor:pointer;margin-bottom:-1px}
-.v172-at.on{color:#fff;border-bottom-color:var(--hot,#ff3b5c)}
-.v172-at small{font-size:10px;font-weight:600;opacity:.75}
-.v172-at.bos:not(.on){opacity:.55}
+/* v172: güç ölçeği ipucu */
 [data-bos]:not([aria-current]){opacity:.5}
 .v172-ip{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:4px;padding:0;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.08);color:inherit;font-size:10px;font-weight:800;line-height:1;cursor:help;vertical-align:middle}
 /* v172 yarim: maaş gösterimi — yapay zekâ oyuncusu maaşı "tahmini" işareti (kaynak açıklaması title'da) */
@@ -3106,7 +3088,7 @@ body.fut .pill.red::before,body.fut .pill.warn::before{content:'';width:7px;heig
 body.fut .pill.red::before{background:#e5343b}body.fut .pill.warn::before{background:#ffd23f}
 body.fut .pill.red{color:#ff8f8a}
 /* v173 tema: Futbol — taktik tahtası paneller (tebeşir köşe yayları) */
-body.fut .panel,body.fut .msg,body.fut .saved,body.fut .hub-more,body.fut .today{background:radial-gradient(circle at 0 0,transparent 12px,rgba(244,247,238,.2) 12px 13.2px,transparent 13.8px) 0 0/24px 24px no-repeat,radial-gradient(circle at 100% 0,transparent 12px,rgba(244,247,238,.2) 12px 13.2px,transparent 13.8px) 100% 0/24px 24px no-repeat,
+body.fut .panel,body.fut .msg,body.fut .saved,body.fut .today{background:radial-gradient(circle at 0 0,transparent 12px,rgba(244,247,238,.2) 12px 13.2px,transparent 13.8px) 0 0/24px 24px no-repeat,radial-gradient(circle at 100% 0,transparent 12px,rgba(244,247,238,.2) 12px 13.2px,transparent 13.8px) 100% 0/24px 24px no-repeat,
     radial-gradient(ellipse 80% 60% at 30% 0%,rgba(255,255,255,.035),transparent 70%),linear-gradient(180deg,var(--fut-board),var(--fut-board-2));border-color:rgba(244,247,238,.17)}
 body.fut .msg.ib2{background:linear-gradient(90deg,color-mix(in srgb,var(--ic) 11%,transparent),transparent 65%),linear-gradient(180deg,var(--fut-board),var(--fut-board-2))}
 body.fut .sqrow,body.fut .trrow{background:#0f2d1d;border-color:rgba(244,247,238,.13)}
@@ -3122,25 +3104,21 @@ body.fut .btn.ghost{background:transparent;color:var(--chalk-2)}
 body.fut .icon-btn{background:rgba(0,0,0,.35);border-color:rgba(244,247,238,.25)}
 body.fut .chip{background:rgba(9,32,20,.92);border-color:rgba(244,247,238,.2);border-radius:8px}
 body.fut .chip[aria-pressed="true"]{background:#f4f7ee;border-color:#f4f7ee;color:#0b2a1a;box-shadow:inset 0 -3px 0 var(--led)}
-body.fut .grp-t{background:rgba(9,32,20,.85);border-color:rgba(244,247,238,.2);color:var(--chalk);border-radius:8px}
-body.fut .grp-t.on{background:#f4f7ee;color:#0b2a1a;border-color:#f4f7ee;box-shadow:inset 0 -3px 0 var(--led)}
-body.fut .v172-alt{border-bottom:1px dashed rgba(244,247,238,.3)}
-body.fut .v172-at{color:var(--chalk-2)}body.fut .v172-at.on{color:#fff;border-bottom-color:var(--led)}
 body.fut .stabs{background:rgba(0,0,0,.32);border-color:rgba(244,247,238,.16)}
 body.fut .stabs button{color:var(--chalk-2)}body.fut .stabs button.on{background:#f4f7ee;color:#0b2a1a;box-shadow:inset 0 -3px 0 var(--led)}
 body.fut .fm-cont{background:linear-gradient(180deg,#e2363d,#b9222a);border-radius:5px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),0 4px 14px rgba(185,34,42,.4)}
-html.ui-sade:not(.fm-nav) body.fut #tabsIn .tab.cont{background:linear-gradient(180deg,#e2363d,#b9222a);border-radius:9px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 6px 18px rgba(185,34,42,.45);transform:rotate(-2deg)}
-html.ui-sade:not(.fm-nav) body.fut #tabsIn .tab.cont::before{content:'';width:17px;height:17px;flex:0 0 17px;margin-right:2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3.5 11.5a6 6 0 1 0 11.6-2.2H21V6H8.6A6 6 0 0 0 3.5 11.5z' fill='white'/%3E%3Ccircle cx='9.4' cy='11.6' r='2.1' fill='%23b9222a'/%3E%3Cpath d='M17 6V3.5' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
-html.ui-sade:not(.fm-nav) body.fut #tabsIn .tab.cont.mp-rdy{background:linear-gradient(180deg,#2fb86a,#1d8a4c);transform:none}
+html.alt-cubuk body.fut #tabsIn .tab.cont{background:linear-gradient(180deg,#e2363d,#b9222a);border-radius:9px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 6px 18px rgba(185,34,42,.45);transform:rotate(-2deg)}
+html.alt-cubuk body.fut #tabsIn .tab.cont::before{content:'';width:17px;height:17px;flex:0 0 17px;margin-right:2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3.5 11.5a6 6 0 1 0 11.6-2.2H21V6H8.6A6 6 0 0 0 3.5 11.5z' fill='white'/%3E%3Ccircle cx='9.4' cy='11.6' r='2.1' fill='%23b9222a'/%3E%3Cpath d='M17 6V3.5' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
+html.alt-cubuk body.fut #tabsIn .tab.cont.mp-rdy{background:linear-gradient(180deg,#2fb86a,#1d8a4c);transform:none}
 /* v173 tema: Futbol — üst çubuk (skorbord) ve alt çubuk (taç çizgisi) */
 body.fut .top{background:radial-gradient(ellipse 40% 140% at 8% -40%,rgba(255,248,214,.2),transparent 65%),radial-gradient(ellipse 40% 140% at 92% -40%,rgba(255,248,214,.16),transparent 65%),linear-gradient(100deg,color-mix(in srgb,var(--club,#1f4a33) 30%,#07110b) 0%,#060d09 62%);border-color:rgba(244,247,238,.16);box-shadow:inset 0 -2px 0 rgba(255,194,26,.6),0 8px 22px rgba(0,0,0,.4)}
 body.fut .top .led{background:var(--fut-dot) 0 0/3px 3px,#020503;padding:2px 7px;border-radius:4px;border:1px solid rgba(255,194,26,.35);font-style:normal;letter-spacing:.08em}
 body.fut .led{color:var(--led);text-shadow:0 0 8px rgba(255,194,26,.55)}
 body.fut .tabs{background:linear-gradient(180deg,#0d2a1a,#06150d);border-top:2px solid rgba(244,247,238,.78);box-shadow:0 -6px 18px rgba(0,0,0,.4)}
 body.fut .tab{color:var(--chalk-3)}
-body.fut .tab[aria-current="page"],html.ui-sade:not(.fm-nav) body.fut #tabsIn .tab.on{color:#fff}
-body.fut .tab[aria-current="page"] svg,html.ui-sade:not(.fm-nav) body.fut #tabsIn .tab.on svg{color:var(--led);stroke:var(--led)}
-html:not(.fm-nav) body.fut .tab[aria-current="page"]:not(.cont)::after,html.ui-sade:not(.fm-nav) body.fut #tabsIn .tab.on:not(.cont)::after{content:'';position:absolute;top:-4px;left:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:#f4f7ee;box-shadow:0 0 0 2px #06150d}
+body.fut .tab[aria-current="page"],html.alt-cubuk body.fut #tabsIn .tab.on{color:#fff}
+body.fut .tab[aria-current="page"] svg,html.alt-cubuk body.fut #tabsIn .tab.on svg{color:var(--led);stroke:var(--led)}
+html:not(.fm-nav) body.fut .tab[aria-current="page"]:not(.cont)::after,html.alt-cubuk body.fut #tabsIn .tab.on:not(.cont)::after{content:'';position:absolute;top:-4px;left:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:#f4f7ee;box-shadow:0 0 0 2px #06150d}
 html.fm-nav body.fut .tabs{background:radial-gradient(circle at 100% 100%,transparent 30px,rgba(244,247,238,.12) 30px 31px,transparent 32px),linear-gradient(180deg,#0c2418,#06140c);border-top:0;border-right:2px solid rgba(244,247,238,.55)}
 body.fut .nav-cat>p,body.fut .pg-crumb{color:var(--chalk-3)}
 body.fut .pg-crumb i{color:var(--led)}
@@ -3151,7 +3129,6 @@ body.fut .nav-i[aria-current="page"]::before{background:var(--led)}
 body.fut .nav-i[aria-current="page"] svg{stroke:var(--led)}
 body.fut .nav-modal .nav-cat{background:rgba(244,247,238,.04)}
 body.fut .ui-mi{background:rgba(9,32,20,.9);border-color:rgba(244,247,238,.15)}
-body.fut .ui-mg.on>p b{color:var(--led)}
 /* v173 tema: Futbol — maç bileti ve takvim (LED pano) */
 body.fut .ticket{background:repeating-linear-gradient(90deg,rgba(255,255,255,.022) 0 26px,transparent 26px 52px),linear-gradient(180deg,#0f3220,#0a2116);border:1px solid rgba(244,247,238,.2)}
 body.fut .ticket::before,body.fut .ticket::after{background:#071a10;box-shadow:inset 0 0 0 1px rgba(244,247,238,.2)}
@@ -3328,6 +3305,37 @@ body.pro .sz74-box{background:rgba(255,255,255,.03)}
 @media (max-width:760px){.gz{padding:14px 12px}.gz-govde{grid-template-columns:1fr}.gz-sut{column-count:1}.gz-okurlar{column-count:1}.gz-skor{font-size:36px;gap:10px}.gz-skor svg{width:44px;height:44px}}
 /* v190: hakem — hızlı yönet ikincil düğme */
 .v190-hizli{width:100%;margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:2px}.v190-hizli small{opacity:.75;font-size:11px}
+
+/* v193: telefon — dar ekranda üst çubuk, yatay maçta oyuncu kartı, kurulum penceresi */
+@media (max-width:350px){
+  .top{gap:4px;padding:6px}
+  .top-meta{gap:3px}
+  #top .icon-btn{width:29px;height:29px}
+  .top-club{min-width:0}
+  .fm-cont{padding:0 4px 0 6px}
+}
+@media (orientation:landscape) and (max-height:500px){
+  #fx.abm.pro-t #pl3Hud{top:calc(54px + env(safe-area-inset-top));left:calc(6px + env(safe-area-inset-left));min-width:0;width:112px;padding:4px 7px;font-size:11px}
+}
+.fk-kur{display:block}.fk-kur small{display:block;font-size:12px;opacity:.75;font-weight:500}
+.fk-adim{margin:8px 0;padding-left:22px;line-height:1.55}.fk-adim li{margin:4px 0}
+/* yeşil/lacivert temada soluk düğme yazısı zeminle aynı renkte kalıyordu (genel .btn rengi baskın geliyordu) */
+body.pro.pv-yesil .btn.ghost,body.pro.pv-lacivert .btn.ghost{color:#fff}
+.fk-h{text-transform:none!important}
+a.cta{text-decoration:none}
+/* v194: klasik menü telefonda — açılır kategoriler */
+.nav-modal.kma{display:flex;flex-direction:column;gap:6px;max-height:none;overflow:visible}
+.kma-k{flex:none;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);overflow:hidden}
+.kma-b{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:7px 12px;background:none;border:0;color:#fff;text-align:left;cursor:pointer}
+.kma-b svg{flex:0 0 auto;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kma-b span{flex:1;min-width:0}.kma-b b{display:block;font-size:15px}.kma-b small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11.5px;color:rgba(255,255,255,.7)}
+.kma-b::after{content:"▾";font-size:13px;opacity:.75;transition:transform .15s}.kma-k.acik .kma-b::after{transform:rotate(180deg)}
+.kma-b .nav-b{font-style:normal}.kma-k.acik .kma-b small{display:none}
+.kma-i{display:none;grid-template-columns:1fr 1fr;gap:2px;padding:0 6px 6px}.kma-k.acik .kma-i{display:grid}
+.kma-i .nav-i{min-height:42px;min-width:0}.kma-i .nav-i span{min-width:0}
+@media (min-width:560px){.kma-i{grid-template-columns:repeat(3,1fr)}}
+/* v194: yatay telefon ve tablette sayfa ekranı kullansın (üst çubuk 480px'lik sütundan taşıyordu) */
+@media (min-width:601px) and (max-width:999px){html.alt-cubuk .app{max-width:940px}}
 /* Otomatik üretildi: node tools/tema_renk.js — elle düzenleme. Profesyonel tema renk seçenekleri (mor → yeşil / lacivert). */
 /* yesil */
 body.pro.pv-yesil .tline .ms-td i{background:#2c4338;color:#c5fde3}
@@ -3466,7 +3474,6 @@ body.pro.pv-yesil .sm2-av{background:linear-gradient(135deg,#f9ce34,#ee2a7b,#2fd
 body.pro.pv-yesil [data-tip].tip-on::after{background:#091f15}
 body.pro.pv-yesil [data-tip].tip-on::before{border-top-color:#091f15}
 body.pro.pv-yesil #modalCard .ctl-box>.offer-btns:last-child{background:linear-gradient(180deg,rgba(16,66,43,.85),#10422b 40%)}
-body.pro.pv-yesil .grp-t:not(.on){color:#ecfef6}
 body.pro.pv-yesil .chip[aria-pressed="true"]{background:#4de9a0}
 body.pro.pv-yesil .v5d.tw{box-shadow:inset 0 -3px 0 #71f9ba}
 body.pro.pv-yesil .v5c.c,body.pro.pv-yesil .v5c.e{background:rgba(99,248,178,.32)}
@@ -3619,7 +3626,6 @@ body.pro.pv-lacivert .sm2-av{background:linear-gradient(135deg,#f9ce34,#ee2a7b,#
 body.pro.pv-lacivert [data-tip].tip-on::after{background:#09111f}
 body.pro.pv-lacivert [data-tip].tip-on::before{border-top-color:#09111f}
 body.pro.pv-lacivert #modalCard .ctl-box>.offer-btns:last-child{background:linear-gradient(180deg,rgba(17,35,65,.85),#112341 40%)}
-body.pro.pv-lacivert .grp-t:not(.on){color:#ecf3fe}
 body.pro.pv-lacivert .chip[aria-pressed="true"]{background:#4f87e8}
 body.pro.pv-lacivert .v5d.tw{box-shadow:inset 0 -3px 0 #72a3f8}
 body.pro.pv-lacivert .v5c.c,body.pro.pv-lacivert .v5c.e{background:rgba(100,154,247,.32)}
@@ -5584,11 +5590,11 @@ function showHelp(){openModal(`<h3>Nasıl oynanır</h3><div class="help">
 <h4>Ballon d’Or ve tören</h4><p>Sezon sonunda tüm büyük liglerden 30 aday puanlanır; Kopa (en iyi genç), Yashin (en iyi kaleci), Gerd Müller (gol kralı), Johan Cruyff (yılın teknik direktörü) ödülleri ve yılın kulübü de seçilir. Ana sayfadaki davetle Paris’teki töreni canlı izleyebilirsin: adaylar dev ekranda, kazanan sahneye yürür ve ödülünü alır. Hızlandır (1×/2×/4×), Sona geç ve Törenden ayrıl düğmeleri var. Rekabet › Ballon d’Or sayfasında 1956’dan bugüne tüm kazananlar, en çok kazananlar ve oyun içi törenlerin tekrarı bulunur.</p>
 <h4>Sezon özeti</h4><p>Sezon bitince Kariyer › Sezon özeti sayfası açılır: istatistik kartın, sezonun oyuncusu seçimi ve sezonun en iyi 5 golünün 2B tekrarı (yavaş çekim düğmesiyle). Teknik direktörken tekrarlar 2B yönettiğin maçlardaki gerçek gollerden kaydedilir.</p>
 <h4>Hızlı başlangıç senaryoları</h4><p>Başlangıç ekranındaki “Hızlı başlangıç senaryoları” ile hazır bir hikâyeye gir: Kurtarıcı, Şampiyonluk hasreti, Borç batağı, Devler Ligi, Son dans, Harika çocuk, Altın Top yolu ve daha fazlası. Hedef ana sayfada görünür; sezon sonunda başarı ya da başarısızlık açıklanır, başardığın senaryolar ✓ ile işaretlenir.</p>
-<h4>Sade menü</h4><p>Menü 6 ana bölümde toplandı: Ana sayfa, Takım, Maç, Kulüp, Ben ve Eğlence. Telefonda alttaki ortadaki büyük DEVAM düğmesi günü ilerletir; bölümün sayfaları üstte sekme olarak görünür. Ana sayfada önemli kartlar üstte, diğerleri “Ayrıntılar” altında. Eski menüye dönmek için Ayarlar › “Sade menü” kutusunun işaretini kaldır.</p>
+<h4>Menü</h4><p>Bilgisayarda soldaki kenar çubuğunda sayfalar kategoriler hâlinde durur; kategori başlığına tıklayınca o bölüm kapanır ve kapalı kalır. Telefonda alttaki “Menü” düğmesi aynı kategorileri açar: başlığa dokununca içindekiler görünür. Alttaki büyük DEVAM düğmesi günü ilerletir.</p>
 <h4>2B maç motoru ve taktik ekranı</h4><p>Top artık gerçek fizikle hareket eder: yerden paslar sürtünmeyle yavaşlar, havadan toplar yerçekimiyle süzülür, uzak şutlar falso alır, kaleci uzanır ve bazen topu çeler (dönen top fırsatı). Oyuncular hızlanarak ve yavaşlayarak koşar; Hız, Hızlanma, Çeviklik, İlk Kontrol, Pas, Bitiricilik ve Soğukkanlılık sahaya doğrudan yansır. Kornerlerde oyuncular ceza sahasına yerleşir, serbest vuruşlarda baraj kurulur, gollerden sonra sevinç yaşanır. 1× hız artık gerçek zamana yakındır. Maç sırasında ⏸ Taktik düğmesine (ya da T tuşuna) basınca oyun durur ve taktik ekranı açılır: dizilişi, rolleri ve görevleri değiştir, iki oyuncuya dokunup yerlerini değiştir, yedeklerden oyuncu al, tüm takım talimatlarını (topa sahipken, geçişlerde, topa sahip değilken) ayarla, sonra ▶ Devam et. Geniş ekranda solda kadro paneli kondisyon halkaları ve anlık reytinglerle görünür.</p>
 <h4>Rakip dizilişi</h4><p>Başka bir kulübün kadrosunu açınca “Diziliş” sekmesi son maçtaki dizilişini, rollerini, talimatlarını ve yedeklerini bizim taktik ekranımızdaki gibi gösterir; sadece görüntülenir, değiştirilemez.</p>
 <h4>Yeni ligler</h4><p>Oyuna 12 yeni lig ve yaklaşık 4.700 gerçek oyuncu eklendi: Arjantin (en büyük 20 kulüp), MLS (en büyük 20 kulüp), Meksika Liga MX, Rusya, Japonya J1, Norveç, İsveç, Polonya, Çekya, Ukrayna, Hırvatistan ve Sırbistan. Hepsinin ulusal kupası var; Avrupa’daki ligler UEFA kupalarına takım gönderir. Superclásico, El Súper Clásico, Večiti Derbi gibi derbiler de tanımlı. Lig tablosundaki ülke düğmelerinden, transfer aramasından ve iddaa bayisinden bu liglere ulaşabilirsin. Üst seviye oyuncu güçleri güncel ölçeğe çekildi (dünya yıldızları 88-91 aralığında).</p>
-<h4>Teknik ekip görev panosu</h4><p>Yardımcı antrenör, gözlemci ve doktor olarak ana sayfada haftanın görevleri (idman planı, rakip analizi, kulüp talebi, canlı maç, vakalar, yük takibi…) durumlarıyla listelenir; “Git” ya da “Yap” düğmesi seni ilgili ekrana götürür. Altta sezon hedeflerine ne kadar yaklaştığını gösteren çubuklar var. Sade menüde mesleğine ait sayfalar “Görevim” bölümünde toplanır.</p>
+<h4>Teknik ekip görev panosu</h4><p>Yardımcı antrenör, gözlemci ve doktor olarak ana sayfada haftanın görevleri (idman planı, rakip analizi, kulüp talebi, canlı maç, vakalar, yük takibi…) durumlarıyla listelenir; “Git” ya da “Yap” düğmesi seni ilgili ekrana götürür. Altta sezon hedeflerine ne kadar yaklaştığını gösteren çubuklar var.</p>
 <h4>Akıllı rakip hocalar</h4><p>Her teknik direktörün bir oyun stili vardır: önde baskı, topa sahip olma, kontra atak, derin blok, uzun top, kanat oyunu, fiziksel ve sert ya da dengeli. Gerçek hocaların stilleri kendilerine uygundur. Maç öncesinde rakip sana göre plan yapar: yüksek savunma çizgine arkaya top atar, presine uzun topla karşılık verir, en iyi oyuncuna adam adama markaj koyar, zayıf bekinin tarafına yüklenir. Derbilerde daha sert ve yüksek tempolu oynar. Maç içinde geriye düşerse hücuma kalkar ve forvet sokar; öne geçerse savunmacı oyuncu alıp zaman geçirir; kırmızı kart, yorgunluk ve topa sahip olma durumuna göre talimatlarını değiştirir. Taktik ekranındaki “Rakip” sekmesinde planını ve maç içindeki hamlelerini görürsün. Deneyimsiz hocalar riskli kararlar verebilir.</p>
 <h4>Yaşayan dünya ve Rakip radarı</h4><p>Sezon boyunca kulüplerin hikâyesi işler: kötü giden kulüplerin başkanları güvenoyu verir, baskı artarsa hoca kovulur ve yeni hoca birkaç maç takımı ateşler. Kriz içindeki kulüpler yıldızlarını satar; zirve rakipleri transfer dönemlerinde takviye yapar, küme hattındakiler panik transferlerine girişir. Derbi ve zirve maçlarından önce rakip hoca basına iddialı konuşabilir; ana sayfadan sert, sakin ya da hiç cevap vermeyebilirsin. Maç → Rakip radarı sayfası ligdeki rakiplerin formunu, hocaların koltuk durumunu, sezon gündemini ve sıradaki rakibin hocasını gösterir.</p>
 <h4>Transfer rekabeti ve ezeli rakipler</h4><p>Görüştüğün bir oyuncuya başka bir kulüp (çoğu zaman ezeli rakibin) teklif yapabilir: bonservis yükselir, oyuncu daha yüksek maaş ister, kalan teklif hakkın gösterilir; geç kalırsan oyuncuyu kaptırırsın. Senin oyuncuna teklif gelince başka bir kulüp araya girip artırma savaşı başlatabilir; büyük kulüpler yıldızlarının aklını çelebilir. Ezeli rakibinden oyuncu almak çok daha pahalıdır; kulüp ezeli rakibine oyuncu kiralamaz, çoğu zaman satmayı reddeder ve sadık oyuncular rakibe geçmeyi kabul etmez. Ezeli rakibe oyuncu satarsan taraftar memnuniyeti ciddi düşer. Futbolcu olarak ezeli rakibe imza atarsan eski taraftarın seni hain ilan eder; iyi oynarsan rakip hocalar sana özel markaj uygular.</p>
@@ -11540,65 +11546,14 @@ seasonAwards=(old=>function(){const r=old.apply(this,arguments);try{const C=G.sc
       if(ok){const w=scnWins();w[sc.id]=1;try{localStorage.setItem('scnWins',JSON.stringify(w));}catch(e){}msg('event',`Senaryo başarıldı: ${sc.t}!`,`Hedefe ulaştın: ${sc.goal}. Kariyerine dilediğin gibi devam edebilirsin.`);if(isPl())G.p.fame=clamp(G.p.fame+4,0,100);else if(G.m)G.m.rep=clamp((G.m.rep||40)+5,0,100);}
       else msg('event',`Senaryo başarısız: ${sc.t}`,`Hedef tutmadı (${sc.goal}). Yine de kariyerine devam edebilirsin ya da başlangıç ekranından senaryoyu yeniden dene.`);}}catch(e){console.warn(e);}return r;})(seasonAwards);
 
-/* ================= v61: Sade arayüz — 6 ana bölüm, sekmeli sayfalar, sade ana sayfa, mobil alt menü (ayarlardan Klasik menüye dönülebilir) ================= */
-const uiSade=()=>setsGet().ui!=='klasik';
-const UIG_ORDER=['Ana sayfa','Takım','Maç','Kulüp','Ben','Eğlence'];
-const UIG_IC={'Ana sayfa':NI('<path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/>'),'Takım':NI('<circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 20c.6-3.6 3-5.5 6-5.5s5.4 1.9 6 5.5"/><path d="M15 15c2.8 0 5 1.4 6 4.5"/>'),
-  'Maç':NI('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5l4 3-1.5 4.7h-5L8 10.5z"/>'),'Kulüp':NI('<path d="M12 3l8 3v6c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V6z"/>'),'Ben':NI('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4.2 4.3-6.3 8-6.3s6.8 2.1 8 6.3"/>'),'Eğlence':NI('<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.3"/><circle cx="15" cy="15" r="1.3"/><circle cx="15" cy="9" r="1.3"/><circle cx="9" cy="15" r="1.3"/>')};
-const UIG_MAP={hub:'Ana sayfa',inbox:'Ana sayfa',news:'Ana sayfa',cal:'Ana sayfa',
-  kadro:'Takım',taktik:'Takım',trep:'Takım',plan:'Takım',train:'Takım',din:'Takım',ekip:'Takım',soz:'Takım',acad:'Takım',res:'Takım',club:'Takım',mates:'Takım',hcm:'Takım',
-  prep:'Maç',mrep:'Maç',league:'Maç',goal:'Maç',cup:'Maç',avr:'Maç',stats:'Maç',awards:'Maç',bdo:'Maç',leg:'Maç',refs:'Maç',
-  trc:'Kulüp',trf:'Kulüp',gzl:'Kulüp',loans:'Kulüp',board:'Kulüp',fin:'Kulüp',nt:'Kulüp',hist:'Kulüp',bsk:'Kulüp',
-  player:'Ben',perk:'Ben',rout:'Ben',agent:'Ben',career:'Ben',ssum:'Ben',life:'Ben',night:'Eğlence'};
-const UIG_CAT={Genel:'Ana sayfa',Oyuncu:'Ben',Takım:'Takım',Transfer:'Kulüp',Rekabet:'Maç',Kulüp:'Kulüp',Kariyer:'Ben'};
-function uiGroups(){const G2={};for(const [cat,items] of navCats())for(const it of items){const g=UIG_MAP[it[0]]||UIG_CAT[cat]||'Kulüp';(G2[g]=G2[g]||[]).push(it);}
-  /* futbolcu modunda "Takım" yerine takım arkadaşları "Ben" altında kalsın; tek öğeli Takım grubunu Ben'e kat */
-  if(G2['Takım']&&G2['Takım'].length===1&&isPl()){G2['Ben']=(G2['Ben']||[]).concat(G2['Takım']);delete G2['Takım'];}
-  if(isPl()&&G2['Kulüp']&&G2['Kulüp'].length===1){G2['Ben']=(G2['Ben']||[]).concat(G2['Kulüp']);delete G2['Kulüp'];}
-  if(G2['Eğlence'])G2['Eğlence'].push(['casino','Kumarhane ve iddaa',{tab:'_cz'}]);
-  return UIG_ORDER.filter(g=>G2[g]&&G2[g].length).map(g=>[g,G2[g]]);}
-function uiCurGroup(){for(const [g,items] of uiGroups())if(items.some(([,,a])=>a.tab!=='_cz'&&navOn(a)))return g;return null;}
-const UIG_LAST={};
-function uiGoAttrs(a){return `data-act="${a.tab==='_cz'?'gbOpen':'navGo'}" data-tab="${a.tab}" ${a.k?`data-k="${a.k}"`:''} ${a.l?`data-l="${a.l}"`:''}`;}
-function uiGroupTarget(g,items){const last=UIG_LAST[g];const it=(last&&items.find(x=>x[0]===last))||items[0];return it;}
-/* masaüstü kenar menüsü */
-navHTML=(old=>function(){if(!uiSade())return old.apply(this,arguments);const unread=unreadCount(),cur=uiCurGroup();
-  return `<div class="nav-sade">${uiGroups().map(([g,items])=>{const on=g===cur,t=uiGroupTarget(g,items);return `<div class="nav-g ${on?'on':''}"><button class="nav-gh" ${uiGoAttrs(t[2])} ${on?'aria-current="true"':''}>${UIG_IC[g]||''}<span>${g}</span>${g==='Ana sayfa'&&unread?`<b class="nav-b">${unread>9?'9+':unread}</b>`:''}<i class="nav-n">${items.length>1?items.length:''}</i></button>
-    ${on&&items.length>1?`<div class="nav-gi">${items.map(([ic,l,a])=>`<button class="nav-i" ${uiGoAttrs(a)} ${a.tab!=='_cz'&&navOn(a)?'aria-current="page"':''}>${navIcon(ic)}<span>${l}</span>${ic==='inbox'&&unread?`<b class="nav-b">${unread>9?'9+':unread}</b>`:''}</button>`).join('')}</div>`:''}</div>`;}).join('')}</div>`;})(navHTML);
-/* sayfa üstünde bölüm sekmeleri (mobil) */
-function uiStrip(){const cur=uiCurGroup();if(!cur)return '';const items=(uiGroups().find(x=>x[0]===cur)||[])[1]||[];if(items.length<2)return '';
-  return `<nav class="grp-tabs" aria-label="${esc(cur)}">${items.map(([ic,l,a])=>`<button class="grp-t ${a.tab!=='_cz'&&navOn(a)?'on':''}" ${uiGoAttrs(a)}>${l}</button>`).join('')}</nav>`;}
-/* mobil alt menü */
-function uiBottom(){const cur=uiCurGroup(),unread=unreadCount(),gs=uiGroups(),get=g=>gs.find(x=>x[0]===g);const second=isPl()?'Ben':isStaff()&&get('Görevim')?'Görevim':(get('Takım')?'Takım':'Ben'),third=get('Maç')?'Maç':'Kulüp';
-  const btn=(g,lab)=>{const x=get(g);if(!x)return '';const t=uiGroupTarget(g,x[1]);return `<button class="tab ${g===cur?'on':''}" ${uiGoAttrs(t[2])} ${g===cur?'aria-current="page"':''}>${UIG_IC[g]}<span>${lab||g}</span>${g==='Ana sayfa'&&unread?`<span class="badge">${unread>9?'9+':unread}</span>`:''}</button>`;};
-  return `${btn('Ana sayfa')}${btn(second)}<button class="tab cont" data-act="fmCont"><b>DEVAM</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg></button>${btn(third)}<button class="tab more ${cur&&![ 'Ana sayfa',second,third].includes(cur)?'on':''}" data-act="moreTabs">${NI('<path d="M4 7h16M4 12h16M4 17h16"/>')}<span>Menü</span></button>`;}
-ACTX.moreTabs=(old=>function(){if(!uiSade())return old.apply(this,arguments);const cur=uiCurGroup();
-  openModal(`<h3>Menü</h3><div class="ui-menu">${uiGroups().map(([g,items])=>`<section class="ui-mg ${g===cur?'on':''}"><p>${UIG_IC[g]||''}<b>${g}</b></p><div>${items.map(([ic,l,a])=>`<button class="ui-mi" ${uiGoAttrs(a)}>${navIcon(ic)}<span>${l}</span></button>`).join('')}</div></section>`).join('')}</div><button class="btn ghost" data-act="closeModal" style="width:100%;margin-top:8px">Kapat</button>`);})(ACTX.moreTabs);
-/* ana sayfa sadeleştirme: önemli kartlar üstte, diğerleri "Ayrıntılar" altında */
-function uiHubSimplify(v){if(!v||v.querySelector('.hub-more'))return;const top=v.querySelector(':scope > .hub-top');if(!top)return;const al=v.querySelector(':scope > .hub-al');if(al)top.insertAdjacentElement('afterend',al);
-  const keep=new Set([top,al].filter(Boolean));for(const c of v.querySelectorAll(':scope > section.today'))keep.add(c);for(const c of v.querySelectorAll(':scope > .bd-inv,:scope > .scn-band,:scope > .pg-crumb,:scope > h2.h'))keep.add(c);
-  const rest=[...v.children].filter(c=>!keep.has(c)&&!c.closest('.hub-top'));if(!rest.length)return;let open=false;try{open=localStorage.getItem('hubMore')==='1';}catch(e){}
-  const d=document.createElement('details');d.className='hub-more';if(open)d.open=true;d.innerHTML=`<summary><span>Ayrıntılar</span><small>${G.mode==='mgr'?'taktik, takım kurulumu, rakip analizi, antrenman, kupalar':'antrenman planı, kupalar ve diğer kısayollar'}</small></summary>`;
-  rest[0].insertAdjacentElement('beforebegin',d);for(const c of rest)d.appendChild(c);d.addEventListener('toggle',()=>{try{localStorage.setItem('hubMore',d.open?'1':'0');}catch(e){}});}
-/* maç hazırlığı: hızlı hazırlık + gelişmiş paneller katlanır */
+/* ================= v61: sayfa kolaylıkları — maç hazırlığında "Hızlı hazırlık", kumarhanede "Cüzdan" düğmesi ("Sade menü" v194'te kaldırıldı, tek menü klasik menüdür) ================= */
 ACTX.prepQuick=()=>{try{const opp=oiOpp();if(opp){const O=oiGet(opp.id),sq=squadOf(opp.id).slice().sort((a,b)=>b.ovr-a.ovr),star=sq.find(p=>p.pos!=='KL'&&p.pos!=='DF'),wk=sq.filter(p=>p.pos==='DF').sort((a,b)=>a.ovr-b.ovr)[0];O.mark=star?star.k:'';O.weak=wk?wk.k:'';O.press=opp.str>myClub().str+3?'dus':opp.str<myClub().str-4?'yuksek':'nor';}
     const s=sprGet(),F=sprFit();s.ck=Object.entries(F.ck).sort((a,b)=>b[1]-a[1])[0][0];s.df=Object.entries(F.df).sort((a,b)=>b[1]-a[1])[0][0];save();render();toast('Yardımcı antrenör maç planını hazırladı');}catch(e){console.warn(e);toast('Hazırlık yapılamadı');}};
-function uiPrepSimplify(v){if(!v||G.mode!=='mgr'||v.querySelector('.prep-more'))return;const grids=[...v.querySelectorAll(':scope > .tr-grid')];if(grids.length<2)return;
-  const adv=grids.slice(1);const d=document.createElement('details');d.className='hub-more prep-more';d.innerHTML=`<summary><span>Gelişmiş hazırlık</span><small>rakibe özel talimatlar ve duran top rutinleri</small></summary>`;
-  grids[0].insertAdjacentHTML('afterend',`<section class="panel prep-q"><div><b>Hızlı hazırlık</b><small>Yardımcı antrenör rakibe göre markaj, pres ve duran top planını otomatik ayarlasın.</small></div><button class="cta sm" data-act="prepQuick">Asistan hazırlasın</button></section>`);
-  v.querySelector('.prep-q').insertAdjacentElement('afterend',d);for(const g of adv)d.appendChild(g);}
-render=(old=>function(){const r=old.apply(this,arguments);try{const sade=uiSade();document.documentElement.classList.toggle('ui-sade',sade);if(!sade||!G||G.phase==='tryout')return r;const v=$('#view');
-    if(v&&!document.documentElement.classList.contains('fm-nav')){const s=uiStrip();if(s&&!v.querySelector(':scope > .grp-tabs'))v.insertAdjacentHTML('afterbegin',s);const ti=$('#tabsIn');if(ti&&!$('#tabs').hidden)ti.innerHTML=uiBottom();}
-    if(v&&TAB==='squad'){const b=v.querySelector('[data-act=ktab]');const st=b&&b.closest('.filt');if(st&&st.parentElement===v)st.style.display='none';}if(TAB==='hub'&&G.mode==='mgr')uiHubSimplify(v);if(TAB==='prep')uiPrepSimplify(v);
-    const cg=uiCurGroup();if(cg){for(const [g,items] of uiGroups())if(g===cg){const it=items.find(([,,a])=>a.tab!=='_cz'&&navOn(a));if(it)UIG_LAST[g]=it[0];}}}catch(e){console.warn(e);}return r;})(render);
-/* kumarhane: üst menü tek “Cüzdan” düğmesinde */
-czRender=(old=>function(){old.apply(this,arguments);try{if(!uiSade())return;const n=document.querySelector('#cz .cz-nav');if(!n||n.querySelector('.cz-menu-b'))return;n.classList.add('sade');n.insertAdjacentHTML('afterbegin',`<button class="cz-menu-b" data-czm="1">💼 Cüzdan ▾</button>`);}catch(e){}})(czRender);
+render=(old=>function(){const r=old.apply(this,arguments);try{const v=$('#view');if(G&&G.mode==='mgr'&&TAB==='prep'&&v&&!v.querySelector('.prep-q')){const g=v.querySelector(':scope > .tr-grid');
+    if(g)g.insertAdjacentHTML('beforebegin',`<section class="panel prep-q"><div><b>Hızlı hazırlık</b><small>Yardımcı antrenör rakibe göre markaj, pres ve duran top planını otomatik ayarlasın.</small></div><button class="cta sm" data-act="prepQuick">Asistan hazırlasın</button></section>`);}}catch(e){console.warn(e);}return r;})(render);
+/* kumarhane: dar ekranda üst menü tek “Cüzdan” düğmesinde */
+czRender=(old=>function(){old.apply(this,arguments);try{const n=document.querySelector('#cz .cz-nav');if(!n||n.querySelector('.cz-menu-b'))return;n.classList.add('sade');n.insertAdjacentHTML('afterbegin',`<button class="cz-menu-b" data-czm="1">💼 Cüzdan ▾</button>`);}catch(e){}})(czRender);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-czm]');if(b){const n=b.closest('.cz-nav');if(n)n.classList.toggle('open');e.stopPropagation();return;}const n=document.querySelector('#cz .cz-nav.open');if(n&&!e.target.closest('.cz-nav'))n.classList.remove('open');},true);
-/* ayarlar: sade / klasik menü */
-openSettings=(old=>function(){const r=old.apply(this,arguments);try{const mc=$('#modalCard');const lab=mc&&[...mc.querySelectorAll('label.hurt')].find(l=>l.querySelector('[data-act=themeTog]'));const h=`<label class="hurt" style="margin:0 0 6px"><input type="checkbox" data-act="uiTog" ${uiSade()?'checked':''}> Sade menü (6 ana bölüm). Kapatırsan klasik menüye dönülür.</label>`;
-    if(lab)lab.insertAdjacentHTML('beforebegin',h);else if(mc)mc.insertAdjacentHTML('beforeend',h);}catch(e){}return r;})(openSettings);
-ACTX.uiTog=el=>{const st=setsGet();st.ui=uiSade()?'klasik':'sade';setsPut(st);toast(st.ui==='klasik'?'Klasik menüye dönüldü':'Sade menü açık');render();};
-
 /* ================= v62: 2B maç motoru — gerçekçi top fiziği, ivmeli oyuncu hareketi, kaleci, duran top yerleşimi, gol sevinci =================
    Kaynak fikirler: Mat Buckland, "Programming Game AI by Example" SimpleSoccer (steering: seek/arrive/pursuit, sürtünmeli top ve
    pas güvenliği hesabı), Google Research Football fizik parametreleri (yerden pas yavaşlaması, havadan topta yerçekimi). */
@@ -11845,11 +11800,6 @@ viewStaffHub=(old=>function(){const h=old.apply(this,arguments);try{const b=stBo
 ACTX.stJump=()=>{const el=document.querySelector('#view .stab-body')||document.querySelector('#view .stabs');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});};
 /* haftalık takip işaretleri */
 if(typeof ACTX.scLvGo==='function')ACTX.scLvGo=(old=>function(el){const r=old.apply(this,arguments);try{const j=jobInit();j.lvW=G.s.week;}catch(e){}return r;})(ACTX.scLvGo);
-/* sade menü: personelin görev sayfaları "Görevim" altında */
-if(typeof UIG_ORDER!=='undefined'){UIG_ORDER.splice(1,0,'Görevim');UIG_IC['Görevim']=NI('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>');}
-uiGroups=(old=>function(){const L=old.apply(this,arguments);try{if(!isStaff())return L;const JOB=new Set(['club','an','yrp','map','scl','disc','w50','med','drt','refs']);const out=[],job=[];
-    for(const [g,items] of L){const keep=[];for(const it of items){if(JOB.has(it[0]))job.push(it);else keep.push(it);}if(keep.length)out.push([g,keep]);}
-    if(job.length)out.splice(1,0,['Görevim',job]);return out;}catch(e){return L;}})(uiGroups);
 
 /* ================= v66: hakem maçı yarıda kalmasın — devam eden maç kaydedilir, geri dönünce kaldığın yerden sürer ================= */
 refModal=(old=>function(){try{if(REF&&G){REF.day=REF.day!=null?REF.day:G.s.day;G.refLive=REF;save();}}catch(e){}return old.apply(this,arguments);})(refModal);
@@ -12144,10 +12094,8 @@ function viewRadar(){const W=wdInit();if(!W)return '<p class="muted">Sezon başl
 ACTX.rdrT=el=>{RDR_T=el.dataset.k;render();};
 XICON.rdr=NI('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/><circle cx="12" cy="12" r="1.2"/>');NICON.rdr=XICON.rdr;
 Object.assign(XV,{rdr:()=>viewRadar()});
-if(typeof UIG_MAP!=='undefined')UIG_MAP.rdr='Maç';
 xtabs=(old=>function(){const L=old.apply(this,arguments);try{if(G&&G.s&&!L.some(x=>x[0]==='rdr'))L.push(['rdr','Rakip radarı']);}catch(e){}return L;})(xtabs);
 navCats=(old=>function(){const C=old.apply(this,arguments);try{if(G&&G.s){const rk=C.find(x=>x[0]==='Rekabet');if(rk&&!rk[1].some(x=>x[0]==='rdr'))rk[1].splice(1,0,['rdr','Rakip radarı',{tab:'rdr'}]);}}catch(e){}return C;})(navCats);
-if(typeof uiHubSimplify==='function')uiHubSimplify=(old=>function(v){const r=old.apply(this,arguments);try{const b=v&&v.querySelector('.hub-more .pw-band'),top=v&&v.querySelector(':scope > .hub-top');if(b&&top){const al=v.querySelector(':scope > .hub-al');(al||top).insertAdjacentElement('afterend',b);}}catch(e){}return r;})(uiHubSimplify);
 
 /* LZ sıkıştırma (lz-string algoritması, UTF-16 çıktı) */
 const LZ=(function(){const fc=String.fromCharCode;
@@ -12364,7 +12312,7 @@ newSeason=(old=>function(){const r=old.apply(this,arguments);try{if(isPl())lcChe
 function viewLcg(){const L=lcInit(),now=lcGoals(),grp={};for(const g of now)(grp[g.grp]=grp[g.grp]||[]).push(g);const done=now.filter(g=>L.done[g.id]).length;
   return `<h2 class="h">Kariyer hedefleri</h2><section class="panel"><p class="sub-h"><span>İlerleme</span><span>${done}/${now.length}</span></p><p class="muted" style="margin:0">Yaşın ilerledikçe kariyerine anlam katacak hedefler: tarihi rekorlar, kilometre taşları ve geride bırakacağın miras. Bir kulüpte efsaneleşirsen emekliliğinde jübile maçın orada yapılır ve teknik direktör olarak dönmen için kapı hep açık kalır.</p></section>
    ${Object.entries(grp).map(([n,L2])=>`<section class="panel"><p class="sub-h"><span>${n}</span></p><div class="lcg">${L2.map(g=>{const p=Math.min(100,Math.round(g.v/g.tg*100)),ok=!!L.done[g.id];return `<div class="lc ${ok?'ok':''}"><span class="lc-ic">${g.ic}</span><div><b>${esc(g.t)}</b>${g.d?`<small>${esc(g.d)}</small>`:''}${g.x?`<small>${esc(g.x)}</small>`:''}<i class="lc-b"><em style="width:${p}%"></em></i></div><em class="lc-v">${ok?`✓ ${esc(String(L.done[g.id]))}`:g.tg>1?`${g.v}/${g.tg}`:'—'}</em></div>`;}).join('')}</div></section>`).join('')}`;}
-XICON.lcg=NI('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>');NICON.lcg=XICON.lcg;Object.assign(XV,{lcg:()=>viewLcg()});if(typeof UIG_MAP!=='undefined')UIG_MAP.lcg='Ben';
+XICON.lcg=NI('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>');NICON.lcg=XICON.lcg;Object.assign(XV,{lcg:()=>viewLcg()});
 xtabs=(old=>function(){const L=old.apply(this,arguments);try{if(isPl()&&G.s&&!L.some(x=>x[0]==='lcg'))L.push(['lcg','Kariyer hedefleri']);}catch(e){}return L;})(xtabs);
 navCats=(old=>function(){const C=old.apply(this,arguments);try{if(isPl()&&G.s){const g=C.find(x=>x[0]==='Kariyer')||C.find(x=>x[0]==='Oyuncu');if(g&&!g[1].some(x=>x[0]==='lcg'))g[1].push(['lcg','Kariyer hedefleri',{tab:'lcg'}]);}}catch(e){}return C;})(navCats);
 /* ana sayfa: rekora yaklaşınca bant */
@@ -12621,7 +12569,7 @@ function viewSm(){const S=smInit(),T=isPl()?SMP:SMM,ban=S.ban>G.s.day;
    <p class="muted" style="margin:8px 0 0">Takipçi sayın şöhretinle birlikte büyür. Taraftar sevgisi yüksekken paylaşımların daha çok etkileşim alır${isPl()?'; 20 bin takipçiden sonra haftalık sosyal medya geliri başlar, sponsor paylaşımları ek ödeme getirir':''}. Riskli paylaşımlar viral olabilir ama kriz, para cezası ve paylaşım yasağı getirebilir.</p></section>
    <section class="panel"><p class="sub-h"><span>Paylaşımların</span><span>${S.posts.length}</span></p>${S.posts.length?`<ul class="sm-l">${S.posts.map(p=>{const x=T[p.k]||{n:p.k,ic:'•'};return `<li class="${p.cr?'cr':p.vir?'vir':''}"><span>${x.ic}</span><div><b>${esc(x.n)}</b><small>${twD(p.d)} · ♥ ${smK(p.likes)} · +${smK(p.gain)} takipçi${p.vir?' · VİRAL':''}${p.cr?' · KRİZ':''}</small><i>“${esc(p.com)}”</i></div></li>`;}).join('')}</ul>`:'<p class="muted">Henüz paylaşım yapmadın.</p>'}</section>`;}
 ACTX.smPost=el=>smPost(el.dataset.k);
-XICON.sm=NI('<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18h4M9 8.5l2 2 4-4"/>');NICON.sm=XICON.sm;Object.assign(XV,{sm:()=>viewSm()});if(typeof UIG_MAP!=='undefined')UIG_MAP.sm='Ben';
+XICON.sm=NI('<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18h4M9 8.5l2 2 4-4"/>');NICON.sm=XICON.sm;Object.assign(XV,{sm:()=>viewSm()});
 xtabs=(old=>function(){const L=old.apply(this,arguments);try{if(smOn()&&!L.some(x=>x[0]==='sm'))L.push(['sm','Sosyal medya']);}catch(e){}return L;})(xtabs);
 navCats=(old=>function(){const C=old.apply(this,arguments);try{if(smOn()){const g=C.find(x=>x[0]==='Kariyer')||C.find(x=>x[0]==='Oyuncu')||C.find(x=>x[0]==='Kulüp')||C[C.length-1];if(g&&!g[1].some(x=>x[0]==='sm'))g[1].push(['sm','Sosyal medya',{tab:'sm'}]);}}catch(e){}return C;})(navCats);
 
@@ -13953,7 +13901,7 @@ function proCSS(d){if(d.getElementById('pro-style'))return;const st=d.createElem
 #abh-pro .act{position:fixed;left:50%;top:18%;transform:translateX(-50%);font:900 22px 'Barlow Condensed',Inter,sans-serif;letter-spacing:.08em;color:#ffc93c;text-shadow:0 2px 10px rgba(0,0,0,.7);opacity:0;transition:opacity .25s}
 #abh-pro .act.on{opacity:1}
 body.ab-pfs #abh-pro{padding-bottom:calc(128px + env(safe-area-inset-bottom))}@media (orientation:landscape){body.ab-pfs #abh-pro{padding-bottom:14px}}
-@media (max-width:600px){#abh-pro .joy{width:124px;height:124px}#abh-pro .pad{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px);gap:6px}}`;d.head.appendChild(st);}
+@media (max-width:600px){#abh-pro .joy{width:124px;height:124px}#abh-pro .pad{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px);gap:6px}}@media (orientation:landscape) and (max-height:500px){#abh-pro .joy{width:124px;height:124px}#abh-pro .pad{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px);gap:6px}}`;d.head.appendChild(st);}
 function proTouch(){try{return matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);}catch(e){return false;}}
 function proUI(live){const W=ABM.win;if(!W)return;const d=W.document;let o=d.getElementById('abh-pro');
   if(!PRO.on){if(o)o.remove();return;}
@@ -21026,7 +20974,6 @@ XV.dyn=()=>{try{return `<h2 class="h">Dinamikler</h2>${v163DynView(true)}`;}catc
 xtabs=(old=>function(){const L=old.apply(this,arguments);try{if(isYrd163()&&G.phase!=='tryout'&&!L.some(x=>x[0]==='dyn'))L.push(['dyn','Dinamikler']);}catch(e){}return L;})(xtabs);
 navCats=(old=>function(){const C=old.apply(this,arguments);try{if(isTD()){for(const [,its] of C)for(const it of its)if(it[0]==='din')it[1]='Dinamikler';}
   else if(isYrd163()){const k=C.find(x=>x[0]==='Kulüp')||C[1];if(k&&!k[1].some(x=>x[2]&&x[2].tab==='dyn'))k[1].push(['din','Dinamikler',{tab:'dyn'}]);}}catch(e){}return C;})(navCats);
-try{UIG_MAP.dyn='Takım';}catch(e){}
 /* ana sayfa: süresi yaklaşan sözler */
 talkAlert=(old=>function(){let h=old.apply(this,arguments);try{if(isTD()){const R=v163PromRows().filter(r=>r.warn);if(R.length)h+=`<button class="talk-alert v163-al" data-act="goDyn"><b>🤝 ${R.length} sözün süresi doluyor</b><small>${R.slice(0,3).map(r=>`${esc(ksur(r.n))} (${r.left} gün)`).join(', ')} · Dinamikler › Sözler</small></button>`;}}catch(e){}return h;})(talkAlert);
 /* ================= v169: çevrimiçi oda — arkadaşınla aynı dünyada kariyer (oda kodu/bağlantı, ortak "Hazırım" onayı, ortak lig sonuçları) ================= */
@@ -21051,7 +20998,7 @@ function mpCodeOk(c){return /^[A-Z0-9]{6}$/.test(c);}
 function mpH53(s,seed){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}
   h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
   return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0');}
-function mpLink(code){let b=MP_PAGE;try{if(/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.host))b=location.origin+location.pathname;}catch(e){}return b+'#oda='+code;}
+function mpLink(code){let b=MP_PAGE;try{if(/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent|appassets\.androidplatform/.test(location.host))b=location.origin+location.pathname;}catch(e){}return b+'#oda='+code;}
 const mpOn=()=>!!(G&&G.mp&&G.mp.on&&G.mp.code);
 const mpPid=()=>G&&G.mp?G.mp.pid:MP.tmpPid;
 function mpEpoch(){try{return Math.floor(today().getTime()/864e5);}catch(e){return 0;}}
@@ -21477,14 +21424,11 @@ openSettings=(old=>function(){const r=old.apply(this,arguments);try{if(!G||!G.p|
     mc.querySelectorAll('.plm-set,.pl3-set').forEach(e=>e.remove());}catch(e){}return r;})(openSettings);
 /* ================= v171: arayüz sadeliği — tek Devam + tek "Maç gününe git", hızlı sonuç görünür, düzenli ayarlar ================= */
 /* ana sayfa: üst çubukta "Maç gününe git" varken sayfadaki ikinci "Maç gününe ilerle" düğmesi gereksiz;
-   telefonda alt çubukta DEVAM varken üstteki ikinci DEVAM gizlenir; hızlı sonuç düğmesi "Ayrıntılar" içinde saklanmaz */
-const V171_QUICK=new Set(['simPlay','mgrSim','mgrCup','stMatch','refGo']);
+   telefonda alt çubukta DEVAM varken üstteki ikinci DEVAM gizlenir */
 function v171Hub(){try{if(!G||TAB!=='hub')return;const v=$('#view');if(!v)return;
-    if(document.querySelector('#top .md-go'))v.querySelectorAll('button.btn[data-act=auto],button.btn[data-act=stAdv]').forEach(b=>{if(!b.classList.contains('cta'))b.remove();});
-    const more=v.querySelector('details.hub-more');if(more){const q=[...more.querySelectorAll('button[data-act]')].filter(b=>V171_QUICK.has(b.dataset.act)&&!b.classList.contains('cta'));
-      const main=[...v.querySelectorAll('.cta[data-act]')].find(b=>!more.contains(b));if(main&&q.length){let at=main;for(const b of q){at.insertAdjacentElement('afterend',b);at=b;b.classList.add('v171-q');}}}}catch(e){console.warn('v171 ana sayfa',e);}}
+    if(document.querySelector('#top .md-go'))v.querySelectorAll('button.btn[data-act=auto],button.btn[data-act=stAdv]').forEach(b=>{if(!b.classList.contains('cta'))b.remove();});}catch(e){console.warn('v171 ana sayfa',e);}}
 function v171Ust(){try{const fc=$('#top .fm-cont');if(!fc)return;const tabs=$('#tabs'),bc=tabs&&!tabs.hidden?tabs.querySelector('.tab.cont'):null;
-    fc.classList.toggle('v171-gizli',!!(bc&&bc.offsetParent!==null&&window.innerWidth<=760));}catch(e){}}
+    fc.classList.toggle('v171-gizli',!!(bc&&bc.offsetParent!==null));}catch(e){}}
 render=(old=>function(){const r=old.apply(this,arguments);v171Hub();v171Ust();return r;})(render);
 window.addEventListener('resize',()=>{v171Ust();});
 /* ---------- ayarlar: maç / kontroller / görünüm / çevrimiçi / isim / kayıt sırası ---------- */
@@ -21493,14 +21437,14 @@ function v171AyarDuzen(){const mc=$('#modalCard');if(!mc||!mc.querySelector('[da
   const sub=t=>{const p=document.createElement('p');p.className='sub-h v171-h';p.innerHTML=`<span>${t}</span>`;return p;};
   const ctlH=[...mc.querySelectorAll(':scope > p.sub-h')].find(p=>/Kontroller/i.test(p.textContent)),ctl=q(':scope > .ctl-entry'),oyunH=[...mc.querySelectorAll(':scope > p.sub-h')].find(p=>/^\s*Oyun\s*$/i.test(p.textContent));
   const plm=q(':scope > .plm-set'),ab=q(':scope > .ab-set'),mp=q(':scope > .mp-set'),rn=q(':scope > .rn'),rnH=rn&&rn.previousElementSibling&&rn.previousElementSibling.matches('p.sub-h')?rn.previousElementSibling:null,sv=q(':scope > .sv-box'),btns=q(':scope > .offer-btns');
-  const L={fs:lab('autofs'),rp:lab('rpTog'),tr:lab('trscene'),ui:lab('uiTog'),th:lab('themeTog')};
+  const L={fs:lab('autofs'),rp:lab('rpTog'),tr:lab('trscene'),th:lab('themeTog')};
   const pl=!!(G&&isPl());
   /* futbolcuda "Maç motoru" yalnız Pro ve Anlar modlarında iş görür */
   if(ab&&pl){const m=plMode();if(m!=='pro'&&m!=='moment')ab.hidden=true;else{const s=ab.querySelector('p, small');if(s&&!ab.querySelector('.v171-not'))s.insertAdjacentHTML('afterend','<small class="v171-not muted">Futbolcuda yalnız Pro ve Anlar modlarında kullanılır.</small>');}}
   const order=[];
   if(!(pl&&plm))order.push(sub('Maç'));if(pl&&plm)order.push(plm);if(ab)order.push(ab);for(const k of ['fs','rp','tr'])if(L[k])order.push(L[k]);
   if(ctl){order.push(ctlH||sub('Kontroller'));order.push(ctl);}
-  order.push(sub('Görünüm'));for(const k of ['ui','th'])if(L[k])order.push(L[k]);
+  order.push(sub('Görünüm'));for(const k of ['th'])if(L[k])order.push(L[k]);
   if(mp)order.push(mp);if(rn){if(rnH)order.push(rnH);order.push(rn);}if(sv)order.push(sv);
   if(!pl&&plm)plm.hidden=true;
   const h3=q(':scope > h3');let at=h3||null;
@@ -22095,8 +22039,8 @@ careerHTML=(old=>function(s){let h=old.apply(this,arguments);try{if(s&&s.mesl&&s
 /* çevrimiçi oda: yeni düğmeler günü ilerletmez; panelde "farklı meslek" bilgisi */
 try{['soz72Mes','soz72MesGo','soz72MesAc','soz72Sik','soz72TSign','soz72TStd','soz72TSend'].forEach(a=>MP_NOADV.add(a));}catch(e){}
 try{mpPanelBody=(old=>function(){let h=old.apply(this,arguments);try{const P=MP.peer||G.mp.peer;if(P&&P.prof&&G.prof&&P.prof!==G.prof)h=h.replace('<div class="mp-srv">',`<p class="soz72-warn">Farklı meslek: sen ${esc(mpProfN(G.prof))}, arkadaşın ${esc(mpProfN(P.prof))}. Oda ortak takvimle sürüyor.</p><div class="mp-srv">`);}catch(e){}return h;})(mpPanelBody);}catch(e){}
-/* ================= v172: sade menü (aynı ekrana giden tekrarlar tek öğede, alt sekmeli; boş ekranlar soluk) ve tek güç ölçeği (0–100) ================= */
-/* ---------- 1) tek güç ölçeği ----------
+/* ================= v172: tek güç ölçeği (0–100) ================= */
+/* ---------- tek güç ölçeği ----------
    İç hesaplar (ovr, pot, takım gücü) 100'lük ölçekte ve değişmez. v115'ten beri ekranda ab200() ile 200'lük gösteriliyordu;
    kartta "140 GENEL" yazarken özellikler 65–77 görünüyordu. Ölçülen dağılım (27.523 oyuncu): en iyiler 88–91 (Kane 91, Mbappé 90),
    Premier Lig ortancası 79, Süper Lig ortancası 70, alt ligler 50'ler. Bu dağılım istenen okunuşa (yıldız 85–92, sıradan lig oyuncusu 60–75)
@@ -22113,67 +22057,7 @@ pfBuild=(old=>function(mc){const r=old.apply(this,arguments);try{const s=mc&&mc.
 function v172GucBaslik(root){try{if(!root)return;for(const th of root.querySelectorAll('th')){if(th.querySelector('.v172-ip'))continue;const t=th.textContent.trim().replace(/[▾▴▲▼\s]+$/,'');if(/^(güç|GÜÇ|Güç|CA|Yetenek)$/.test(t)){th.title=GUC_IPUCU;th.insertAdjacentHTML('beforeend',v172IpBtn());}}
     for(const b of root.querySelectorAll('.pc-ovr > b, .lic-ovr > b'))if(!b.title)b.title=GUC_IPUCU;}catch(e){}}
 
-/* ---------- 2) sade menü ----------
-   Aynı ekran ailesine giden öğeler menüde tek öğe olur; ailenin diğer ekranları sayfanın üstünde alt sekme olarak durur.
-   Anahtar: sekme[:KTAB|:LTAB]. Klasik menü (navCats) hiç değişmez. */
-const V172_FAM=[
-  {id:'kadro',l:'Kadro',m:['squad:kadro','squad:soz','squad:iliski','squad:ekip','trep','plan','res']},
-  {id:'taktik',l:'Taktik',m:['squad:taktik','setp']},
-  {id:'mac',l:'Maç hazırlığı',m:['prep','mrep','rdr']},
-  {id:'lig',l:'Lig ve kupalar',m:['league:tbl','league:fx','league:g','league:cup','avr','stats']},
-  {id:'odul',l:'Ödüller',m:['awards','bdo','leg']},
-  {id:'trf',l:'Transfer',m:['trc','squad:transfer','squad:gozlem','loans','tlog']},
-  {id:'yon',l:'Yönetim ve finans',m:['board','fin','hist','nt']},
-  {id:'kar',l:'Kariyerim',m:['career','zaman','sezon','ssum','lcg']},
-  {id:'yas',l:'Yaşam',m:['life','sm','night','_cz']}];
-/* alt sekmede daha açıklayıcı adlar (menüdeki ad korunur) */
-const V172_ALTAD={'league:tbl':'Puan durumu','squad:kadro':'Oyuncular',career:'Genel bakış',sezon:'Sezon özeti',ssum:'En iyi goller ve sezon kartı',life:'Yaşam ve mağaza',trc:'Transfer merkezi','squad:transfer':'Pazar ve teklifler',board:'Yönetim'};
-const v172Key=a=>a?a.tab+(a.k?':'+a.k:'')+(a.l?':'+a.l:''):'';
-/* meslek bazında aileden çıkan ya da gizlenen öğeler */
-function v172Kural(){const pl=isPl(),ref=typeof isRef==='function'&&isRef(),td=typeof isTD==='function'&&isTD();
-  return {ayri:new Set([...(td?['nt']:[]),...(pl?['sm']:[])]),gizle:new Set(ref?['_cz']:[])};}
-/* veri yokken boş kalan ekranlar (menüde hafif soluk) */
-function v172Bos(key){try{const m=G.m||{},n=o=>Object.keys(o||{}).length;
-  switch(key){case 'sezon':return !n(v165().sz);case 'ssum':return !n(G.ssum);case 'awards':return !n(G.awards);case 'bdo':return !n(bdoAll());
-    case 'loans':return !(n(m.lout)||n(m.loans));case 'mrep':return !((m.an)||[]).length;case 'nt':return G.mode==='mgr'&&!(m.nt||m.ntOff);
-    case 'disc':{const j=G.job||{};return !((Array.isArray(j.disc)?j.disc.length:n(j.disc))||n(j.rv));}}}catch(e){}return false;}
-let V172_SON=null;/* son kurulan aileler: {id:{l,mem:[item...]}} */
-uiGroups=(old=>{window.v172UiEski=old;return function(){const L=old.apply(this,arguments);try{if(!G)return L;const K=v172Kural(),famOf={},F={};
-    for(const f of V172_FAM)for(const k of f.m)if(!K.ayri.has(k))famOf[k]=f;
-    /* önce her ailenin menüde bulunan üyelerini topla */
-    for(const [,items] of L)for(const it of items){const k=v172Key(it[2]);if(K.gizle.has(k))continue;const f=famOf[k];if(f){(F[f.id]=F[f.id]||{f,mem:[]}).mem.push(it);}}
-    for(const id in F)F[id].mem.sort((a,b)=>F[id].f.m.indexOf(v172Key(a[2]))-F[id].f.m.indexOf(v172Key(b[2])));
-    const out=[],done=new Set();
-    for(const [g,items] of L){const keep=[];
-      for(const it of items){const k=v172Key(it[2]);if(K.gizle.has(k))continue;const f=famOf[k];
-        if(!f){keep.push(v172Bos(k)?[it[0],it[1],Object.assign({},it[2],{bos:1})]:it);continue;}
-        if(done.has(f.id))continue;done.add(f.id);const mem=F[f.id].mem;
-        if(mem.length===1){const x=mem[0];keep.push([x[0],x[1],Object.assign({},x[2],v172Bos(v172Key(x[2]))?{bos:1}:{})]);continue;}
-        const h=mem.find(x=>x[2].tab!=='_cz')||mem[0],allBos=mem.every(x=>v172Bos(v172Key(x[2])));
-        /* ailenin ana ekranı yoksa (ör. sportif direktörde Maç hazırlığı) öğe ilk üyenin adını taşır */
-        keep.push([h[0],v172Key(h[2])===f.m[0]?f.l:h[1],Object.assign({},h[2],{fam:f.id},allBos?{bos:1}:{})]);}
-      if(keep.length)out.push([g,keep]);}
-    /* "Eğlence" gibi tek öğesi aileye katılıp boşalan gruplar düşer; aile üyesi başka gruptaysa (ör. Eğlence → Yaşam) ailenin grubunda kalır */
-    V172_SON={};for(const id in F)if(F[id].mem.length>1)V172_SON[id]={l:F[id].f.l,mem:F[id].mem};
-    return out;}catch(e){console.warn('v172 menü',e);return L;}};})(uiGroups);
-/* aile öğesi: üyelerinden biri açıksa etkin sayılır */
-function v172FamCur(){if(!V172_SON)return null;for(const id in V172_SON)if(V172_SON[id].mem.some(x=>x[2].tab!=='_cz'&&navOn(x[2])))return id;return null;}
-navOn=(old=>function(a){if(a&&a.fam){const S=V172_SON&&V172_SON[a.fam];if(S)return S.mem.some(x=>x[2].tab!=='_cz'&&old(x[2]));}return old.apply(this,arguments);})(navOn);
-uiGoAttrs=(old=>function(a){let s=old.apply(this,arguments);try{if(a&&a.fam)s+=` data-fam="${a.fam}"`;if(a&&a.bos)s+=' data-bos="1"';}catch(e){}return s;})(uiGoAttrs);
-/* sayfa üstündeki alt sekmeler */
-function v172AltHTML(id,skip){const S=V172_SON&&V172_SON[id];if(!S)return '';const mem=S.mem.filter(x=>!skip||!skip(x));if(!mem.length)return '';
-  return `<nav class="v172-alt" aria-label="${esc(S.l)}">${mem.map(([,l,a])=>{const k=v172Key(a),on=a.tab!=='_cz'&&navOn(a),bos=v172Bos(k);
-    return `<button class="v172-at${on?' on':''}${bos?' bos':''}" ${uiGoAttrs(a)} ${on?'aria-current="page"':''}>${esc(V172_ALTAD[k]||l)}</button>`;}).join('')}</nav>`;}
-function v172Alt(){try{const v=$('#view');if(!v||v.querySelector(':scope > .v172-alt'))return;uiGroups();const id=v172FamCur();if(!id)return;
-    if(TAB==='league'){/* lig sayfasının kendi sekmeleri var; yalnız lig dışı üyeler (Avrupa, İstatistikler) eklenir */
-      const st=v.querySelector('.lg-tabs, .filt');if(!st||!st.querySelector('[data-act=ltab]')||st.querySelector('.v172-lx'))return;const mem=V172_SON[id].mem,has=k=>!!st.querySelector(`[data-act=ltab][data-k="${k}"]`);let h='';
-      /* menüden kalkan Fikstür sekmesi lig sayfasında yoksa eklenir (puan durumunun hemen yanına) */
-      const fx=mem.find(x=>x[2].tab==='league'&&x[2].l==='fx');if(fx&&!has('fx')){const t=st.querySelector('[data-act=ltab][data-k="tbl"]');const b=`<button class="chip v172-lx" data-act="ltab" data-k="fx" aria-pressed="${LTAB==='fx'}">${esc(fx[1])}</button>`;if(t)t.insertAdjacentHTML('afterend',b);else h+=b;}
-      /* lig dışı üyeler (İstatistikler; Avrupa sekmesi lig sayfasında zaten varsa aynı ekran olduğu için eklenmez) */
-      for(const [,l,a] of mem)if(a.tab!=='league'&&!(a.tab==='avr'&&has('avr')))h+=`<button class="chip v172-lx" ${uiGoAttrs(a)}>${esc(l)}</button>`;
-      if(h)st.insertAdjacentHTML('beforeend',h);if(!st.querySelector('.v172-lx'))st.insertAdjacentHTML('beforeend','<i class="v172-lx" hidden></i>');return;}
-    const h=v172AltHTML(id);if(!h)return;const gt=v.querySelector(':scope > .grp-tabs');if(gt)gt.insertAdjacentHTML('afterend',h);else v.insertAdjacentHTML('afterbegin',h);}catch(e){console.warn('v172 alt sekme',e);}}
-render=(old=>function(){const r=old.apply(this,arguments);try{if(G&&G.phase!=='tryout'){if(uiSade())v172Alt();v172GucBaslik($('#view'));}}catch(e){}return r;})(render);
+render=(old=>function(){const r=old.apply(this,arguments);try{if(G&&G.phase!=='tryout'){v172GucBaslik($('#view'));}}catch(e){}return r;})(render);
 /* oyuncu kartı / karşılaştırma pencereleri: güç başlığına ipucu */
 openModal=(old=>function(){const r=old.apply(this,arguments);try{v172GucBaslik($('#modalCard'));}catch(e){}return r;})(openModal);
 /* ================= v172: sezon öncesi — futbolcu kampı, hazırlık maçları, kamp sahneleri, boş gün olayları; teknik direktör sezon öncesi hazırlığı =================
@@ -22499,8 +22383,6 @@ viewMgrHub=(old=>function(){let h=old.apply(this,arguments);try{if(!isTD()){if(G
     const pp=sz172TdPanel();if(pp){let j=-1;for(const key of ['data-act="mgrSim">Hızlı sonuç</button>','data-act="mgrAdv"']){const k=h.indexOf(key);if(k>=0){j=h.indexOf('</button>',k)+9;break;}}if(j<9)j=h.indexOf('<div class="stab');h=j>0?h.slice(0,j)+pp+h.slice(j):pp+h;}}catch(e){console.warn('sz172 td hub',e);}return h;})(viewMgrHub);
 /* eski yaz arası "hazırlık maçı oyna" düğmesi yeni sistemle değişti; eylem kalırsa plana yönlendir */
 friendly=function(){if(isTD()&&G.phase==='off')return sz172TdOpen('off');};
-/* sade ana sayfa "Ayrıntılar" katlamasına girmesin: hazırlık paneli üst bloğun hemen altında */
-if(typeof uiHubSimplify==='function')uiHubSimplify=(old=>function(v){const r=old.apply(this,arguments);try{const b=v&&v.querySelector('.hub-more .sz172-pp'),top=v&&v.querySelector(':scope > .hub-top');if(b&&top){const al=v.querySelector(':scope > .hub-al');(al||top).insertAdjacentElement('afterend',b);}}catch(e){}return r;})(uiHubSimplify);
 /* ================= v172: personel — hakem (haftalık atama: orta hakem / 4. hakem / VAR, kupa ve Avrupa görevleri, MHK klasman puanı ve sıralaması, kademeli ceza, kural semineri, fiziksel test, gözlemci geri bildirimi) · gözlemci (Önerilerim takibi, haftalık gözlem kararı, itibar hedefi, sezon değerlendirmesi) · doktor (Hastalarım takibi, yük ve dönüş testi kararları, sezon değerlendirmesi) ================= */
 /* Mevcut sistemlerin üstüne kurulur: 071 hakem + 119 MHK + 182 atama paneli + 196 kulüpten bağımsız hakem; 030/067 gözlemci talepleri; 027/040/068 doktor vakaları; 182 karar kuyruğu (v155Push). */
 
@@ -22889,8 +22771,6 @@ try{ST_PAGES.scout.push(['pr172o','Önerilerim']);ST_PAGES.dr.push(['pr172h','Ha
 Object.assign(XV,{pr172o:()=>viewV172Onr(),pr172h:()=>viewV172Hst()});
 XICON.pr172o=NI('<path d="M4 6h10M4 12h10M4 18h7"/><path d="M16 15l2.5 2.5L22 13"/>');XICON.pr172h=NI('<path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/><path d="M9 12h6M12 9v6"/>');
 NICON.pr172o=XICON.pr172o;NICON.pr172h=XICON.pr172h;
-uiGroups=(old=>function(){const L=old.apply(this,arguments);try{if(!isStaff())return L;const mine=new Set(['pr172o','pr172h']),got=[];for(const [,items] of L)for(let i=items.length-1;i>=0;i--)if(mine.has(items[i][0]))got.unshift(items.splice(i,1)[0]);
-    if(!got.length)return L;const gj=L.find(x=>x[0]==='Görevim');if(gj)gj[1].push(...got);else L.splice(1,0,['Görevim',got]);return L.filter(x=>x[1].length);}catch(e){return L;}})(uiGroups);
 /* ---------- hakem ekranlarında kulüp kimliği görünmez (G.club yalnız takvim için içte kalır) ---------- */
 msg=(old=>function(t,title,body){try{if(isRef()&&/kariyeri başlıyor/.test(String(title||''))&&typeof body==='string')body=body.replace(/Bir kulüp seç ve [^.]*\./,'Görev alacağın ligi seç ve bölgesel hakem olarak düdük çalmaya başla.');}catch(e){}const A=[...arguments];A[2]=body;return old.apply(this,A);})(msg);
 v165ViewTl=(old=>function(){let h=old.apply(this,arguments);try{if(!isRef())return h;h=h.replace(/(<section class="panel v5tlh"><div>)[\s\S]*?(<\/div><div><p class="kicker">)/,'$1<span class="ref-ic pr172-tlic">🟨</span>$2');
@@ -23367,8 +23247,6 @@ function v158Half(S){const W=ABM.win;if(!W)return;const ho=W.document.getElement
   setTimeout(()=>{try{if(FX===S&&W.ado2d.state.hold==='half'){if(!box.dataset.done)LOCA.notes.push('Devre arasında locada kaldın');W.startSecondHalf();}}catch(e){}},22000);}
 /* eski "tribünden izle" düğmesi yeni gerçek motorlu izlemeye yönlenir */
 ACTX.v155Watch=()=>ACTX.rlWatch({dataset:{k:'loca'}});
-/* masaüstü sade ana sayfa: mesleğe özel paneller "Ayrıntılar" altına katlanmasın (TD'ye özgü özet metni de yanlış) */
-uiHubSimplify=(old=>function(v){try{if(isRole()&&v&&v.querySelector('.rl-kpi'))return;}catch(e){}return old.apply(this,arguments);})(uiHubSimplify);
 /* ================= v172: doğrulama düzeltmeleri — milli arada kupa maçı yok, seçme ekranında ve küçük yaşta gereksiz bantlar yok ================= */
 /* kupa turları FIFA milli arasına (ve iki gün çevresine) yerleşmez */
 cupSlots=(old=>function(fr,used){try{if(G&&G.s&&typeof v170NtWins==='function'){const u2=new Set(used);for(const [a,b] of v170NtWins(G.s.year))for(let d=a;d<=b;d++)u2.add(d);
@@ -23787,9 +23665,6 @@ function sz74Mount(mc,was){if(!mc)return;const sec=mc.querySelector('.fmp-soz'),
 pfBuild=(old=>function(mc){const was=PF_TAB;const r=old.apply(this,arguments);try{sz74Mount(mc,was);}catch(e){console.warn('v174 sekme',e);}return r;})(pfBuild);
 /* futbolcu: Oyuncu › Sözleşme alt sekmesi */
 stab=(old=>function(id,tabs){try{if(id==='pl'&&isPl()&&G.contract&&G.phase!=='retired'&&Array.isArray(tabs)&&!tabs.some(t=>t&&t[0]==='soz'))tabs=tabs.concat([['soz','Sözleşme',()=>sz74MeHTML()]]);}catch(e){}return old.call(this,id,tabs);})(stab);
-/* ================= v175: normal kenar çubuğu geri döndü (v172 menü sadeleştirmesi ve sayfa üstü alt sekmeler kaldırıldı; güç ölçeği kalıyor) ================= */
-if(typeof window.v172UiEski==='function')uiGroups=window.v172UiEski;
-v172Alt=function(){};
 /* ================= v176: çevrimiçi oda düzeltmeleri — ortak fikstür (oda kodundan tohumlu), lig dağılımı ve sezon ortası eşitleme, "1/2" hazır sayacı ================= */
 /* 1) Fikstür iki cihazda da aynı kurulsun: oda açıkken yeni sezonun fikstürü oda kodu + lig + yıl tohumuyla karıştırılır */
 function mpTohumKaristir(a,seed){const r=srng(seed),x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;}
@@ -24869,6 +24744,89 @@ ACTX.feedF=el=>{FEEDF=el.dataset.k;GZ_OFF=0;render();};
 ACTX.ref3=(old=>function(){const r=old.apply(this,arguments);try{let n=0;const t=setInterval(()=>{n++;try{const S=typeof FX!=='undefined'?FX:null,W=ABM&&ABM.win;
       if(!S||!S.ref3||n>40){clearInterval(t);return;}
       if(W&&W.ado2d&&W.ado2d.view&&W.ado2d.sim&&W.ado2d.sim()){clearInterval(t);if(W.ado2d.view.supported())W.ado2d.view.set('bcast');}}catch(e){clearInterval(t);}},250);}catch(e){}return r;})(ACTX.ref3);
+/* ================= v193: telefon uygulaması — Android kabuğu köprüsü, geri tuşu, ekranı açık tutma, yükleme yönlendirmesi ================= */
+/* Android uygulaması (android/ klasörü) bu sayfayı kendi içinden açar ve window.FKNative köprüsünü verir. Köprü yoksa (tarayıcı,
+   iPhone ana ekran uygulaması) her şey tarayıcının kendi yollarıyla çalışır. Köprü yöntemleri: hazir(), surum(), dosyaKaydet(ad,metin),
+   paylas(metin), uyanik(bool), guncelle(). Uygulama bu taraftan fkGeri() ve fkGuncelleme(durum) işlevlerini çağırır. */
+const FKN=(()=>{try{return window.FKNative||null;}catch(e){return null;}})();
+const FKT={/* Android uygulaması gerçek cihazda/öykünücüde açılmadan adres boş kalır: düğme gizlenir, tarayıcının kendi "ana ekrana ekle" önerisi çalışır.
+   Hazır olunca: https://adnanerdem2000-sudo.github.io/ado/futbol-kariyeri.apk */apk:'',kur:null,wl:null,uy:false,gun:''};
+function fkIOS(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);}
+function fkAndroid(){return /Android/.test(navigator.userAgent);}
+/* ana ekrandan (kurulu) mı açıldı */
+function fkKurulu(){try{return !!FKN||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;}catch(e){return !!FKN;}}
+/* ---------- geri tuşu ----------
+   'tamam' = oyun içinde bir şey kapandı / geri gidildi; 'cik' = kapatacak bir şey yok (uygulama arka plana geçer) */
+function fkGeri(){try{
+  const cz=document.getElementById('cz');if(cz&&!cz.hidden){czClose();return 'tamam';}
+  try{if(FX&&$('#fx')&&!$('#fx').hidden){toast('Maç sürüyor. Çıkmak için maç ekranındaki düğmeleri kullan.');return 'tamam';}}catch(e){}
+  try{if(MG&&MG.S&&!$('#mvStage').hidden){toast('Önce bu ekranı bitir.');return 'tamam';}}catch(e){}
+  const m=$('#modal'),acik=m&&!m.hidden,dro=(()=>{try{return !!DRO.on;}catch(e){return false;}})();
+  try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}catch(e){}
+  const ev=new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true,cancelable:true});document.body.dispatchEvent(ev);
+  return ev.defaultPrevented||acik||dro?'tamam':'cik';}catch(e){return 'cik';}}
+window.fkGeri=fkGeri;
+/* ---------- kayıt dosyası ve paylaşma: uygulamada sistem penceresi ---------- */
+if(FKN){
+  svDownload=async function(g){try{FKN.dosyaKaydet(svFileName(g),JSON.stringify({app:'futbol-kariyeri',fmt:1,t:Date.now(),g}));}catch(e){toast('Dosya kaydedilemedi');}};
+  kvHamIndir=function(name,text){try{FKN.dosyaKaydet(name,text);}catch(e){toast('Dışa aktarma başarısız');}};
+  /* tam ekran: sistem çubuklarını uygulama gizler */
+  let fkTam=false;const tam=on=>{fkTam=on;try{FKN.tamEkran(on);}catch(e){}};
+  enterFS=()=>tam(true);toggleFS=()=>tam(!fkTam);
+  closeMatchView=(old=>function(){tam(false);return old.apply(this,arguments);})(closeMatchView);
+  abHostFS=(old=>function(on){tam(!!on);return old.apply(this,arguments);})(abHostFS);window.abHostFS=abHostFS;
+  try{if(!navigator.share)Object.defineProperty(navigator,'share',{configurable:true,value:d=>{try{FKN.paylas([d&&d.text,d&&d.url].filter(Boolean).join('\n'));return Promise.resolve();}catch(e){return Promise.reject(e);}}});}catch(e){}
+}
+/* ---------- maçta ekran kapanmasın ---------- */
+function fkUyanik(on){if(on===FKT.uy)return;FKT.uy=on;
+  if(FKN){try{FKN.uyanik(on);}catch(e){}return;}
+  try{if(on&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{if(FKT.uy)FKT.wl=w;else w.release();}).catch(()=>{FKT.uy=false;});
+    else if(!on&&FKT.wl){FKT.wl.release().catch(()=>{});FKT.wl=null;}}catch(e){}}
+setInterval(()=>{try{const f=$('#fx');fkUyanik(!!(typeof FX!=='undefined'&&FX&&f&&!f.hidden&&document.visibilityState==='visible'));}catch(e){}},2500);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'&&!FKN){FKT.uy=false;FKT.wl=null;}});
+/* ---------- yükleme yönlendirmesi ---------- */
+window.addEventListener('beforeinstallprompt',e=>{if(!FKT.apk)return;e.preventDefault();FKT.kur=e;});
+window.addEventListener('appinstalled',()=>{FKT.kur=null;document.querySelectorAll('.fk-kur').forEach(b=>b.remove());toast('Oyun ana ekrana eklendi');});
+function fkKurDugme(){return `<button class="btn fk-kur" data-act="fkKur">📱 Telefona uygulama olarak kur<small>${fkIOS()?'Ana ekrandan tam ekran açılır, internetsiz de oynanır':'Android uygulaması, internetsiz de oynanır'}</small></button>`;}
+ACTX.fkKur=()=>{const ios=fkIOS();
+  openModal(ios?`<h3 class="fk-h">iPhone'a kur</h3><ol class="fk-adim"><li>Bu sayfayı <b>Safari</b> ile aç.</li><li>Alttaki <b>Paylaş</b> düğmesine dokun (yukarı oklu kare).</li><li><b>Ana Ekrana Ekle</b>'yi seç ve <b>Ekle</b>'ye dokun.</li></ol>
+    <p class="muted">Oyun ana ekranda kendi simgesiyle durur, tam ekran açılır ve ilk açılıştan sonra internetsiz de çalışır. iPhone, ana ekran uygulamasının kayıtlarını Safari'den ayrı tutar: Safari'de kariyerin varsa önce Ayarlar'dan <b>Kaydı dışa aktar</b>, sonra uygulamada <b>Kayıt dosyası yükle</b>.</p>
+    <div class="offer-btns"><button class="btn sm" data-act="closeModal">Tamam</button></div>`
+  :`<h3 class="fk-h">Android'e kur</h3><ol class="fk-adim"><li><b>Uygulamayı indir</b>'e dokun.</li><li>İnen dosyayı aç. Telefon sorarsa <b>bu kaynaktan yüklemeye izin ver</b>.</li><li><b>Yükle</b>'ye dokun.</li></ol>
+    <p class="muted">Kayıtlar tarayıcı ile uygulama arasında otomatik taşınmaz: burada kariyerin varsa önce Ayarlar'dan <b>Kaydı dışa aktar</b>, sonra uygulamada <b>Kayıt dosyası yükle</b>.</p>
+    <div class="offer-btns"><a class="cta sm" href="${FKT.apk}" download>⬇ Uygulamayı indir</a>${FKT.kur?'<button class="btn sm" data-act="fkEkle">Yalnız ana ekrana ekle</button>':''}<button class="btn ghost sm" data-act="closeModal">Kapat</button></div>`);};
+ACTX.fkEkle=()=>{const k=FKT.kur;if(!k)return;FKT.kur=null;try{k.prompt();}catch(e){}closeModal();};
+showStart=(old=>function(){const r=old.apply(this,arguments);try{const st=$('#start');
+  if(W.step==='list'&&!fkKurulu()&&(fkIOS()||fkAndroid()&&FKT.apk)&&/\.github\.io$/.test(location.hostname)&&!st.querySelector('.fk-kur')){const h=st.querySelector('[data-act=help]');if(h)h.insertAdjacentHTML('beforebegin',fkKurDugme());}}catch(e){}return r;})(showStart);
+/* ---------- uygulama içi güncelleme ---------- */
+window.fkGuncelleme=d=>{FKT.gun=d;const T={indi:'Yeni sürüm indirildi. Uygulamayı kapatıp açınca hazır.',guncel:'Oyun güncel.',ag:'Güncelleme denetlenemedi, internet bağlantını kontrol et.',mobil:'Yeni sürüm var. Ayarlar’dan indirebilirsin.',hata:'Yeni sürüm indirilemedi.',iniyor:'Yeni sürüm indiriliyor…'};if(T[d])toast(T[d]);
+  const s=document.querySelector('.fk-sur');if(s&&T[d])s.textContent=T[d];};
+ACTX.fkGun=()=>{try{FKN.guncelle();}catch(e){}};
+openSettings=(old=>function(){const r=old.apply(this,arguments);try{const mc=$('#modalCard');if(!FKN||!mc||mc.querySelector('.fk-set'))return r;
+  (mc.lastElementChild||mc).insertAdjacentHTML('beforebegin',`<div class="fk-set"><p class="sub-h" style="margin:14px 0 6px"><span>Uygulama</span></p><p class="muted fk-sur">Sürüm ${esc(FKN.surum())}</p><button class="btn sm" data-act="fkGun">Güncellemeyi denetle</button></div>`);}catch(e){}return r;})(openSettings);
+/* oyun sorunsuz açıldı: uygulama, indirilen sürümü sağlam sayar (açılamayan sürümden kendiliğinden geri döner) */
+if(FKN)setTimeout(()=>{try{if(!$('#start').hidden||!$('#app').hidden)FKN.hazir();}catch(e){}},1500);
+/* ================= v194: tek menü klasik menü ("Sade menü" kaldırıldı); telefonda alt çubuk ve açılır kategoriler ================= */
+/* Kenar çubuğu olmayan ekranlarda (<1000px) çalışır. Kategoriler ve sayfa adları kenar çubuğuyla aynıdır (navCats); telefonda yalnız dokunulan kategori açılır. */
+const altCubuk=()=>{try{return !!(G&&G.s&&G.phase!=='tryout'&&!navWide());}catch(e){return false;}};
+const KMA_IC={Genel:NI('<path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/>'),Oyuncu:NI('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4.2 4.3-6.3 8-6.3s6.8 2.1 8 6.3"/>'),Takım:NICON.ekip,Transfer:NICON.trf,Rekabet:NICON.cup,Kulüp:NI('<path d="M12 3l8 3v6c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V6z"/>'),
+  Hakemlik:NI('<rect x="7" y="3" width="10" height="18" rx="1.5"/>'),Kariyer:NI('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>')};
+const kmaGo=a=>`data-act="navGo" data-tab="${a.tab}" ${a.k?`data-k="${a.k}"`:''} ${a.l?`data-l="${a.l}"`:''}`;
+function kmaSimdi(){for(const [c,its] of navCats())if(its.some(x=>navOn(x[2])))return c;return null;}
+/* alt çubuk: Ana sayfa · mesleğin ana sayfası · DEVAM · Lig · Menü */
+function altCubukHTML(){const C=navCats(),cur=kmaSimdi(),un=unreadCount(),is=C[1]&&C[1][1][0],lig=(C.find(x=>x[0]==='Rekabet')||[0,[]])[1].find(x=>x[2].l==='tbl');
+  const b=(ic,l,a,on)=>`<button class="tab${on?' on':''}" ${kmaGo(a)} ${on?'aria-current="page"':''}>${ic}<span>${l}</span></button>`;
+  const hub=TAB==='hub',o2=!!(is&&cur===C[1][0]),o4=cur==='Rekabet';
+  return b(KMA_IC.Genel,'Ana sayfa',{tab:'hub'},hub)+(is?b(navIcon(is[0]),{kadro:'Kadro',player:'Profilim',club:'Görevim',refs:'Raporlar'}[is[0]]||esc(is[1]),is[2],o2):'')
+    +`<button class="tab cont" data-act="fmCont"><b>DEVAM</b>${NI('<path d="M9 6l6 6-6 6"/>')}</button>`+(lig?b(NICON.cup,'Lig',lig[2],o4):'')
+    +`<button class="tab more${!hub&&!o2&&!o4?' on':''}" data-act="moreTabs">${NI('<path d="M4 7h16M4 12h16M4 17h16"/>')}<span>Menü</span>${un?`<span class="badge">${un>9?'9+':un}</span>`:''}</button>`;}
+render=(old=>function(){const r=old.apply(this,arguments);try{const on=altCubuk();document.documentElement.classList.toggle('alt-cubuk',on);const ti=$('#tabsIn');if(on&&ti&&!$('#tabs').hidden){ti.innerHTML=altCubukHTML();v171Ust();}}catch(e){console.warn('v194',e);}return r;})(render);
+/* menü penceresi: klasik kategoriler, tek seferde biri açık */
+ACTX.moreTabs=(old=>function(){if(!altCubuk())return old.apply(this,arguments);const cur=kmaSimdi()||'Genel',un=unreadCount();
+  openModal(`<h3>Menü</h3><div class="nav-modal kma">${navCats().map(([c,its])=>`<section class="kma-k${c===cur?' acik':''}"><button class="kma-b" data-act="kmaAc" aria-expanded="${c===cur}">${KMA_IC[c]||''}<span><b>${esc(c)}</b><small>${esc(its.map(x=>x[1]).join(', '))}</small></span>${un&&its.some(x=>x[0]==='inbox')?`<i class="nav-b">${un>9?'9+':un}</i>`:''}</button>
+    <div class="kma-i">${its.map(([ic,l,a])=>`<button class="nav-i" ${kmaGo(a)} ${navOn(a)?'aria-current="page"':''}>${navIcon(ic)}<span>${esc(l)}</span>${ic==='inbox'&&un?`<b class="nav-b">${un>9?'9+':un}</b>`:''}</button>`).join('')}</div></section>`).join('')}</div>
+    <div class="ui-extra"><button class="ui-mi btn ghost" data-act="v153Ara"><span>⌕ Oyuncu/kulüp ara</span></button>${document.documentElement.classList.contains('nofs')?'':`<button class="ui-mi btn ghost" data-act="v153Fs"><span>⛶ Tam ekran</span></button>`}</div><button class="btn ghost" data-act="closeModal" style="width:100%;margin-top:8px">Kapat</button>`);})(ACTX.moreTabs);
+ACTX.kmaAc=el=>{const k=el.closest('.kma-k'),ac=!k.classList.contains('acik');for(const x of k.parentElement.children){const o=x===k&&ac;x.classList.toggle('acik',o);x.querySelector('.kma-b').setAttribute('aria-expanded',o);}if(ac)k.scrollIntoView({block:'nearest'});};
 /* ================= TAKVİM: ligin gerçek takım sayısına göre fikstür ================= */
 const BREAK={TR:[[11,21],[0,10]],DE:[[11,21],[0,10]],FR:[[11,21],[0,3]],IT:[[11,29],[0,3]],ES:[[11,22],[0,2]],EN:null,PT:[[11,23],[0,2]],NL:[[11,21],[0,9]],BE:[[11,27],[0,14]],SA:[[11,20],[0,3]],BR:null,SC:[[11,30],[0,12]],GR:[[11,23],[0,3]],AT:[[11,14],[1,5]],CH:[[11,20],[0,25]],DK:[[11,8],[1,15]]};
 function dayOfDate(y,m,dd){return Math.round((Date.UTC(y+(m<6?1:0),m,dd)-seasonStartTs(y))/DAY_MS);}
@@ -33377,6 +33335,24 @@ body.match-mode:not(.eng-2d):has(#action-overlay.active) #match-bar, body.match-
 @media (max-width: 1100px) {
     .hm-info { display: grid; justify-items: center; }
     .hm-name { display: grid; align-content: end; min-height: 1.9em; }
+}
+
+/* v193: telefon maç ekranı */
+body .v2d-wrap.cv-narrow:not(.cv-tiny) .v2d-view button{padding:4px 7px;font-size:.6875rem;letter-spacing:0}
+body .v2d-wrap.cv-narrow:not(.cv-tiny) .v2d-view{padding:2px}
+@media (orientation:landscape) and (max-height:500px){
+  .pitch-card.ab-fs{padding:4px calc(8px + env(safe-area-inset-right)) 4px calc(8px + env(safe-area-inset-left))!important}
+  body.eng-2d #match-screen .pitch-card.ab-fs .match-bar{order:0;margin:0 0 4px}
+  .pitch-card.ab-fs .match-bar{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;padding:3px 6px;margin:0 0 4px;min-height:0}
+  .pitch-card.ab-fs .match-bar .mb-play{flex:0 1 auto}
+  body .pitch-card.ab-fs .v2d-wrap.cv-tiny .v2d-view{bottom:auto;top:8px;left:auto;right:8px;padding:2px}
+  body .pitch-card.ab-fs .v2d-wrap.cv-tiny .v2d-view button{padding:3px 5px;font-size:.625rem;letter-spacing:0;min-height:26px}
+  .pitch-card.ab-fs .match-bar .mb-ctl{flex:1 1 auto;min-width:0;flex-wrap:nowrap;gap:6px;margin:0}
+  .pitch-card.ab-fs .match-bar .mb-state,.pitch-card.ab-fs .match-bar .mb-end{flex:none;margin:0}
+  .pitch-card.ab-fs .match-bar .btn{min-height:34px;height:34px;padding-top:0;padding-bottom:0}
+  .pitch-card.ab-fs .match-bar .icon-btn,.pitch-card.ab-fs .match-bar .mb-menu-btn{width:36px;min-width:36px}
+  .pitch-card.ab-fs .match-bar .speed-label{display:none}
+  .pitch-card.ab-fs .match-bar .live-tag{padding:4px 9px}
 }
     </style>
 </head>
@@ -45785,7 +45761,7 @@ try{parent.adoSesYama&&parent.adoSesYama(window);}catch(e){}
             var top = wrap.getBoundingClientRect().top + (G.scrollY || 0); room = G.innerHeight - Math.min(top, G.innerHeight * .55) - below - 30;
             if (fsOn && pv && pv.clientHeight > 100) room = pv.clientHeight - 4; if (fsOn && pcd && pv) { var oth = 0; for (var ci = 0; ci < pcd.children.length; ci++) { var ch = pcd.children[ci]; if (ch !== pv && ch.offsetParent !== null && getComputedStyle(ch).position !== 'absolute' && getComputedStyle(ch).position !== 'fixed') oth += ch.offsetHeight; } var pcs = getComputedStyle(pcd); var rr = pcd.clientHeight - oth - (parseFloat(pcs.paddingTop) || 0) - (parseFloat(pcs.paddingBottom) || 0) - 12; if (rr > 100) room = Math.min(room, rr); }     // [v150] tam ekranda sahne kartın kalan yüksekliğine sığar (taşma yok)     // [ui22] tam ekran: sahne alanı esnek kutudan (eski hesap tuvali her seferinde küçültüyordu)
             var kh = (room - 2 * M - MB) / PH;
-            if (kh < k) { k = Math.max(kh, k * .72); cw = Math.round(k * PW + 2 * M); }
+            if (kh < k) { k = Math.max(kh, k * (fsOn && G.innerHeight < 520 ? .3 : .72));      /* [v193] yatay telefonda tam ekran: saha bütünüyle sığar */ cw = Math.round(k * PW + 2 * M); }
         }
         if (bc && w > cw) cw = Math.floor(w);                                 // [ui22] saha oranı kilidi yalnız 2B ve 3B Taktik'te
         if (grid && !fsOn) { if (wide) grid.style.setProperty('--pitch-w', (cw + padx) + 'px'); else grid.style.removeProperty('--pitch-w'); }
