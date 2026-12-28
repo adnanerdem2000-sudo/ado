@@ -3327,3 +3327,13 @@ body.pro .sz74-box{background:rgba(255,255,255,.03)}
 body.pro.pv-yesil .btn.ghost,body.pro.pv-lacivert .btn.ghost{color:#fff}
 .fk-h{text-transform:none!important}
 a.cta{text-decoration:none}
+/* v194: telefon menüsü */
+.ui-menu.tlm{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tlm-k{position:relative;display:flex;gap:10px;align-items:center;min-height:58px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;text-align:left;cursor:pointer;min-width:0}
+.tlm-k.on{border-color:var(--led,#ffc21a);background:rgba(255,255,255,.11)}
+.tlm-k svg{flex:0 0 auto;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tlm-k span{min-width:0;flex:1}.tlm-k b{display:block;font-size:14px;line-height:1.2}
+.tlm-k small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font-size:11px;line-height:1.25;color:rgba(255,255,255,.72)}
+.tlm-k .nav-b{font-style:normal}
+.tlm-s .grp-t{min-height:36px}.tlm-s .grp-t.bos{opacity:.6}
+@media (max-height:500px){.ui-menu.tlm{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.tlm-k{min-height:50px}}
