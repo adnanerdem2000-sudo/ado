@@ -3,7 +3,8 @@
    iPhone ana ekran uygulaması) her şey tarayıcının kendi yollarıyla çalışır. Köprü yöntemleri: hazir(), surum(), dosyaKaydet(ad,metin),
    paylas(metin), uyanik(bool), guncelle(). Uygulama bu taraftan fkGeri() ve fkGuncelleme(durum) işlevlerini çağırır. */
 const FKN=(()=>{try{return window.FKNative||null;}catch(e){return null;}})();
-const FKT={apk:'https://adnanerdem2000-sudo.github.io/ado/futbol-kariyeri.apk',kur:null,wl:null,uy:false,gun:''};
+const FKT={/* Android uygulaması gerçek cihazda/öykünücüde açılmadan adres boş kalır: düğme gizlenir, tarayıcının kendi "ana ekrana ekle" önerisi çalışır.
+   Hazır olunca: https://adnanerdem2000-sudo.github.io/ado/futbol-kariyeri.apk */apk:'',kur:null,wl:null,uy:false,gun:''};
 function fkIOS(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);}
 function fkAndroid(){return /Android/.test(navigator.userAgent);}
 /* ana ekrandan (kurulu) mı açıldı */
@@ -38,7 +39,7 @@ function fkUyanik(on){if(on===FKT.uy)return;FKT.uy=on;
 setInterval(()=>{try{const f=$('#fx');fkUyanik(!!(typeof FX!=='undefined'&&FX&&f&&!f.hidden&&document.visibilityState==='visible'));}catch(e){}},2500);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'&&!FKN){FKT.uy=false;FKT.wl=null;}});
 /* ---------- yükleme yönlendirmesi ---------- */
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();FKT.kur=e;});
+window.addEventListener('beforeinstallprompt',e=>{if(!FKT.apk)return;e.preventDefault();FKT.kur=e;});
 window.addEventListener('appinstalled',()=>{FKT.kur=null;document.querySelectorAll('.fk-kur').forEach(b=>b.remove());toast('Oyun ana ekrana eklendi');});
 function fkKurDugme(){return `<button class="btn fk-kur" data-act="fkKur">📱 Telefona uygulama olarak kur<small>${fkIOS()?'Ana ekrandan tam ekran açılır, internetsiz de oynanır':'Android uygulaması, internetsiz de oynanır'}</small></button>`;}
 ACTX.fkKur=()=>{const ios=fkIOS();
@@ -50,7 +51,7 @@ ACTX.fkKur=()=>{const ios=fkIOS();
     <div class="offer-btns"><a class="cta sm" href="${FKT.apk}" download>⬇ Uygulamayı indir</a>${FKT.kur?'<button class="btn sm" data-act="fkEkle">Yalnız ana ekrana ekle</button>':''}<button class="btn ghost sm" data-act="closeModal">Kapat</button></div>`);};
 ACTX.fkEkle=()=>{const k=FKT.kur;if(!k)return;FKT.kur=null;try{k.prompt();}catch(e){}closeModal();};
 showStart=(old=>function(){const r=old.apply(this,arguments);try{const st=$('#start');
-  if(W.step==='list'&&!fkKurulu()&&(fkIOS()||fkAndroid())&&/\.github\.io$/.test(location.hostname)&&!st.querySelector('.fk-kur')){const h=st.querySelector('[data-act=help]');if(h)h.insertAdjacentHTML('beforebegin',fkKurDugme());}}catch(e){}return r;})(showStart);
+  if(W.step==='list'&&!fkKurulu()&&(fkIOS()||fkAndroid()&&FKT.apk)&&/\.github\.io$/.test(location.hostname)&&!st.querySelector('.fk-kur')){const h=st.querySelector('[data-act=help]');if(h)h.insertAdjacentHTML('beforebegin',fkKurDugme());}}catch(e){}return r;})(showStart);
 /* ---------- uygulama içi güncelleme ---------- */
 window.fkGuncelleme=d=>{FKT.gun=d;const T={indi:'Yeni sürüm indirildi. Uygulamayı kapatıp açınca hazır.',guncel:'Oyun güncel.',ag:'Güncelleme denetlenemedi, internet bağlantını kontrol et.',mobil:'Yeni sürüm var. Ayarlar’dan indirebilirsin.',hata:'Yeni sürüm indirilemedi.',iniyor:'Yeni sürüm indiriliyor…'};if(T[d])toast(T[d]);
   const s=document.querySelector('.fk-sur');if(s&&T[d])s.textContent=T[d];};
