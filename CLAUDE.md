@@ -47,5 +47,11 @@ Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yoru
 - Yardımcılar: `$`, `esc`, `clamp`, `rnd`, `rint`, `pick`, `money`/`eur`, `msg(tür,başlık,metin)` gelen kutusu, `toast()`, `closeModal()`.
 - Gerçek oyuncu/kulüp verisi uydurma; kaynağı belli olmayan değer ekleme. Eski kayıtlarla uyumu koru (yeni alanlara `G.x=G.x||…` ile varsayılan ver).
 
+## Telefon uygulaması (v193)
+- `android/`: bağımlılıksız Android kabuğu (WebView). Oyunu `assets/index.html`'den, sabit `https://appassets.androidplatform.net/ado/index.html` adresiyle sunar; kayıtlar bu adrese bağlıdır, **adresi, `applicationId`'yi ve imza anahtarını değiştirme** (kayıtlar görünmez olur / güncelleme kurulmaz).
+- Derle: `ANDROID_HOME=<sdk> bash tools/android_derle.sh <anahtar.jks> <şifre dosyası> <çıktı>` → APK + AAB (Play Store). SDK: `platforms;android-36`, `build-tools;36.0.0`. Anahtar depoda değildir (depo herkese açık), kullanıcıdadır; yoksa kullanıcıdan iste, yenisini üretme.
+- Uygulama açılışta yayındaki `surum.json`'u (`tools/surum_json.sh`) denetler, yeni `index.html`'i indirip SHA-256 ile doğrular, sonraki açılışta kullanır. Yalnız oyun değiştiyse yeni APK gerekmez; `android/` değişince gerekir (`APK=<dosya> bash tools/pages_yayinla.sh …` ikisini birlikte yayımlar).
+- JS tarafı `227_v193_telefon_uygulamasi.js`: `window.FKNative` köprüsü, `fkGeri()` (geri tuşu), kurulum penceresi. Köprü yoksa tarayıcı yolları çalışır.
+
 ## Yayın
 Değişiklikten sonra: `bash build.sh` → `node tools/smoke.js` → commit/push. Kullanıcı dosyayı isterse `dist/futbol-kariyeri.html`'i `SendUserFile` (`display: attach`) ile gönder; artifact olarak yayımlanabilir (16 MB sınırı; derleme 16.000.000 baytı aşarsa durur).
