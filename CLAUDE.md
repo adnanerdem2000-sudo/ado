@@ -57,6 +57,7 @@ Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yoru
 ## Futbolcu anlarının fiziği (v195)
 - `229_v195_an_fizigi.js`: 012'nin çağırdığı `ballStep`, `kick`, `predictPath`, `attach`, `separate`, `gkAI`, `heroShoot`, `setKick`, `checkBall`, `pzGkShot`… burada tanımlıdır (012'de tekrar tanımlama). Tek adım işlevi `fzAdim`'dir: uçuş, yapay zekâ öngörüsü, vuruş çözücü (`fzCoz`) ve ekrandaki yol çizgisi hep onu kullanır; ayrı bir yaklaşık hesap ekleme.
 - `b.om` yan falso (rad/sn), `b.wx/wy` üst/geri falso; `kick`'in `om` parametresi eski birimdedir (×`FZ.OM`). Topun yönünü/yerini elle değiştiren kod `S.pathAt=-1` yapmalı (öngörü önbelleği).
+- Şut türünü `fzSutTur` belirler (nişan halkası da onu kullanır). Kullanıcı isteği: plase kendiliğinden olmaz, yalnız ŞUT basılıyken joystick bir yandan öbür yana çevrilince olur.
 - Kaleci kurtarışı zar değil temastır (`fzEldiven`, `fzKurtar`); direk oyunu bitirmez (`fzDirek`, `S.dirN`).
 
 ## Menü (v194)

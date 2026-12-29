@@ -310,8 +310,8 @@ drawParts=function(c){const S=MG.S,t=S.t;for(const p of S.parts){const P=proj(p.
 
 /* şut nişan konisi ve hedef artısı (yalnız şut gücü dolarken) */
 function drawAim(c){const S=MG.S,b=S.ball,ce=S.hero;if(S.phase!=='play'||S.mode!=='atk'||!b||b.owner!==ce||S.charge<0||!S.gk)return;
-  const p=S.charge,ax=Math.abs(IN.jx)>0.25?clamp(IN.jx,-1,1):(S.gk.x<34?0.5:-0.5),alt=IN.jy>0.45,fin=!alt&&!S.sprint&&p>=0.3&&p<=0.68&&Math.abs(IN.jx)>0.4;
-  const tx=34+ax*(fin?3.0:3.3),tz=alt?0.9+p*1.3:fin?0.35+p*1.2:0.22+p*1.85,sp=clamp(0.5+p*1.3+(S.sprint?0.6:0),0.5,2.6),over=tz>GH-0.12;
+  const p=S.charge,{t,tx,tz}=fzSutTur(p,false),fin=t==='fin';
+  const sp=clamp(0.5+p*1.3+(S.sprint?0.6:0),0.5,2.6),over=tz>GH-0.12;
   fillPoly(c,[[b.x-0.12,b.y,0.01],[b.x+0.12,b.y,0.01],[tx+sp,0,0.01],[tx-sp,0,0.01]],over?'rgba(255,90,79,.13)':'rgba(255,194,61,.14)');
   const A=proj(tx,0,Math.min(tz,3.4));if(!A)return;const r=Math.max(6,A.s*0.3),col=over?'#ff5a4f':fin?'#7fe0ff':'#ffc23d';c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.arc(A.x,A.y,r,0,7);
   c.moveTo(A.x-r*1.5,A.y);c.lineTo(A.x-r*0.45,A.y);c.moveTo(A.x+r*0.45,A.y);c.lineTo(A.x+r*1.5,A.y);c.moveTo(A.x,A.y-r*1.5);c.lineTo(A.x,A.y-r*0.45);c.moveTo(A.x,A.y+r*0.45);c.lineTo(A.x,A.y+r*1.5);c.stroke();}

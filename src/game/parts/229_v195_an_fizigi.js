@@ -112,21 +112,29 @@ function separate(){const S=MG.S,A=S.all;for(let i=0;i<A.length;i++)for(let j=i+
   if(a.dash>0||b.dash>0)continue;const rv=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(rv<=0)continue;a.vx-=nx*rv*ka;a.vy-=ny*rv*ka;b.vx+=nx*rv*(1-ka);b.vy+=ny*rv*(1-ka);
   if(rv>3.4&&a.side!==b.side){const z=ka>0.5?a:b,f=Math.abs(ka-0.5);if(f>0.06)z.stag=Math.max(z.stag,0.1+f*0.6);}}}
 
-/* ---------- şut: ayağın topa değdiği yer. Joystick yana → köşe; geri çekilirse topun altına vurulur (kaldırma). ---------- */
+/* ---------- şut: türü oyuncu seçer, kendiliğinden plase olmaz ----------
+   kısa basış → yerden, orta → düz, tam güç ya da depar → sert; joystick aşağı → kaldırma; ŞUT basılıyken joystick bir yandan öbür yana çevrilirse → plase.
+   Vuruş ile ekrandaki nişan halkası (169 drawAim) aynı işlevi kullanır. */
+function fzSutTur(p,volley){const S=MG.S,ax=Math.abs(IN.jx)>0.25?clamp(IN.jx,-1,1):(S.gk.x<34?0.5:-0.5);
+  const t=!volley&&IN.jy>0.45?'alt':!volley&&S.plase&&Math.abs(IN.jx)>0.4?'fin':S.sprint&&!volley||p>0.7?'drv':p<0.35?'yer':'std';
+  return {t,ax,tx:34+ax*(t==='fin'?3.0:t==='drv'||t==='alt'?3.25:3.1),tz:t==='alt'?0.9+p*1.3:t==='fin'?0.35+p*1.2:p<0.35?0.1+p*0.5:0.275+(p-0.35)*2.5};}
+/* plase hareketi: ŞUT basılıyken joystick önce bir yana, sonra öbür yana tam yatırılır */
+mgStep=(old=>function(dt){const r=old.apply(this,arguments),S=MG.S;if(S&&S.phase==='play'){if(S.charge<0||S.mode!=='atk'){S.plase=false;S.plYon=0;}
+  else if(Math.abs(IN.jx)>0.6){const y=Math.sign(IN.jx);if(!S.plYon)S.plYon=y;else if(y!==S.plYon)S.plase=true;}}return r;})(mgStep);
 function heroShoot(p,volley){const S=MG.S,C=S.C,ce=S.hero,b=S.ball;p=clamp(p,0.05,1);
-  const ax=Math.abs(IN.jx)>0.25?clamp(IN.jx,-1,1):(S.gk.x<34?0.5:-0.5),press=actOpps().some(d=>d.stag<=0&&dist(d,ce)<1.7);
+  const T=fzSutTur(p,volley),ax=T.ax,press=actOpps().some(d=>d.stag<=0&&dist(d,ce)<1.7);
   /* gövde açısı: vuruş yönüne sırtı dönük şut zayıf ve dağınık olur */
   const sx=34+ax*3.2-b.x,sl=Math.hypot(sx,b.y)||1,don=clamp((0.45-(ce.fx*sx-ce.fy*b.y)/sl)/1.45,0,1);
   const sdA=(0.018+(100-C.a.sut)*0.00095)*(1+p*0.35)*(press?1.35:1)*(volley?1.45:1)*(S.sprint?1.15:1)*(S.cond<40?1+(40-S.cond)/60:1)*(C.morale<35?1.1:1)*(C.up.krampon?1-0.035*(1+(C.up.kt||1)):1)*(C.hurt?1.2:1)*(1+don*0.7);S.cond=Math.max(0,S.cond-0.8);
   const g=S.gk,dG=Math.hypot(34-ce.x,ce.y),gOut=g.y>2.4&&Math.abs(g.x-ce.x)<5&&g.y<ce.y-1.5;
   if(!volley&&p<0.3&&gOut&&dG<28&&S.mode==='atk'){const v=8.5+dG*0.32+C.a.sut*0.02;kick(ce,34+ax*2.6,0,1.55,v,0,sdA*0.9,0.28+(100-C.a.sut)/300,'shot',{bs:38});S.lastShot='lob';mgFlash('AŞIRTMA!','',600);vib(15);return;}
-  const alt=!volley&&IN.jy>0.45,fin=!alt&&!volley&&!S.sprint&&p>=0.3&&p<=0.68&&Math.abs(IN.jx)>0.4,dr=S.sprint&&!volley&&!alt;
+  const alt=T.t==='alt',fin=T.t==='fin',dr=T.t==='drv',yer=T.t==='yer';
   const gel=volley?clamp(b.vy*-0.12+Math.hypot(b.vx,b.vy)*0.12,0,2.6):0;/* gelen topun hızı ilk vuruşa eklenir */
-  const om=fin?-Math.sign(ax)*(1.0+C.a.sut*0.007):0,tam=((12.9+p*(11.6+C.a.sut*0.13))*(volley?0.9:1)*(fin?0.88+C.a.sut*0.0009:dr?1.08:1)+gel)*(1-don*0.25),
+  const om=fin?-Math.sign(ax)*(1.0+C.a.sut*0.007):0,tam=((12.9+p*(11.6+C.a.sut*0.13))*(volley?0.9:1)*(fin?0.88+C.a.sut*0.0009:dr?(S.sprint?1.08:1.03):1)+gel)*(1-don*0.25),
     /* kaldırma: çıkış açısı güce göre ~34°→22°; hız, topun kaleye o yayla varacağı kadar */
     v=alt?Math.min(tam,Math.sqrt(GRAV*sl/(2*(0.72-p*0.3)))*1.04+0.6):tam;
-  kick(ce,34+ax*(fin?3.0:3.3),0,alt?0.9+p*1.3:fin?0.35+p*1.2:0.22+p*1.85,v,om,sdA*(fin?1.25-C.a.sut*0.006:1),(0.24+(100-C.a.sut)/190+p*p*p*0.4)*(fin?0.85:1),'shot',{bs:alt?16:fin?6:dr?2:10,kn:dr&&p>0.6?0.8+C.a.sut*0.012:0});S.lastShot=alt?'alt':fin?'fin':dr?'drv':'std';
-  if(fin)mgFlash('PLASE','',450);else if(alt)mgFlash('KALDIRDI','',450);else if(dr&&p>0.6)mgFlash('SERT ŞUT','',450);MG.shake=1.5+p*2*(dr?1.3:1);vib(25);}
+  kick(ce,T.tx,0,T.tz,v,om,sdA*(fin?1.25-C.a.sut*0.006:dr?1:0.88),(0.24+(100-C.a.sut)/190+p*p*p*0.4)*(fin?0.85:yer?0.35:1),'shot',{bs:alt?16:fin?6:dr?2:yer?-12:10,kn:dr&&p>0.6?0.8+C.a.sut*0.012:0});S.lastShot=T.t;
+  if(fin)mgFlash('PLASE','',450);else if(alt)mgFlash('KALDIRDI','',450);else if(yer)mgFlash('YERDEN','',400);else if(dr&&p>0.6)mgFlash('SERT ŞUT','',450);MG.shake=1.5+p*2*(dr?1.3:1);vib(25);}
 
 /* ---------- duran top: joystick basılıyken yana = falso, yukarı = topun üstüne (dibe düşen vuruş), aşağı = altına (süzülen) ---------- */
 function setParams(p){const S=MG.S,C=S.C,pen=S.type==='penalti',T=S.top||0;

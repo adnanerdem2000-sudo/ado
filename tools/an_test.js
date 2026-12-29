@@ -3,7 +3,7 @@
    (PZ_SCL) görüntüsüz, 1/120 sn adımlarla bir bota oynatır. Sonuç dağılımını, şut/gol/kurtarış oranlarını ve top tutarlılığını (ışınlanma, NaN,
    havada enerji artışı) ölçer. Aynı tohumla iki sürüm karşılaştırılabilir.
    Kullanım: node tools/an_test.js [--file dist/futbol-kariyeri.html] [--n 60] [--oz 70] [--guc 70] [--sc f_ceza,g_kurtar] [--rapor x.json] [--fizik]
-     --sut 0.75: şut gücü sabit (0 = 0,35-0,70 arası rastgele)
+     --sut 0.75: şut gücü sabit (0 = 0,15-0,90 arası rastgele)
      --ek 'js': oyun açıldıktan sonra sayfada çalıştırılır (ayar denemesi), --iz: sahiplik/vuruş izleri
      --oz: oyuncunun bütün özellikleri, --guc: iki takımın gücü, --fizik: yalnız top fiziği sınamaları (v195)
    Son satır ANTEST_OK ya da ANTEST_HATA. */
@@ -46,7 +46,7 @@ function sayfa({ ids, N, OZ, GUC, TOH, SUT }) {
     if (o === h) {
       const [od] = near(actOpps()), dg = Math.hypot(h.x - 34, h.y), x = xg(h.x, h.y, actOpps());
       if (S.charge >= 0) { joy(B.yon * 0.9, -0.3); if (S.charge > B.guc) bas('a', false); return; }
-      if (!S.bu && !S.gates && (x > 0.12 || dg < 17 || (dg < 24 && S.live > S.limit * 0.6))) { B.yon = S.gk.x < 34 ? 1 : -1; if (Math.random() < 0.25) B.yon *= -1; B.guc = SUT || 0.35 + Math.random() * 0.35; bas('a', true); joy(B.yon * 0.9, -0.3); return; }
+      if (!S.bu && !S.gates && (x > 0.12 || dg < 17 || (dg < 24 && S.live > S.limit * 0.6))) { B.yon = S.gk.x < 34 ? 1 : -1; if (Math.random() < 0.25) B.yon *= -1; B.guc = SUT || 0.15 + Math.random() * 0.75; bas('a', true); joy(B.yon * 0.9, -0.3); return; }
       const t = passPick(); if (t && (od < 1.7 || S.bu) && S.t > (B.p || 0)) { B.p = S.t + 1; joy(t.x - h.x, t.y - h.y); dok('b'); return; }
       if (od < 1.5 && Math.random() < 0.01) dok('c');
       let dx = 34 - h.x, dy = 6 - h.y; const m = Math.hypot(dx, dy); dx /= m; dy /= m; for (const e of actOpps()) { const ex = h.x - e.x, ey = h.y - e.y, q = Math.hypot(ex, ey); if (q < 4) { dx += ex / q * (4 - q) * 0.35; dy += ey / q * (4 - q) * 0.2; } } joy(dx, dy); bas('c', od > 5 && dg > 22); return;
@@ -56,9 +56,10 @@ function sayfa({ ids, N, OZ, GUC, TOH, SUT }) {
     const [od, oe] = near(actOpps()); joy(oe && od < 3 ? (h.x - oe.x) * 0.4 : 0, h.y > 12 ? -0.35 : 0);
     if (S.ak && S.live > 1.2 && !B.k) { joy(0, -1); bas('c', true); if (S.live > 3) B.k = 1; }
   }
+  const tur = {}; let ctxAtk = null; const h9 = heroShoot; heroShoot = function () { ctxAtk = { n: 0 }; const r = h9.apply(this, arguments); if (MG.S && ctxAtk.n) { const t = MG.S.lastShot || '?'; tur[t] = (tur[t] || 0) + 1; } ctxAtk = null; return r; };
   let nIsin = 0, nNaN = 0, nEn = 0, maxIs = 0, adim = 0, gT = 0, gS = 0, gA = 0; const izN = [];
   const T0 = performance.now(), F0 = mgFlash; mgFlash = () => { }; const sg = PZ.on; let kay = null;
-  const k0 = kick; kick = function (by, tx, ty, tz, v, om, a, z, kind) { const r = k0.apply(this, arguments); if (kay) { const b = MG.S.ball; if (kind === 'shot') { kay.sut++; kay.vs += Math.hypot(b.vx, b.vy, b.vz); } else if (kind === 'pass') kay.pas++; } return r; };
+  const k0 = kick; kick = function (by, tx, ty, tz, v, om, a, z, kind) { const r = k0.apply(this, arguments); if (kay) { const b = MG.S.ball; if (kind === 'shot') { if (by && by === MG.S.hero && ctxAtk) ctxAtk.n++; kay.sut++; kay.vs += Math.hypot(b.vx, b.vy, b.vz); } else if (kind === 'pass') kay.pas++; } return r; };
   for (const id of ids) {
     const sc = PZ_SC[id], r = out[id] = { n: 0, kod: {}, sut: 0, pas: 0, vs: 0, sure: 0, tut: 0, gol: 0, kurt: 0, dis: 0, blk: 0, dir: 0 }; kay = r;
     for (let i = 0; i < N; i++) {
@@ -83,7 +84,7 @@ function sayfa({ ids, N, OZ, GUC, TOH, SUT }) {
     }
   }
   Math.random = R0; mgFlash = F0; kick = k0; PZ.on = sg; resetInput();
-  return { out, hata, gT, gS, gA, izN, nIsin, nNaN, nEn, maxIs, adim, ms: performance.now() - T0 };
+  return { tur, out, hata, gT, gS, gA, izN, nIsin, nNaN, nEn, maxIs, adim, ms: performance.now() - T0 };
 }
 
 (async () => {
@@ -110,6 +111,7 @@ function sayfa({ ids, N, OZ, GUC, TOH, SUT }) {
   console.log('\nTOPLAM %', Object.entries(top).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ' ' + (v / nn * 100).toFixed(1)).join('  '));
   const s = k => top[k] || 0, sa = s('goal') + s('saved') + s('wide') + s('over') + s('post') + s('blocked'), ks = s('kGoal') + s('kSave') + s('kCatch');
   console.log(`BENİM ŞUTUM ${sa}: gol %${(s('goal') / sa * 100).toFixed(0)} kurtarış %${(s('saved') / sa * 100).toFixed(0)} aut %${((s('wide') + s('over')) / sa * 100).toFixed(0)} direk %${(s('post') / sa * 100).toFixed(0)} blok %${(s('blocked') / sa * 100).toFixed(0)} · KALECİ: kurtarış %${(100 - s('kGoal') / ks * 100).toFixed(0)}`);
+  { const t = {}; let n = 0; for (const r of rs) for (const [k, v] of Object.entries(r.tur)) { t[k] = (t[k] || 0) + v; n += v; } console.log('ŞUT TÜRÜ %', Object.entries(t).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ' ' + Math.round(v / n * 100)).join('  '), '(yer: yerden, std: düz, drv: sert, fin: plase, alt: kaldırma, lob: aşırtma)'); }
   console.log(`TOP: ışınlanma ${T.nIsin} (en çok ${T.maxIs.toFixed(2)} m) NaN ${T.nNaN} enerji artışı ${T.nEn} · adım ${T.adim} · ${(T.ms / 1000).toFixed(1)} sn · adım başı ${(T.ms * PAR / Math.max(1, T.adim) * 1000).toFixed(1)} µs`);
   console.log(`TOP SÜRME: ayak–top ortalama ${(T.gS / T.gT).toFixed(2)} m, açık (>0,72 m) %${(T.gA / T.gT * 100).toFixed(0)}`);
   if (T.nIsin) { console.log('ışınlanan anlar', JSON.stringify(is)); if (IZ) for (const r of rs) for (const x of r.izN) console.log('  ', x); }

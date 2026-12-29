@@ -75,7 +75,7 @@ function pzWing(S,yA,yB){const cs=S.cs||1,tk=S.all.find(e=>e.role==='taker')||S.
 const PZ_SCL=[
   /* ---- forvet ---- */
   {id:'f_birebir',fam:'atk',type:'kontra',n:'Kaleciyle karşı karşıya',k:'Savunmanın arkasına sarktın',tag:'shot box run',w:{FORVET:10,KANAT:4,OOS:4},
-    h:'Kaleciyle baş başasın! Açıyı daralt, kaleci çıkınca ŞUT’u kısa basıp aşırt ya da köşeye plase vur.',
+    h:'Kaleciyle baş başasın! Açıyı daralt, kaleci çıkınca ŞUT’u kısa basıp aşırt ya da köşeye vur.',
     b:(S,C,sd)=>{pzR(S);const h=pzH(S,34+sd*rnd(2,7),rnd(21,26),0,-1);S.ball.owner=h;pzO(S,h.x+sd*1.2,h.y+rnd(2.5,3.5),{role:'chaser'});pzO(S,34-sd*rnd(5,8),h.y-rnd(4,7));
       pzU(S,34-sd*rnd(8,12),h.y+rnd(0,2),{role:'striker',rx:34-sd*rnd(3,6),ry:rnd(8,11)});S.limit=9;}},
   {id:'f_cutback',fam:'atk',type:'atak',n:'Geri pasla gelen top',k:'Kanattan çizgiye inildi',tag:'shot box',w:{FORVET:9,OOS:5,KANAT:3,MC:2},
@@ -116,7 +116,7 @@ const PZ_SCL=[
     b:(S,C,sd)=>{pzR(S);const h=pzH(S,34+sd*rnd(13,16),rnd(25,29),0,-1);S.ball.owner=h;pzO(S,h.x+sd*0.6,h.y-3.2);pzO(S,34+sd*4,rnd(12,14));pzO(S,34-sd*3,rnd(11,13));pzO(S,34+sd*1,rnd(20,23));
       const fb=pzU(S,34+sd*rnd(22,25),h.y+rnd(4,6),{role:'wide',rx:34+sd*24,ry:7});fb.runT=2.8;fb.tx=34+sd*24;fb.ty=h.y-12;fb.tsp=7.2;pzU(S,34-sd*1,rnd(12,15),{role:'striker',rx:34,ry:8});S.limit=12;}},
   {id:'k_ice',fam:'atk',type:'atak',n:'İçe kat ve vur',k:'Ters ayağına çek',tag:'shot drb',w:{KANAT:8,OOS:2},
-    h:'Bek dış tarafını kapattı. İçeri sür, ŞUT’u basılı tutarken joystick’i yana iterek uzak köşeye plase vur.',
+    h:'Bek dış tarafını kapattı. İçeri sür, ŞUT’u basılı tutup joystick ile köşeni seç; plase için joystick’i önce ters yana, sonra uzak köşeye çevir.',
     b:(S,C,sd)=>{pzR(S);const h=pzH(S,34+sd*rnd(13,17),rnd(17,21),-sd*0.5,-0.85);S.ball.owner=h;pzO(S,h.x+sd*1.3,h.y-1.6);pzO(S,34+sd*5,rnd(10,12));pzO(S,34-sd*2,rnd(9,11));pzO(S,34+sd*2,rnd(18,21));
       pzU(S,34-sd*4,rnd(11,13),{role:'striker',rx:34-sd*3,ry:8});pzU(S,34-sd*16,rnd(14,18),{role:'wide',rx:34-sd*16,ry:12});S.limit=10;}},
   {id:'k_cizgi',fam:'set',type:'korner',sub:'take',st:'korner',n:'Çizgiden orta',k:'Kutudakileri bul',tag:'cross',w:{KANAT:8,BEK:6},
@@ -434,11 +434,11 @@ function mgActsFor(g,S){S=S||MG.S;const L=(...a)=>a.filter(Boolean);
     return L(pzA('a','slide','KAY','kayarak'),pzA('b','tackle','MÜDAHALE','ayakta'),pzA('c','sprint','KOŞ',''),pzA('d','press','PRES','basılı tut'));}
   if(g==='set'){if(!S)return L(pzA('a','shoot','ŞUT','basılı tut'));if(S.type==='korner'||S.ck==='take')return L(pzA('a','cross','ORTA','basılı tut'));if(S.kicked)return [];
     return L(pzA('a','shoot','ŞUT',S.type==='penalti'?'basılı tut':'basılı: falso'));}
-  if(!S)return L(pzA('a','shoot','ŞUT','kısa: aşırtma'),pzA('b','pass','PAS','tut: ara pas'),pzA('c','sprint','KOŞ','dokun: çalım'));
+  if(!S)return L(pzA('a','shoot','ŞUT','süre: güç'),pzA('b','pass','PAS','tut: ara pas'),pzA('c','sprint','KOŞ','dokun: çalım'));
   if(S.mode==='air')return L(pzA('a','header','KAFA','zamanla'),pzA('c','sprint','KOŞ','sıyrıl'));
   const o=S.ball.owner;
   if(o===S.hero){if(S.bu)return L(pzA('a','long',S.gkm?'UZUN VURUŞ':S.tac?'UZUN TAÇ':'UZUN TOP','basılı: güç'),pzA('b','pass',S.tac?'TAÇ AT':S.gkm?'PAS / AT':'PAS',S.tac||S.gkm?'':'tut: ara pas'),S.tac?null:pzA('c','sprint','KOŞ','dokun: çalım'));
-    return L(pzA('a','shoot','ŞUT','kısa: aşırtma'),pzA('b','pass','PAS','tut: ara pas'),pzA('c','sprint','KOŞ','dokun: çalım'));}
+    return L(pzA('a','shoot','ŞUT','süre: güç'),pzA('b','pass','PAS','tut: ara pas'),pzA('c','sprint','KOŞ','dokun: çalım'));}
   if(o&&o.side==='us')return L(pzA('a','shoot','ŞUT','ilk vuruş'),pzA('c','sprint','KOŞ',''));
   return L(pzA('a','shoot','ŞUT','vole'),pzA('b','pass','PAS',''),pzA('c','sprint','KOŞ',''));}
 function mgActs(){const c=mgCtx();return c?mgActsFor(c,MG.S):[];}
