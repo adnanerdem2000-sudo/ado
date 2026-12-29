@@ -94,9 +94,10 @@ function summarize(R) {
 }
 
 /* ---------- tarayıcı yardımcıları ---------- */
+let ADRES = '';   /* --regresyon oyunu yayındaki gibi http'den açar: Chromium file:// sayfasında uzun maçtan sonra yenilenince localStorage'ı arada bir boş veriyor (eski sürümler dahil) */
 async function newPage(browser, errs) {
   const ctx = await browser.newContext({ viewport: { width: 960, height: 600 } });
-  await ctx.route(u => !/^(file|data|blob|about):/.test(u.protocol), r => r.abort());
+  await ctx.route(u => !/^(file|data|blob|about):/.test(u.protocol), r => ADRES && r.request().url().startsWith(ADRES) ? r.continue() : r.abort());
   await ctx.addInitScript(() => { try { localStorage.setItem('adoTani', '1'); } catch (e) { } });      // seçenekleri almak için tanılama her zaman yüklenir; --tani 0'da maçlar sarmalanmamış create ile kurulur
   const page = await ctx.newPage();
   page.on('pageerror', e => errs.push('sayfa: ' + (e.stack || e.message).split('\n').slice(0, 2).join(' | ').slice(0, 300)));
@@ -104,7 +105,7 @@ async function newPage(browser, errs) {
   return { ctx, page };
 }
 async function openCareerMatch(page, club) {
-  await page.goto('file://' + FILE, { waitUntil: 'domcontentloaded' });
+  await page.goto(ADRES || 'file://' + FILE, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(2500);
   await page.evaluate(([c, lg]) => { G = null; Object.assign(W, { prof: 'td', fn: 'Test', ln: 'Hoca', age: 40, lvl: 'orta', lg, club: c }); wizGo(); }, [club, LIG]);
   await page.waitForTimeout(300);
@@ -221,6 +222,8 @@ async function runBatch() {
 /* ---------- regresyon ---------- */
 async function runRegresyon() {
   if (!fs.existsSync(FILE)) { console.error('Dosya yok: ' + FILE); process.exit(2); }
+  const govde = fs.readFileSync(FILE), sunucu = require('http').createServer((q, r) => { if (q.url !== '/') { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); r.end(govde); });
+  await new Promise(r => sunucu.listen(0, '127.0.0.1', r)); ADRES = `http://localhost:${sunucu.address().port}/`;
   const { chromium } = loadPlaywright();
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   const errs = [], res = [];
@@ -308,7 +311,7 @@ async function runRegresyon() {
   for (const x of ['3B animasyon/IK görsel kalitesi (göz)', 'ses', 'dokunmatik/mobil düzen', 'tam ekran', 'tekrar (replay) görüntüsü', 'hakem kariyeri karar pencereleri', 'oyuncu kariyeri kritik an modu'])
     ok(x, 'TEST EDİLMEDİ', 'otomatikleştirilmedi');
   if (errs.length) { ok('sayfa hataları', 'HATA', errs.length + ' hata'); for (const e of errs.slice(0, 8)) console.log('   ' + e); }
-  await browser.close();
+  await browser.close(); sunucu.close();
   if (RAPOR) fs.writeFileSync(RAPOR, JSON.stringify({ regresyon: res, hatalar: errs }, null, 1));
   const bad = res.filter(r => r.durum === 'HATA').length;
   console.log(`REGRESYON: ${res.filter(r => r.durum === 'TAMAM').length} tamam · ${bad} hata · ${res.filter(r => r.durum === 'TEST EDİLMEDİ').length} test edilmedi`);

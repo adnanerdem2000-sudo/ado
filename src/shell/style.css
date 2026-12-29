@@ -3347,3 +3347,23 @@ html.mgz-on,html.mgz-on body{overflow:hidden}
 @media (max-width:560px){.kr-l li{flex-wrap:wrap}.mgz-gir{flex-direction:column;align-items:stretch}.mgz-gir em{text-align:center}}
 html.mgz-on .toast{top:calc(60px + env(safe-area-inset-top,0px));bottom:auto}.mgz .shop2{display:flex;flex-direction:column}
 @media (max-width:560px){.kr-l .kr-bar span{grid-template-columns:82px 1fr 44px;gap:5px}}
+
+/* v198: futbolcu anlarında afiş sahnesi */
+#afisGL{position:absolute;left:0;top:0;display:block}
+#afisGL[hidden]{display:none}
+/* v198: topa vur kontrolü */
+.tv-zone{position:absolute;top:32%;bottom:0;left:50%;width:50%;touch-action:none;pointer-events:auto}
+.tv-zone[hidden]{display:none}
+.mv-stage.tv .btns{display:none}
+.mv-stage.tv .joy{opacity:.42;border:2.5px solid #fbf0d6;background:none;box-shadow:0 0 0 2.5px rgba(27,22,54,.75),inset 0 0 0 2.5px rgba(27,22,54,.35)}
+.mv-stage.tv .joy.on{opacity:.95}
+.mv-stage.tv .joy-knob{background:#fbf0d6;box-shadow:0 0 0 3px #1b1636}
+.mv-stage.tv .joy.on .joy-knob{box-shadow:0 0 0 3px #1b1636}
+.mv-stage.tv .joy.dep{border-color:#ffd24a}
+.mv-stage.tv .joy.dep .joy-knob{background:#ffd24a}
+.tv-sec{display:grid;gap:8px;margin:4px 0 10px}
+.ctl-box.tv-on .ctl-ctx,.ctl-box.tv-on .ctl-wrap,.ctl-box.tv-on .ctl-wrap+.offer-btns{display:none}
+.mv-stage.tv.tv-dur .joy:not(.on){opacity:0}
+.mv-stage.tv .joy-lbl{display:none}
+.ctl-box.tv-on .ctl-wrap~p.muted{display:none}
+body.pro.pv-yesil .ctl-box .chip[aria-pressed="true"],body.pro.pv-lacivert .ctl-box .chip[aria-pressed="true"]{color:#0b1424}

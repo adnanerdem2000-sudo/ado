@@ -3,7 +3,7 @@
 Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yorumlar ve commit mesajları da Türkçe.
 
 ## Derle ve test et
-- `bash build.sh` → `dist/futbol-kariyeri.html` (~14,2 milyon bayt, tek dosya; v197). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
+- `bash build.sh` → `dist/futbol-kariyeri.html` (~14,6 milyon bayt, tek dosya; v198). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
 - `node tools/mac3b.js <klasör> [--prof td|ref|oyuncu] [--sure sn] [--kare n] [--file oyun.html]` ilk maçı 3B yayında açıp ekran görüntüsü ve kare süresi verir (yazılım WebGL: kare hızı düşük).
 - `node tools/kariyer_sim.js <profil> --sezon 2 --dk 25 [--rapor x.json]` çok sezonluk kariyer simülasyonu (maçlar klasik motorla görüntüsüz); son satır SIM_OK.
 - `node tools/an_test.js [--n 60] [--sc f_ceza,…] [--oz 70] [--sut 0.75] [--file eski.html]` futbolcu anlarını (pozisyon modu) bir bota oynatır: sonuç dağılımı, şut/kurtarış oranları, top ışınlanması; `--fizik` top fiziği sınamaları; `--akis [--hz 90] [--ciz]` ekranda çizilen konumları kare kare ölçer (titreme, iç içe geçme, ani dönüş; `--n 3` ile ~12 sn). Fizik ya da yapay zekâ değişince eski derlemeyle karşılaştır. Son satır ANTEST_OK (~20 sn).
@@ -59,6 +59,14 @@ Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yoru
 - `b.om` yan falso (rad/sn), `b.wx/wy` üst/geri falso; `kick`'in `om` parametresi eski birimdedir (×`FZ.OM`). Topun yönünü/yerini elle değiştiren kod `S.pathAt=-1` yapmalı (öngörü önbelleği).
 - Şut türünü `fzSutTur` belirler (nişan halkası da onu kullanır). Kullanıcı isteği: plase kendiliğinden olmaz, yalnız ŞUT basılıyken joystick bir yandan öbür yana çevrilince olur.
 - Kaleci kurtarışı zar değil temastır (`fzEldiven`, `fzKurtar`); direk oyunu bitirmez (`fzDirek`, `S.dirN`).
+
+## Futbolcu anlarının görünümü ve “topa vur” kontrolü (v198)
+- Kullanıcı isteği: futbolcu modu, Claude ile yapılmış benzer oyunlardan ayrışsın. Hazır (Mixamo/Quaternius/KayKit) model ya da dört renkli düğmeli standart düzene geri dönme; varsayılan görünüm afiş, varsayılan kontrol çizerek vuruştur.
+- Modeller bizimdir: `tools/heykel/heykel.py` (SDF heykel; `pip install numpy scikit-image fast-simplification`) → `src/engine3d/data/ado_heykel.js` (`@z`). Elle düzenleme, betiği değiştirip yeniden üret. 13 kemik; 0 numaralı taraf sağ (vuran) ayak.
+- `src/engine3d/afis.js` (`window.AdoAfis`): anların kendi WebGL2 sahnesi (üç tonlu boya, mürekkep çizgisi, nokta tarama, düzlem gölgesi, Verlet kumaş ağ). Pozlar `e._g` ve oyun durumundan hesaplanır (`durus`), hazır hareket verisi yok. Görünüm katmanıdır: fizik okur, yazmaz. `233_v198_afis_sahnesi.js` onu `mgDraw`'a bağlar (`afCiz`); WebGL2 yoksa ya da Ayarlar'dan “Sade (2B)” seçilirse eski `drawPlayer` çizimi çalışır, ikisini de bozma.
+- `234_v198_topa_vur.js`: `ctlCfg().duzen` 'vur' (varsayılan) | 'tus' (eski düğmeler). Çizgi → `tvCizgi` (hız, uzunluk, eğri) → `tvPlan` (şut/pas/uzun/duran top) → `tvUygula`. Ekrandaki çizgi yönü = topun ekrandaki yönü (`tvSaha`, izdüşümün tersi). Falso yalnız eğri > %10 ise; düz çizgiye falso ekleme. İpucu ve öğretici metinleri iki düzene göre ayrı (`tvIpucu`, `v154TutFill`): yeni senaryo `h` metni düğme adı içerirse çizerek düzende o cümle atılır.
+- Çizerek şutun fiziği `fzVurHes` (229): temas kayması (ox, oy) hızdan alıp dönüşe verir; sert ve ortadan vuruş yalpalar. Önizleme de onu kullanır. Koşu ağırlığı `v198Mom` (172). Ağ düzlemi 2 m derinde, 75 cm esner.
+- `node tools/an_test.js --fizik` hem top fiziğini (`fzSina`) hem kontrolü (`tvSina`) sınar.
 
 ## Kramponlar ve 3B mağaza (v196)
 - `src/engine3d/krampon.js` (`window.AdoKrampon`): 9 model, 22 seri (`KAT`; anahtarlar `SHOP.krampon.items` ile aynı), desenler, ağ üretimi, küçük resim (`resim`). Motor betikleri oyun parçalarından sonra yüklenir: parçalar AdoKrampon'u yalnız çalışma anında kullanır. Gerçek marka/logo benzetmesi yapma.

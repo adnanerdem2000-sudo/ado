@@ -184,15 +184,17 @@ applyChance=(old=>function(res,m){const n0=typeof MR!=='undefined'&&MR&&MR.event
   return r;})(applyChance);
 
 /* ---------- hareket: ivme ve dönüş sınırı, depar sürüşünde açılan top ---------- */
+/* v198: koşu ağırlığı — hız arttıkça yön değiştirmek ve durmak uzar (tam deparda ~%30) */
+const v198Mom=(vx,vy)=>1-0.3*clamp((Math.hypot(vx,vy)-4.5)/3.5,0,1);
 function v145Cap(e,vx0,vy0,cap){const dvx=e.vx-vx0,dvy=e.vy-vy0,dv=Math.hypot(dvx,dvy);if(dv<=cap)return;const k=cap/dv,nvx=vx0+dvx*k,nvy=vy0+dvy*k,dt=1/120;
   e.x+=(nvx-e.vx)*dt;e.y+=(nvy-e.vy)*dt;e.vx=nvx;e.vy=nvy;const sp=Math.hypot(nvx,nvy);if(sp>0.5){e.fx=nvx/sp;e.fy=nvy/sp;}}
 moveMe=(old=>function(dt){const S=MG.S;if(!S||(S.gkm==='save'&&S.ball.owner!==S.hero))return old.apply(this,arguments);const ce=S.hero,busy0=ce.slide>0||ce.down>0||ce.dash>0,vx0=ce.vx,vy0=ce.vy;
   const r=old.apply(this,arguments);
   try{if(!busy0&&MG.S===S&&ce.slide<=0&&ce.dash<=0&&ce.down<=0&&!S.tac){const own=S.ball.owner===ce,A=S.C.a,wet=S.wx==='yagmur'||S.wx==='kar'?0.85+0.026*krC(S.C,'z'):1;
-    v145Cap(ce,vx0,vy0,(own?(18+A.dri*0.1)*(1+0.012*krC(S.C,'k')):24+A.hiz*0.1)*wet*dt);ce.x=clamp(ce.x,0.3,67.7);ce.y=clamp(ce.y,0.4,66);}}catch(e){}
+    v145Cap(ce,vx0,vy0,(own?(15+A.dri*0.09)*(1+0.012*krC(S.C,'k')):19+A.hiz*0.09)*wet*v198Mom(vx0,vy0)*dt);ce.x=clamp(ce.x,0.3,67.7);ce.y=clamp(ce.y,0.4,66);}}catch(e){}
   return r;})(moveMe);
 steer=(old=>function(e,tx,ty,sp,dt){const vx0=e.vx,vy0=e.vy;const r=old.apply(this,arguments);
-  try{const S=MG.S;if(S&&S.phase==='play'&&!e.isGK&&!e.wall&&!e.isC)v145Cap(e,vx0,vy0,(S.ball.owner===e?20:28)*dt);}catch(x){}return r;})(steer);
+  try{const S=MG.S;if(S&&S.phase==='play'&&!e.isGK&&!e.wall&&!e.isC)v145Cap(e,vx0,vy0,(S.ball.owner===e?17:23)*v198Mom(vx0,vy0)*dt);}catch(x){}return r;})(steer);
 /* depar sürüşünde açılan top: 229_v195_an_fizigi.js (attach) */
 
 /* ---------- çizim: kart ve top çıkış noktası ---------- */

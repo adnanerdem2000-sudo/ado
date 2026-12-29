@@ -73,7 +73,7 @@ function fzKale(S,b,dt){const cz=b.z+FZ.R;
   if(b.y>-0.3){if(cz<GH+0.12)for(const gx of [GL,GR]){const dx=b.x-gx,d=Math.hypot(dx,b.y);if(d<FZ.POST&&d>0){const nx=dx/d,ny=b.y/d;if(fzSek(b,nx,ny,0.66,0.94)){b.x=gx+nx*FZ.POST;b.y=ny*FZ.POST;fzDirek(S,b);}}}
     if(b.x>GL&&b.x<GR){const dz=cz-GH,d=Math.hypot(b.y,dz);if(d<FZ.POST&&d>0){const ny=b.y/d,nz=dz/d,vn=b.vy*ny+b.vz*nz;if(vn<0){b.vy-=1.66*vn*ny;b.vz-=1.66*vn*nz;b.vx*=0.94;b.om*=0.3;b.wx*=0.3;b.wy*=0.3;b.kn=null;b.y=ny*FZ.POST;b.z=GH+nz*FZ.POST-FZ.R;b.colN=(b.colN||0)+1;S.pathAt=-1;fzDirek(S,b);}}}}
   if(S.inNet){/* ağ: yaylanıp topu söndürür */
-    const p=-1.5-b.y;if(p>0){if(!S.agT){S.agT=1;const v=Math.hypot(b.vx,b.vy);if(S.net)S.net={x:b.x,z:b.z,a:clamp(v/19,0.35,1.35)};}b.vy+=(70*p-9*b.vy)*dt;const k=Math.exp(-7*dt);b.vx*=k;b.vz*=k;if(b.y<-2.1){b.y=-2.1;b.vy=Math.max(0,b.vy);}}
+    const p=-1.85-b.y;/* v198: ağ 2 m derinde, topla birlikte ~70 cm esner; görüntüsü AdoAfis'teki kumaş */if(p>0){if(!S.agT){S.agT=1;const v=Math.hypot(b.vx,b.vy);if(S.net)S.net={x:b.x,z:b.z,a:clamp(v/19,0.35,1.35)};}b.vy+=(95*p-7*b.vy)*dt;const k=Math.exp(-6*dt);b.vx*=k;b.vz*=k;if(b.y<-2.75){b.y=-2.75;b.vy=Math.max(0,b.vy);}}
     else if(S.agT&&b.vy>1.2)b.vy=1.2;
     if(b.y<-0.2){if(b.z>2.05){b.z=2.05;b.vz=-Math.abs(b.vz)*0.2;b.vy*=0.6;}if(b.x<GL+0.16){b.x=GL+0.16;b.vx=Math.abs(b.vx)*0.2;b.vy*=0.6;}if(b.x>GR-0.16){b.x=GR-0.16;b.vx=-Math.abs(b.vx)*0.2;b.vy*=0.6;}}}
   else if(b.y<-0.2&&b.y>-2.1&&b.z<2.2){/* yan ağın dışı */if(b.x>GL-0.14&&b.x<GL+0.4&&b.vx>0){b.x=GL-0.14;b.vx*=-0.15;b.vy*=0.5;b.colN++;}else if(b.x<GR+0.14&&b.x>GR-0.4&&b.vx<0){b.x=GR+0.14;b.vx*=-0.15;b.vy*=0.5;b.colN++;}}}
@@ -126,6 +126,8 @@ function heroShoot(p,volley){const S=MG.S,C=S.C,ce=S.hero,b=S.ball;p=clamp(p,0.0
   /* gövde açısı: vuruş yönüne sırtı dönük şut zayıf ve dağınık olur */
   const sx=34+ax*3.2-b.x,sl=Math.hypot(sx,b.y)||1,don=clamp((0.45-(ce.fx*sx-ce.fy*b.y)/sl)/1.45,0,1);
   const sdA=(0.018+(100-C.a.sut)*0.00095)*(1+p*0.35)*(press?1.35:1)*(volley?1.45:1)*(S.sprint?1.15:1)*(S.cond<40?1+(40-S.cond)/60:1)*(C.morale<35?1.1:1)*(1-0.022*krC(C,'s'))*(C.hurt?1.2:1)*(1+don*0.7);S.cond=Math.max(0,S.cond-0.8);
+  if(S.vur){/* v198: çizerek vuruş */const V=S.vur,K=fzVurHes(S,V,volley,don);S.vur=null;S.vurGuc=p;kick(ce,K.tx,0,K.tz,K.v,K.om/FZ.OM,sdA*(1+Math.abs(K.ox)*0.35),(0.2+(100-C.a.sut)/200+p*p*p*0.35)*(K.tz<0.5?0.5:1),'shot',{bs:K.bs,kn:K.kn});S.lastShot=K.tur;
+    const ad={fin:'FALSOLU',alt:'KALDIRDI',lob:'AŞIRTMA!',yer:'YERDEN',drv:'SERT ŞUT'}[K.tur];if(ad)mgFlash(ad,'',450);MG.shake=1.2+p*2.4;vib(20+p*25);return;}
   const g=S.gk,dG=Math.hypot(34-ce.x,ce.y),gOut=g.y>2.4&&Math.abs(g.x-ce.x)<5&&g.y<ce.y-1.5;
   if(!volley&&p<0.3&&gOut&&dG<28&&S.mode==='atk'){const v=8.5+dG*0.32+C.a.sut*0.02;kick(ce,34+ax*2.6,0,1.55,v,0,sdA*0.9,0.28+(100-C.a.sut)/300,'shot',{bs:38});S.lastShot='lob';mgFlash('AŞIRTMA!','',600);vib(15);return;}
   const alt=T.t==='alt',fin=T.t==='fin',dr=T.t==='drv',yer=T.t==='yer';
@@ -135,6 +137,14 @@ function heroShoot(p,volley){const S=MG.S,C=S.C,ce=S.hero,b=S.ball;p=clamp(p,0.0
     v=alt?Math.min(tam,Math.sqrt(GRAV*sl/(2*(0.72-p*0.3)))*1.04+0.6):tam;
   kick(ce,T.tx,0,T.tz,v,om,sdA*(fin?1.25-C.a.sut*0.006:dr?1:0.88),(0.24+(100-C.a.sut)/190+p*p*p*0.4)*(fin?0.85:yer?0.35:1),'shot',{bs:alt?16:fin?6:dr?2:yer?-12:10,kn:dr&&p>0.6?0.8+C.a.sut*0.012:0});S.lastShot=T.t;
   if(fin)mgFlash('PLASE','',450);else if(alt)mgFlash('KALDIRDI','',450);else if(yer)mgFlash('YERDEN','',400);else if(dr&&p>0.6)mgFlash('SERT ŞUT','',450);MG.shake=1.5+p*2*(dr?1.3:1);vib(25);}
+
+/* v198: ayak–top teması. V={p: ayağın hızı 0-1, tx,tz: hedef, fal: −1…1 (sağa kavis +)}. Ayak topa merkezin ne kadar yanından/altından değerse (ox, oy: yarıçap payı)
+   hızın o kadarı dönüşe gider: falsolu ve kaldırılan vuruş yavaşlar, tam ortadan vurulan sert top dönmeden gider ve yalpalar. */
+function fzVurHes(S,V,volley,don){const C=S.C,b=S.ball,p=V.p,d=Math.hypot(V.tx-b.x,b.y)||1,gel=volley?clamp(b.vy*-0.12+Math.hypot(b.vx,b.vy)*0.12,0,2.6):0,ox=V.fal*0.6;
+  const ayak=(12.9+p*(11.6+C.a.sut*0.13))*(1+0.0035*krC(C,'g'))*(volley?0.9:1)*(S.sprint?1.05:1)*(1-(don||0)*0.25)+gel;let oy=V.tz>0.5?0.10+Math.min(0.2,V.tz*0.06):-0.10;
+  const lob=p<0.42&&V.tz>1.05&&d>7;if(lob)oy=0.55;const kay=ox*ox+oy*oy;let v=ayak*(1-0.34*kay);
+  if(lob)v=Math.max(Math.min(v,Math.sqrt(GRAV*d/(2*0.62))*1.04+0.5),7.5);
+  const w=3.6*v;return {tx:V.tx,tz:V.tz,v,ox,oy,om:w*ox*(0.62+C.a.sut*0.0042),bs:lob?34:w*oy*0.9,kn:kay<0.035&&p>0.68?0.8+C.a.sut*0.012:0,tur:lob?(S.gk&&S.gk.y>2.4?'lob':'alt'):Math.abs(V.fal)>0.18?'fin':V.tz<0.5?'yer':p>0.7?'drv':'std'};}
 
 /* ---------- duran top: joystick basılıyken yana = falso, yukarı = topun üstüne (dibe düşen vuruş), aşağı = altına (süzülen) ---------- */
 function setParams(p){const S=MG.S,C=S.C,pen=S.type==='penalti',T=S.top||0;
@@ -286,6 +296,6 @@ function fzSina(){const out=[],ok=(ad,k,d)=>out.push({ok:k?1:0,ad,d:String(d)}),
   {let ic=0,geri=0,tun=0,n=0,ust=0;for(let i=-24;i<=24;i++)for(const v of [14,24,35]){const S={t:n,ball:{x:GR+i*0.007,y:1.2,z:0.8,vx:0,vy:-v,vz:0,wx:0,wy:0,om:0,rot:0},phase:'end',wx:'acik'};MG.S=S;const b=S.ball;n++;for(let k=0;k<60;k++){ballStep(1/120);if(Math.hypot(b.x-GR,b.y)<FZ.POST-0.03)tun++;}if(b.y<-0.2&&b.x<GR)ic++;if(b.y>0.3)geri++;}
     for(let i=-20;i<=20;i++){const S={t:900+i,ball:{x:34,y:1.0,z:GH-FZ.R+i*0.008,vx:0,vy:-26,vz:0,wx:0,wy:0,om:0,rot:0},phase:'end',wx:'acik'};MG.S=S;const b=S.ball;for(let k=0;k<12;k++){ballStep(1/120);if(Math.hypot(b.y,b.z+FZ.R-GH)<FZ.POST-0.04)tun++;}if(b.y>0)ust++;}
     ok('direkten içeri ve geri sekme, tünelleme yok',ic>5&&geri>20&&ust>8&&!tun,`içeri ${ic} geri ${geri} üst ${ust} tünel ${tun}`);}
-  {const S={t:0,ball:{x:36,y:-0.12,z:1,vx:3,vy:-30,vz:1,wx:0,wy:0,om:0,rot:0},phase:'end',inNet:true,net:{x:36,z:1,a:0},wx:'acik'};MG.S=S;let mn=0;for(let i=0;i<240;i++){ballStep(1/120);mn=Math.min(mn,S.ball.y);}const b=S.ball;ok('ağ topu tutar',mn>=-2.11&&b.y<0&&b.x<GR&&Math.hypot(b.vx,b.vy)<3,`en derin ${n2(mn)} son hız ${n2(Math.hypot(b.vx,b.vy))}`);}
+  {const S={t:0,ball:{x:36,y:-0.12,z:1,vx:3,vy:-30,vz:1,wx:0,wy:0,om:0,rot:0},phase:'end',inNet:true,net:{x:36,z:1,a:0},wx:'acik'};MG.S=S;let mn=0;for(let i=0;i<240;i++){ballStep(1/120);mn=Math.min(mn,S.ball.y);}const b=S.ball;ok('ağ topu tutar',mn>=-2.76&&b.y<0&&b.x<GR&&Math.hypot(b.vx,b.vy)<3,`en derin ${n2(mn)} son hız ${n2(Math.hypot(b.vx,b.vy))}`);}
   {const S={t:0,ball:{x:30,y:30,z:0.02,vx:3,vy:-20,vz:5,wx:20,wy:0,om:40,rot:0},phase:'play',wx:'yagmur',wind:2};MG.S=S;const p=predictPath().map(q=>Object.assign({},q));let m=0,i=0;for(let k=1;k<=168;k++){ballStep(1/120);if(k%6===0){const q=p[i++];m=Math.max(m,Math.hypot(q.x-S.ball.x,q.y-S.ball.y,q.z-S.ball.z));}}ok('öngörü gerçek uçuşla aynı (1,4 sn’de <35 cm)',m<0.35,n2(m*100)+' cm');}
   MG.S=S0;return out;}
