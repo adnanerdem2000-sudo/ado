@@ -3266,7 +3266,14 @@
         function step() {
             if (S.finished) return;
             if (S.refHold) return;      /* [port] hakem kararı bekleniyor */
-            S.t += S.mode === 'dead' ? DT * AV_CLKD : DT; S.audit.ticks++; ballPending = false;      // [av2] AV_CLK: top ölüyken maç saati AV_CLKD kat hızlı
+            /* [v197] saat fiziksel adımla akar. Ölü topun fazladan maç saati (AV_CLKD − 1) × bekleme, eskiden her adıma yayılıyordu (adım başına 3·DT): görüntü saati
+               sim.t olduğundan duran toplar ekranda 0,3 kat ağır çekimde ya da 5–12 kat hızda görünüyordu. Şimdi ölü topun ilk adımında tek seferde eklenir (S.jmp;
+               görüntü bu sıçramayı aksiyon saatinden düşer); toplam süre aynıdır, beklemeyi aşan adımların payı bir sonraki ölü topa kalır (S.dkO). */
+            S.t += DT; S.jmp = 0;
+            if (AV_CLKD > 1 && S.mode === 'dead' && S.dead) { var dk0 = S.dead;
+                if (dk0.ckW == null) { dk0.ckW = Math.max(dk0.wait, dk0.afterGoal ? DEAD_GOAL : 0); var dkL = (S.half === 1 && !S.halfBreak ? HALF_S : FULL_S) - S.t, dkJ = Math.max(0, Math.min((AV_CLKD - 1) * dk0.ckW + (S.dkO || 0), dkL)); S.dkO = 0; S.t += dkJ; S.jmp = dkJ; }
+                else if (dk0.timer >= dk0.ckW) S.dkO = (S.dkO || 0) + (AV_CLKD - 1) * DT; }
+            S.audit.ticks++; ballPending = false;      // [av2] AV_CLK: top ölüyken maç saati AV_CLKD kat hızlı
             if (AIS) { var kb = Math.min(1, DT / AIS_LAG); BS.x += (B.x - BS.x) * kb; BS.y += (B.y - BS.y) * kb; }
             var penHold = PEN_END && (S.mode === 'dead' && S.dead && S.dead.kind === 'penalty' || !!(S.shot && (S.shot.pen || S.shot.force)));      // [dead] PEN_END: verilmiş penaltının sonucu belli olmadan devre / maç bitmez (IFAB 7.4)
             if (S.half === 1 && S.t >= HALF_S && !S.halfBreak && !penHold) { S.halfBreak = true; emit('HALFTIME', {}); S.teams.forEach(function (t) { t.dir = -t.dir; }); startDead('kickoff', 1, { x: CX, y: CY }, { second: true }); placeKickoff(1); S.half = 2; S.dead.wait = 1.5;

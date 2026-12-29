@@ -1,5 +1,5 @@
 /* ================= v14: yerde oyuncu modeli ================= */
-function drawDown(c,e,H){const k=e.kit,lw=Math.max(1.6,H*0.1),sl=e.slide>0,skin=e.skin,a=Math.atan2(e.fy*0.55,e.fx||0.001);
+function drawDown(c,e,H){const k=e.kit,lw=Math.max(1.6,H*0.1),sl=e.slide>0,skin=e.skin,a=Math.atan2(e.fy*CAMV.s*0.55,e.fx*CAMV.s||0.001);
   c.fillStyle='rgba(0,0,0,.22)';c.beginPath();c.ellipse(0,0,H*0.42,H*0.1,0,0,7);c.fill();
   c.rotate(a);if(Math.cos(a)<0)c.scale(1,-1);
   const hip=[0,sl?-H*0.04:-H*0.02],sh=sl?[-H*0.27,-H*0.17]:[-H*0.3,-H*0.03],hd=sl?[-H*0.37,-H*0.25]:[-H*0.42,-H*0.05],sockTop=k.trim===k.socks?shade(k.socks,-0.28):k.trim;

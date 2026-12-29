@@ -5387,10 +5387,20 @@
                 var spN = S.n, spi, spj, spK = 1 - Math.exp(-dt / .08);
                 if (!S.spT || S.spT.length < spN * 2) S.spT = new Float32Array(spN * 2);
                 var spT = S.spT; spT.fill(0);
+                /* [v197] gövde ayırma: yarıçaplar gerçek omuz + kol genişliğine göre (ayakta .76 m, yerdeki / kayan oyuncuda .95 m), 5 geçişli yumuşatma (üçüncü
+                   oyuncuya itilen de ayrılır). Topa temas eden, topu süren ve kaleci aksiyonundaki oyuncu yerinde kalır, itilme payını öteki alır: ayak-top teması
+                   bozulmaz. Payın kendisi hız sınırlı (1,9 m/sn; derin örtüşmede payın 4,2 katı/sn) yaylı süzgeçle uygulanır: sıçrama yok. Baraj (aksiyon 10) kendi içinde ayrılmaz. */
+                var spW = S.spW || (S.spW = new Float32Array(64)), spR = S.spR || (S.spR = new Float32Array(64)), spF = S.spF || (S.spF = new Uint8Array(64)), own9 = v.owner;
                 for (spi = 0; spi < spN; spi++) {
-                    var ai0 = S.st[spi]; if (v.x[spi] < -20 || !(ai0.uX > -1e9) || !ai0.uOk) continue; var ac0 = ai0.ac && ai0.ac.init ? ai0.ac : null; if (ac0 && ac0.k === 10) continue;
+                    var ai0 = S.st[spi], ac0 = ai0.ac && ai0.ac.init ? ai0.ac : null, k0 = ac0 ? ac0.k : 0; spF[spi] = 0;
+                    if (v.x[spi] < -20 || !(ai0.uX > -1e9) || !ai0.uOk) continue;
+                    spF[spi] = k0 === 10 ? 2 : 1; spR[spi] = k0 === 14 || (k0 === 12 && ac0.mode === 2) ? .57 : .38;
+                    spW[spi] = k0 === 10 ? .1 : k0 && k0 < 10 ? .12 : k0 === 18 || k0 === 11 || k0 === 16 ? (CLK < ac0.tc + .08 ? .12 : .6) : own9 === spi ? .3 : k0 === 14 ? .35 : 1;
+                }
+                for (spi = 0; spi < spN; spi++) {
+                    if (!spF[spi]) continue; var ai0 = S.st[spi];
                     for (spj = spi + 1; spj < spN; spj++) {
-                        var aj0 = S.st[spj]; if (v.x[spj] < -20 || !(aj0.uX > -1e9) || !aj0.uOk) continue; var ac1 = aj0.ac && aj0.ac.init ? aj0.ac : null; if (ac1 && ac1.k === 10) continue;
+                        if (!spF[spj] || (spF[spi] === 2 && spF[spj] === 2)) continue; var aj0 = S.st[spj];
                         var dxs = aj0.uX - ai0.uX, dzs = aj0.uZ - ai0.uZ, ds = Math.sqrt(dxs * dxs + dzs * dzs);
                         if (V8.cl && V8.bd && CLKOK && !S.mphy && ds < .66 && ds > 1e-3) {      /* [v193] motor düello verisi varsa (S.mphy) darbe yalnız motordan (R.bump) */      /* [v191] omuz teması: yaklaşma hızı > 1,6 m/sn ise iki oyuncu da darbe yönünde sendeler (soğuma .7 sn) */
                             var nx9 = dxs / ds, nz9 = dzs / ds, cv9 = ((ai0.vX9 || 0) - (aj0.vX9 || 0)) * nx9 + ((ai0.vZ9 || 0) - (aj0.vZ9 || 0)) * nz9;
@@ -5399,13 +5409,24 @@
                                 ai0.bmX9 = -nx9 * m9; ai0.bmZ9 = -nz9 * m9; aj0.bmX9 = nx9 * m9; aj0.bmZ9 = nz9 * m9; ai0.bmT9 = aj0.bmT9 = CLK; if (OT.on) { var qb9 = OT.fs.vB || (OT.fs.vB = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]); qb9[0]++; qb9[1] += cv9; }
                             }
                         }
-                        if (ds >= SP_D) continue;
-                        var ph = (SP_D - ds) * .5;
-                        if (ds < 1e-3) { dxs = Math.cos(spi * 1.7 + spj); dzs = Math.sin(spi * 1.7 + spj); } else { dxs /= ds; dzs /= ds; }
-                        spT[spi * 2] -= dxs * ph; spT[spi * 2 + 1] -= dzs * ph; spT[spj * 2] += dxs * ph; spT[spj * 2 + 1] += dzs * ph;
                     }
                 }
-                for (spi = 0; spi < spN; spi++) { var asp = S.st[spi]; asp.spX = (asp.spX || 0) + (spT[spi * 2] - (asp.spX || 0)) * spK; asp.spZ = (asp.spZ || 0) + (spT[spi * 2 + 1] - (asp.spZ || 0)) * spK; asp.uOk = 0; }
+                for (var spq = 0; spq < 5; spq++) { var spA = 0;
+                    for (spi = 0; spi < spN; spi++) {
+                        if (!spF[spi]) continue; var as0 = S.st[spi];
+                        for (spj = spi + 1; spj < spN; spj++) {
+                            if (!spF[spj] || (spF[spi] === 2 && spF[spj] === 2)) continue; var as1 = S.st[spj], sr = spR[spi] + spR[spj];
+                            var ex = as1.uX - as0.uX, ez = as1.uZ - as0.uZ; if (ex > 2 || ex < -2 || ez > 2 || ez < -2) continue; ex += spT[spj * 2] - spT[spi * 2]; ez += spT[spj * 2 + 1] - spT[spi * 2 + 1];
+                            var ed = Math.sqrt(ex * ex + ez * ez); if (ed >= sr - .004) continue; spA = 1;
+                            if (ed < .05) { ex = Math.cos(spi * 1.7 + spj); ez = Math.sin(spi * 1.7 + spj); } else { ex /= ed; ez /= ed; }
+                            var ep = Math.min(.6, sr - ed), wa = spW[spi] / (spW[spi] + spW[spj]), wb = 1 - wa;
+                            spT[spi * 2] -= ex * ep * wa; spT[spi * 2 + 1] -= ez * ep * wa; spT[spj * 2] += ex * ep * wb; spT[spj * 2 + 1] += ez * ep * wb;
+                        }
+                    }
+                    if (!spA) break;
+                }
+                var spMx = 1.9 * dt * Math.max(1, ts), spM1; spK = 1 - Math.exp(-dt * ts / .07);
+                for (spi = 0; spi < spN; spi++) { var asp = S.st[spi], sdx = (spT[spi * 2] - (asp.spX || 0)) * spK, sdz = (spT[spi * 2 + 1] - (asp.spZ || 0)) * spK, sdl = Math.sqrt(sdx * sdx + sdz * sdz); spM1 = Math.max(spMx, 4.2 * dt * Math.max(1, ts) * Math.hypot(spT[spi * 2] - (asp.spX || 0), spT[spi * 2 + 1] - (asp.spZ || 0))); if (sdl > spM1) { sdx *= spM1 / sdl; sdz *= spM1 / sdl; } asp.spX = (asp.spX || 0) + sdx; asp.spZ = (asp.spZ || 0) + sdz; asp.uOk = 0; }
             }                   // [gk] arayüzün görsel konum ofseti (penaltıda kaleci çizgide, aut koşusu) - motor konumu değişmez
             for (i = 0; i < S.n; i++) {
                 var a = S.st[i]; a.ok = 0;
@@ -5829,6 +5850,11 @@
             if (S.arA) for (var j = 0; j < S.arA.length; j++) { S.arA[j].px = NaN; S.arA[j].spd = 0; S.arA[j].latV = 0; S.arA[j].lonV = 0; }
             S.cam = null;
         };      // [fm] kurgu kesmesi: gorunen top yeni kareye suzulmeden gecer (isinlanma suzmesi yok)
+        /* [v197] kurgu geçişi: görünmeden geçen (temas anı saatin gerisinde kalan) aksiyonlar atılır, geçişten sonra görünecekler sırasıyla kalır */
+        R.gkPrune = function (clk) {
+            if (!S.st) return; for (var i = 0; i < S.st.length; i++) { var q = S.st[i], L = q.acQ ? q.acQ.slice() : []; if (q.ac) L.unshift(q.ac); L = L.filter(function (x) { return x && x.tc > clk + .12; }); q.ac = L.shift() || null; q.acP = null; q.acQ = L.length ? L : null; q.rOx = 0; q.rOz = 0; q.gkC = NaN; q.gX = NaN; }
+            GB.rel = 0; GB.held = false; GB.lh = -1; SPB.on = 0; OAB.on = 0; OAB.hc = null; OAB.pr = null; OAB.lt = -1e9; OAB.mt = 0;
+        };
         R.gkClear = function () { if (S.st) for (var i = 0; i < S.st.length; i++) { var q = S.st[i]; q.ac = null; q.acP = null; q.acQ = null; q.rOx = 0; q.rOz = 0; q.gkC = NaN; q.gX = NaN; } GB.rel = 0; GB.held = false; GB.lh = -1; SPB.on = 0; OAB.on = 0; OAB.hc = null; OAB.pr = null; OAB.lt = -1e9; OAB.mt = 0; };
         /* [sp] duran top aksiyonu güncelle: tc yeni temas/bırakış anı, d türüne göre (8: d[10] = 1 ise olay - gerçek vuruş yönü d[2..3], tür d[5], güç d[6];
            değilse plan (kurulmadan önce); 9: hedef d[2..3], mesafe d[4], yay süresi d[5], atıldı d[6]; 10: sıçrama d[2]); tU: güncelleme anı */

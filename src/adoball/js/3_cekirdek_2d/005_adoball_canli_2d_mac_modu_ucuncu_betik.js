@@ -42,7 +42,7 @@
     function dlWant() { return !!(S.use3 && S.r3 && !S.r3.lost && mode === '2d' && !S.raw && !G.__abLive && S.watch !== 'fm' && !S.skip && !(S.sim && S.sim.userRef) && S.ring && S.ring.n > 4); }
     function dlFlush(all) {      // goruntu saatine gelen olaylar (gol/kart/VAR duraklamasi baslarsa durur)
         var q = DL.q;
-        while (q.length && (all || !S.hold)) { var e = q[0]; if (!all && e.t - DT > DL.dT + 1e-6) break; q.shift(); try { handle(e); } catch (x) { warn('olay ' + e.type, x); } }
+        while (q.length && (all || !S.hold)) { var e = q[0]; if (!all && e.t - DT > DL.dT + 1e-6) break; q.shift(); var of0 = S.clkOff || 0, of1 = offAt(e.t); try { S.clkOff = of1; handle(e); } catch (x) { warn('olay ' + e.type, x); } S.clkOff += of0 - of1; }
     }
     function dlOff() { if (!DL.on) return; DL.on = 0; dlFlush(true); DL.fz = 0; if (S.sim) DL.dT = S.sim.t; }
     /* [v188] görüntü saatine düşen halka karesi kayıtlı sim zamanından bulunur. Eskiden kare = n1 - (sim.t - görüntü saati) / DT idi; top ölüyken sim saati
@@ -55,10 +55,19 @@
         var a = lo, c = n1, m; while (c - a > 1) { m = (a + c) >> 1; if (b[(m % RING) * FS] <= t) a = m; else c = m; }
         var ta = b[(a % RING) * FS], tc = b[(c % RING) * FS]; return a + (tc > ta + 1e-9 ? Math.min(1, (t - ta) / (tc - ta)) : 0);
     }
+    /* [v197] ölü topta maç saatinin sıçraması (sim.jmp): aksiyon saati (viewT + pay) kesintisiz akar. JM: son sıçramalar (sonraki sim zamanı, süre).
+       offAt(t): t anındaki pay (sıçramadan önceki kareler için eski pay; sıçrama karesinin içinde doğrusal). */
+    var JM = [];
+    function offAt(t) { var o = S.clkOff || 0; for (var i = 0; i < JM.length; i++) { var j = JM[i], pre = j.t - j.J - DT; if (t <= pre) o += j.J; else if (t < j.t) o += j.J * (1 - (t - pre) / (j.J + DT)); } return o; }
+    function dlOl() { return !DL.on || !!(DLV && DLV.dead); }      // [v197] görünen kare ölü top mu (simülasyon geçişten sonra ~3 sn önde olabilir)
+    function dlLo() { return Math.max(0, S.ring.n - RING + 3); }
+    function dlT(fa) { var b = S.ring.buf, n1 = S.ring.n - 1, i = Math.floor(fa), t0 = b[(Math.min(i, n1) % RING) * FS]; return i >= n1 ? t0 : t0 + (b[((i + 1) % RING) * FS] - t0) * (fa - i); }
+    /* görüntü saatini ph fiziksel sn ilerletir (1 kare = DT; maç saati kaç sn sıçrarsa sıçrasın); dönen: simülasyonun görüntüden kaç fiziksel sn önde olduğu */
+    function dlAdv(ph) { var n1 = S.ring.n - 1, lo = dlLo(), fa = dlFa(S.ring, lo, n1, DL.dT); if (fa < 0) { DL.dT = S.sim.t; return 0; } fa = Math.max(Math.min(n1, fa + ph / DT), n1 - (DL.D + .25 + KG.ld) / DT, lo); DL.dT = fa >= n1 ? S.sim.t : dlT(fa); return (n1 - fa) * DT; }
     function dlView() {      // goruntu saatindeki kare (halka kayit, kareler arasi ara deger) - canlidaki gibi aksiyon saati payi (clkOff) ile
         var R = S.ring, sim = S.sim, n1 = R.n - 1, lo = Math.max(0, R.n - RING + 3), fa = n1 - (sim.t - DL.dT) / DT; if (V8B.dl) { var fa8 = dlFa(R, lo, n1, DL.dT); if (fa8 >= 0) fa = fa8; } if (fa < lo) fa = lo; if (fa > n1) fa = n1;
         if (!DLV) DLV = newView();
-        var v = ringView(fa, n1, DLV), fo = S.clkOff || 0, i0 = Math.floor(fa); if (fo) { v.dtl += fo; v.dtp += fo; if (v.dtn > 0) v.dtn += fo; }
+        var v = ringView(fa, n1, DLV), fo = offAt(DL.dT), i0 = Math.floor(fa); if (fo) { v.dtl += fo; v.dtp += fo; if (v.dtn > 0) v.dtn += fo; }
         v.dead = S.ring.buf[(Math.min(n1, i0 + (fa - i0 > .5 ? 1 : 0)) % RING) * FS + 5] === 1 ? 1 : 0; S.viewT = DL.dT;
         if (V8B.ln && v.dOn && !(v.dtn > 0)) {      /* [v191] motorun fiziksel sürmesinde sıradaki dokunuş bilinmiyordu (dtn yok): görüntü kayıt tamponunda geride kaldığından
                                                       sonraki karelerde (~.3 sn) aynı sahibin yeni dokunuşu aranır; sürme IK'sı ayağı dokunuştan ÖNCE topa getirebilsin */
@@ -226,7 +235,7 @@
         var ids = [], i; if (sim) for (i = 0; i < 22; i++) if (sim.players[i].role === 'GK') ids.push(i);
         S.gk = { ids: ids, ready: new Float32Array(22), voff: new Float32Array(44), hand: -1, own: -1, hint: null, posN: 0, dist: null, claimT: -1, claimG: -1, shotG: -1,
             recP: null, recK: null, kick: null, path: new Float32Array(72 * 3), log: new Float64Array(GKL_N * GKL_W), ln: 0, tmp: new Float32Array(11), tmp2: new Float32Array(11) };
-        S.clkOff = 0; S.viewT = sim ? sim.t : 0;
+        S.clkOff = 0; JM.length = 0; S.viewT = sim ? sim.t : 0;
     }
     // günlük kaydı: [tür (1 aksiyon, 2 sonuç, 3 top elde, 4 iptal), kayıt anı (sim sn), id, a1 (aksiyon türü / sonuç), a2 (temas/bırakış), t0, d0..d10]
     function gkLog(type, tI, id, a1, a2, t0, d) {
@@ -797,7 +806,7 @@
     var SEQ_T = { throw: 3.0, goalkick: 2.8, corner: 2.8, freekick: 3.2, penalty: 3.2 }, SQ = { d: null, until: -1, card: null, blk: 0, blk0: 0 };
     function sqLog(k, x) { var a = S.tlog || (S.tlog = []); if (a.length < 3000) a.push([Math.round(performance.now()), k, x == null ? null : Math.round(x * 100) / 100, S.sim ? Math.round(S.sim.t * 100) / 100 : 0]); }      // olay zaman çizelgesi (ölçüm: ado2d._tlog)
     function sqOn() { return !!(S.use3 && S.r3 && !S.r3.lost && mode === '2d' && !S.raw && !G.__abLive && !S.skip && S.watch !== 'fm' && !(S.sim && S.sim.userRef)); }
-    function sqReset() { SQ.d = null; SQ.until = -1; SQ.card = null; SQ.blk = 0; SQ.blk0 = 0; S.offWalk = null; }
+    function sqReset() { SQ.d = null; SQ.until = -1; SQ.tm = 0; SQ.card = null; SQ.blk = 0; SQ.blk0 = 0; S.offWalk = null; }
     function sqCard(ev, red, scene) {
         var sim = S.sim, now = performance.now(), id = ev.p, p = sim && sim.players[id], kind = red ? 'R' : 'Y';
         if (red && p) { var fx0 = OA.fpx[id], fy0 = OA.fpy[id]; if (!(fx0 > 0 || fy0 > 0)) { fx0 = ev.x; fy0 = ev.y; } S.offWalk = { id: id, sid: S.sid, x: fx0, y: fy0, go: Infinity, end: Infinity, gp: 0, fx: p.fx || 1, fy: p.fy || 0 }; }
@@ -807,6 +816,11 @@
         if (V7.on && (red ? !!S.offWalk : !p.off)) try { v7Go(id, 0, 0, 1.75, 7, { fol: 1, stop: 1.45 }); V7.cardW = id; } catch (e) { }      // [v187] oyuncu hakeme yürür (≤ 2 m/sn), önünde durur (kırmızıda da: kart ≤ 3 m'de)
     }
     function sqBand(kind, id, now) { try { var p = S.sim.players[id]; S.cardBand = { kind: kind, id: id, team: p ? p.team : 0, min: minOf(S.sim.t), until: now + 5000 / Math.max(.5, liveSpeed()) }; } catch (e) { } }      /* [v186] kart alt bandı ~5 sn (ad, dakika, takım) */
+    function sqOb(sim, d) {      // kurgu geçişinin görüntüsüz adımlarında da izlenir (geçiş taç / korner / autta biterse top çizgiyi geçerken görünür)
+        var B = sim.ball;
+        if (!d) SQ.lb = { t: sim.t, x: B.x, y: B.y, z: B.z || 0, vx: B.vx || 0, vy: B.vy || 0, vz: B.vz || 0 };      // son canlı top (çizgiyi geçiş yolu için)
+        else if (d !== SQ.d && SQ.lb && !d.afterGoal && (d.kind === 'throw' || d.kind === 'goalkick' || d.kind === 'corner') && sqOn() && sim.t - SQ.lb.t < .3) SQ.ob = SQ.lb;      // [v186] top çizgiden sonra yoluna devam eder (görüntü)
+    }
     function sqTick(sim, now) {      /* her karede: bekleyen kart (hakem vardı mı), yeni ölü top sekansı */
         var c = SQ.card;
         if (c) {
@@ -826,11 +840,10 @@
         }
         if (SQ.fd && (now >= SQ.fd.at || SQ.fd.sid !== S.sid || !sqOn())) { if (SQ.fd.sid === S.sid) try { S.feed.push(SQ.fd.ev); } catch (e) { } SQ.fd = null; }
         var d = sim.mode === 'dead' ? sim.dead : null, B = sim.ball;
-        if (!d) SQ.lb = { t: sim.t, x: B.x, y: B.y, z: B.z || 0, vx: B.vx || 0, vy: B.vy || 0, vz: B.vz || 0 };      // son canlı top (çizgiyi geçiş yolu için)
-        else if (d !== SQ.d && SQ.lb && !d.afterGoal && (d.kind === 'throw' || d.kind === 'goalkick' || d.kind === 'corner') && sqOn() && sim.t - SQ.lb.t < .3) SQ.ob = SQ.lb;      // [v186] top çizgiden sonra yoluna devam eder (görüntü)
-        if (d !== SQ.d) { sqLog(d ? 'olu:' + d.kind : 'basla'); SQ.d = d; if (d && !d.afterGoal && SEQ_T[d.kind] && sqOn()) { var k = d.kind; SQ.until = sim.t - (d.timer || 0) + SEQ_T[k]; } }
+        sqOb(sim, d);
+        if (d !== SQ.d) { sqLog(d ? 'olu:' + d.kind : 'basla'); SQ.d = d; if (d && !d.afterGoal && SEQ_T[d.kind] && sqOn()) { var k = d.kind; SQ.until = sim.t - (d.timer || 0) + SEQ_T[k]; SQ.tm = SEQ_T[k]; } }
     }
-    function sqSlow(sim) { return sqOn() && (sim.t < SQ.until || !!SQ.card || !!S.offWalk || performance.now() < SQ.blk); }
+    function sqSlow(sim) { return sqOn() && ((sim.mode === 'dead' && SQ.d && sim.dead === SQ.d && SQ.d.timer < SQ.tm) || !!SQ.card || !!S.offWalk || performance.now() < SQ.blk); }
     function sqBlock(sim, now) {      /* duran top kullanılmak üzere ama kart / çıkış sekansı sürüyor: sim bekler (en çok 9 sn) */
         if (!sqOn() || sim.mode !== 'dead' || !sim.dead) { SQ.blk0 = 0; return false; }
         var d = sim.dead, want = !!SQ.card || now < SQ.blk; if (!want || d.timer + DT < d.wait - .05) { SQ.blk0 = 0; return false; }
@@ -847,8 +860,9 @@
         var ds = 8.5 + .45 * Math.min(dl, 12);
         S.r3.cutCam = { eye: [mx + nx * ds, 2.4, my + ny * ds], at: [mx, 1.15, my], fov: 30 }; S.r3.sqCut = 1;
     }
+    function obE(o) { var t = S.viewT; return t + offAt(t) - o.t - offAt(o.t); }      // [v197] çizgiyi geçeli kaç sn oldu (ölü topta sıçrayan maç saati sayılmaz: top yoluna devam ederken kayboluyordu)
     function outBallLive(v) {      /* [v186] taç / aut / kornerde top çizgiyi geçince ~1,3 sn yoluna devam eder (yerçekimi, sekme, çim sürtünmesi, reklam panosu); kamera onu izler, sonra motor 'yeni top'u gösterir */
-        var o = SQ.ob, t = S.viewT; if (!o) return false; var e = t - o.t; if (e < 0) return false; if (e > 1.3 || !sqOn()) { SQ.ob = null; return false; }
+        var o = SQ.ob; if (!o) return false; var e = obE(o); if (e < 0) return false; if (e > 1.3 || !sqOn()) { SQ.ob = null; return false; }
         var x = o.x, y = o.y, z = o.z, vx = o.vx, vy = o.vy, vz = o.vz, h = .02, n = Math.ceil(e / h), i;
         for (i = 0; i < n; i++) { var hh = Math.min(h, e - i * h); if (z > .01 || vz > 0) { vz -= 9.81 * hh; z += vz * hh; if (z < 0) { z = 0; vz = vz < -1.2 ? -vz * .55 : 0; vx *= .85; vy *= .85; } }
             else { var sp = Math.hypot(vx, vy); if (sp > 1e-3) { var ns = Math.max(0, sp - (.9 + .02 * sp * sp) * hh); vx *= ns / sp; vy *= ns / sp; } }
@@ -1487,19 +1501,14 @@
         L.k += (kq - L.k) * (1 - Math.exp(-dt / 2.5)); L.T = T; L.B = B;
         return L.k;
     }
-    /* [fiz] 3B genis ozet temposu: tehlikeli oyun gercek zamanda, uzak bolge biraz hizli, olu top hazirligi hizli (vurus/atis ani gercek zamanda) */
+    /* [v197] 3B tempo: görüntü her zaman doğal hıza yakın akar; maç süresi hedefi oyuncular hızlandırılarak değil, sakin bölümler kurguyla atlanarak tutulur (KG) */
+    var KG_V = { '0.5': .5, 1: 1, 2: 1.5, 4: 2.2 };
     function paceWide3(sim) {
-        if (!S.smart) return 1;
-        if (sim.mode === 'dead') {
-            var dd = sim.dead, k = dd && dd.kind, gx0 = dd && sim.teams[dd.team] ? (sim.teams[dd.team].dir === 1 ? PW : 0) : 0;
-            if (SP_ON && SP.d === dd && SP.tcP != null && SP.tcP - sim.t < SP_SLOW) return 1;
-            return k === 'penalty' || k === 'corner' || (k === 'freekick' && Math.abs(gx0 - dd.x) < 32) ? 2.5 : 5;
-        }
-        if (sim.shot) return 1;
-        var B = sim.ball, tm = B.owner ? B.owner.team : sim.lastTeam, gxa = sim.teams[tm].dir === 1 ? PW : 0, dg = Math.abs(gxa - B.x);
-        return dg < 36 ? 1 : dg <= 66 ? 1.25 : 1.6;
+        if (!S.smart || sim.shot) return 1;
+        if (sim.mode === 'dead') { var d = sim.dead; return d && (d.wait - d.timer < 1.6 || d.kind === 'penalty') ? 1 : 1.35; }
+        return 1.05;
     }
-    function paceTarget(sim) { if (S.use3 && !S.raw && S.watch === 'wide') return paceWide3(sim); return S.watch === 'fm' ? .9 * Math.max(.75, Math.min(1.5, Math.sqrt(S.lk || 1))) / Math.max(.01, S.lk || 1) : S.watch === 'key' ? paceKey(sim) : paceWide(sim); }
+    function paceTarget(sim) { if (S.use3 && !S.raw && (S.watch === 'wide' || S.watch === 'key')) return paceWide3(sim); return S.watch === 'fm' ? .9 * Math.max(.75, Math.min(1.5, Math.sqrt(S.lk || 1))) / Math.max(.01, S.lk || 1) : S.watch === 'key' ? paceKey(sim) : paceWide(sim); }
     /* [carry] görünen top sürme - bkz. p_carry_02 başlığı. CRD: görünen top (x, y, z, vx, vy, vz, w ileri dönüş r*omega), tau son dokunuştan süre, Tt planlanan döngü,
        n dokunuş sayacı, k tür (0 sürme, 1 dönüş, 2 ilk dokunuş, 3 taban/durdurma), tl/tp son/önceki dokunuş anı (sim sn), plan bir sonraki planlı temas evresi,
        due ara dokunuş bekliyor, gph/pgph sahibin adım evresi (adım sonu/başı). GPH: her oyuncunun adım evresi (3B çiziciyle aynı formül) */
@@ -1780,6 +1789,7 @@
         S.prevB.x = sim.ball.x; S.prevB.y = sim.ball.y; S.prevB.z = sim.ball.z || 0; S.prevB.dead = sim.mode === 'dead' ? 1 : 0;
         S.prevB.vx = sim.ball.vx || 0; S.prevB.vy = sim.ball.vy || 0; S.prevB.vz = sim.ball.vz || 0;      // [carry] alinan topun gelis hizi
         var t0r = sim.t; sim.step(); if (sim.refHold && sim.t === t0r) return;      /* [port] hakem kararı bekleniyor */
+        if (sim.jmp > 0 && sim.t !== t0r) { S.clkOff = (S.clkOff || 0) - sim.jmp; JM.push({ t: sim.t, J: sim.jmp }); if (JM.length > 6) JM.shift(); }      // [v197] maç saati sıçradı: aksiyon saati aynı kalır
         try { gkStep(sim); } catch (e) { warn('kaleci adımı', e); }                // [gk] eller/ayak, önceden kurma (yalnızca görüntü)
         try { spStep(sim); } catch (e) { warn('duran top adımı', e); }              // [sp] duran top: yürütme anı kestirimi, aksiyon kurma (yalnızca görüntü)
         try { oaStep(sim); } catch (e) { warn('oyuncu aksiyon adımı', e); }         // [oa] kafa adayları, havadan kontrol, geçilen savunmacı (yalnızca görüntü)
@@ -1839,7 +1849,8 @@
                 var n = 0; S.lk = lenK(sim, dt);
                 if (G.__abLive && S.skip) S.skip = false;
                 if (DL.on && !dlWant()) dlOff();      // [v135]
-                if (S.watch === 'fm' && !G.__abLive && !S.skip && !S.raw && fmTick(dt, sim)) { /* [fm] maç arası hızlı akış / önemli an oynatımı */ }
+                if (kgTick(dt, sim, now)) { /* [v197] kurgu geçişi: sakin bölüm görüntüsüz işlenir */ }
+                else if (S.watch === 'fm' && !G.__abLive && !S.skip && !S.raw && fmTick(dt, sim)) { /* [fm] maç arası hızlı akış / önemli an oynatımı */ }
                 else if (S.skip) {
                     S.keyHit = false;
                     var tSk = performance.now() + 10;                                                       // [opt] zaman dilimli: donma yok, ilerleme görünür
@@ -1849,7 +1860,7 @@
                 } else {
                     // akıllı tempo: hedef çarpana yavaşça yaklaş (yavaşlama hızlı, hızlanma yumuşak — ekran nefes almasın)
                     if (S.raw) S.pace = 1; else { var tg = G.__abPaceFn ? G.__abPaceFn(sim, paceTarget(sim)) : paceTarget(sim); S.pace += (tg - S.pace) * (1 - Math.exp(-dt / (tg < S.pace ? .12 : .9))); }
-                    var rate = (G.__abLive ? (SPEEDS3[String(S.preset)] || 1) : liveSpeed()) * S.pace * (G.__abLive ? 1 : lkEff()); if (!S.raw && rate > MAX_RATE) rate = MAX_RATE;      // [fiz]
+                    var rate = (G.__abLive ? (SPEEDS3[String(S.preset)] || 1) : liveSpeed()) * S.pace * (G.__abLive ? 1 : lkEff()); if (kgOn()) rate = (KG_V[String(S.preset)] || 1) * S.pace; if (!S.raw && rate > MAX_RATE) rate = MAX_RATE;      // [fiz]
                     if (S.use3 && !S.raw) {      // [v133] 3B: canli oyunda hiz tavani + gorunen hizin yumusak degisimi (hizlanma ~e/sn, yavaslama ~e^3/sn)
                         var cap3 = Math.max(LIVE3_CAP, S.lk || 1); if (!G.__abLive && S.watch === 'wide' && sim.mode === 'live' && rate > cap3) rate = cap3;      // tavan: en az 2.4, mac suresi icin gereken kisaltma (lk) kadar - sure bozulmaz, sakin oyunda ek tempo sicramasi yok
                         var r0 = S.rateS > 0 ? S.rateS : rate, lr = Math.log(rate / r0); lr = Math.max(-3 * dt, Math.min((sim.mode === 'dead' ? 3 : 1) * dt, lr)); rate = S.rateS = r0 * Math.exp(lr);
@@ -1860,9 +1871,8 @@
                     if (DL.on) {      // [v135] goruntu saati gercek hizla akar; sim onu DL.D onde tutar (yetisme en cok ~12 adim)
                         DL.fz = !!(S.vs || S.goalPend) || DL.q.some(function (e) { return e.type === 'GOAL' || e.type === 'CARD' || e.type === 'VAR'; });      // [v139] gol/kart/VAR goruntude bitene dek sim bekler (VAR sonrasi gol: son kare golun karesi kalir)
                         DL.D = V8B.ld ? .45 : .32;      // [v188] daha uzun ön görü: vuruş / müdahale / blok hareketi topun çıkışından ~.3 sn önce başlayabilir (eskiden en çok ~.18 sn: temas anı okunmuyordu)
-                        DL.dT += dt * rate; var nD = 0, tgD = DL.dT + DL.D;
-                        while (!DL.fz && sim.t < tgD - 1e-9 && nD < 12 && !S.hold && !sim.finished && !S.halfPending) { var tq = sim.t; stepOnce(); nD++; if (sim.t === tq) break; }
-                        if (DL.dT > sim.t) DL.dT = sim.t; if (DL.dT < sim.t - DL.D - .25) DL.dT = sim.t - DL.D - .25;
+                        var nD = 0, ahD = dlAdv(dt * rate); if (KG.ld) KG.ld = Math.max(0, Math.min(KG.ld, ahD - DL.D));      // [v197] görüntü fiziksel zamanda akar: canlıda da ölü topta da aynı hız
+                        while (!DL.fz && ahD < DL.D - 1e-6 && nD < 12 && !S.hold && !sim.finished && !S.halfPending) { var tq = sim.t; stepOnce(); nD++; ahD += DT; if (sim.t === tq) break; }
                         S.acc = 0; dlFlush(false);
                     } else {
                     S.acc += dt * rate;
@@ -1871,7 +1881,8 @@
                     if (n >= nCap) S.acc = nCap < 1500 ? Math.min(S.acc, DT * .999) : 0;
                     }
                 }
-                var mtI = Math.floor(sim.t * CK); if (mtI !== S.mtI || S.mtSid !== S.sid) { S.mtI = mtI; S.mtSid = S.sid; var mtT = fmt(sim.t); setTxt($('match-time'), mtT); if (S.bhud) setTxt($('ab-hud-clock'), mtT); }   // [opt] yalnız saniye değişince (yayın HUD saati de aynı anda)
+                if (S.mtSid !== S.sid || !(S.ckS <= sim.t) || S.skip) S.ckS = sim.t; else { var ckG = sim.t - S.ckS; S.ckS += Math.min(ckG, Math.max(dt * 3, ckG * (1 - Math.exp(-dt / .7)))); }      // [v197] ölü topta sıçrayan maç saati ekranda akarak ilerler
+                var mtI = Math.floor(S.ckS * CK); if (mtI !== S.mtI || S.mtSid !== S.sid) { S.mtI = mtI; S.mtSid = S.sid; var mtT = fmt(S.ckS); setTxt($('match-time'), mtT); if (S.bhud) setTxt($('ab-hud-clock'), mtT); }   // [opt] yalnız saniye değişince (yayın HUD saati de aynı anda)
                 matchData.currentTimeMs = Math.max(1, Math.round(sim.t / SIM_TOTAL * matchData.totalDurationMs)); matchData.currentHalf = sim.half; matchData.lastSimulatedMinute = Math.floor(sim.t * CK / 60);
                 if (!DL.on || (!DL.q.length && DL.dT >= sim.t - 1e-6)) afterSteps();      // [v135] devre/mac sonu goruntu yetisince
             }
@@ -1883,7 +1894,7 @@
             if (now - S.statTimer > 250) { S.statTimer = now; if (S.running || S.hold) syncStats(); bcastHudSync(now); }
             if (now - (S.sndT || 0) > 140) { S.sndT = now; try { sndTick2(); } catch (e) { } }      // [ses] tribün şiddeti
             if (now - S.ratingTimer > 700) { S.ratingTimer = now; flushRatings(); if (S.use3) bcastHudPills(); }
-            /* [opt] görünürlük önbelleği (görünürken 250 ms'de bir yoklanır) */ var cvs = $('cv2d'); if (cvs && (now < (S.cvVisT || 0) || cvVis(cvs, now))) { if (S.hold === 'replay' && S.rp) drawReplay(dt); else if (!S.hold && fmOn() && (S.fm.ph === 'gap' || S.fm.ph === 'clip')) drawFm(dt); else draw(Math.max(0, Math.min(1, S.acc / DT)), dt); }
+            /* [opt] görünürlük önbelleği (görünürken 250 ms'de bir yoklanır) */ var cvs = $('cv2d'); if (cvs && (now < (S.cvVisT || 0) || cvVis(cvs, now))) { if (S.hold === 'replay' && S.rp) drawReplay(dt); else if (!S.hold && fmOn() && (S.fm.ph === 'gap' || S.fm.ph === 'clip')) drawFm(dt); else if (KG.ph !== 2) draw(Math.max(0, Math.min(1, S.acc / DT)), dt); kgDraw(dt); }
         }
         try { goalPendTick(); } catch (e) { S.goalPend = null; S.scHold = null; }      // [v139]
         if (mode === '2d' && S.sim && S.sid === matchSessionId) loop();
@@ -1989,6 +2000,63 @@
             g.fillStyle = pick ? '#ffc93c' : '#dfe9f5'; g.textAlign = 'right'; g.fillText(pt, px + w - 4, y + 10);
         });
     }
+    /* ================= v197: kurgu =================
+       3B yayında maç süresi hedefi (3 / 5 / 7 dk ya da standart) eskiden görüntü 3,4 kata kadar hızlandırılarak tutuluyordu: oyuncular saniyede 15–30 m "kayıyor",
+       tempo sürekli değişiyordu. Şimdi görüntü doğal hızda akar; geride kalınan süre (KG.d, maç sn) sakin anda kısa bir geçişle atlanır: 1 kararma → 2 görüntüsüz
+       adımlar → 3 açılma. Atlama kaleye yaklaşan atakta, şutta, tehlikeli duran topta, gol / kart / değişiklikte kendiliğinden biter: önemli an kaçmaz. */
+    var KG = { sid: -1, ph: 0, a: 0, d: 0, sc: 0, n: 0, t0: 0, w: 0, lt: 0, cnt: 0, ld: 0 }, KG_LD = 2.6;      // KG_LD: geçiş, bitiren olaydan (şut, atak, duran top) bu kadar sn ÖNCEYE iner: atağın kurulumu görünür
+    function kgOn() { return !!(S.use3 && !S.raw && !G.__abLive && S.smart && (S.watch === 'wide' || S.watch === 'key')); }
+    function kgDg(sim) { var B = sim.ball, tm = B.owner ? B.owner.team : sim.lastTeam; return tm === 0 || tm === 1 ? Math.abs((sim.teams[tm].dir === 1 ? PW : 0) - B.x) : 99; }
+    function kgHot(sim) {      // bu an atlanamaz: şut, tehlikeli duran top, kart / değişiklik sekansı, hakem kararı
+        if (S.hold || S.vs || S.goalPend || sim.shot || sim.finished || S.halfPending || sim.refHold || DL.fz && DL.on || SQ.card || S.offWalk || (V7.on && V7.sub)) return true;
+        var d = sim.mode === 'dead' ? sim.dead : null; if (!d) return false;
+        return d.kind === 'penalty' || d.kind === 'corner' || (d.kind === 'freekick' && Math.abs((sim.teams[d.team].dir === 1 ? PW : 0) - d.x) < 32);
+    }
+    /* [v197] geçiş bitince simülasyon bekler, görüntü kayıttan son KG_LD sn'yi doğal hızda oynayıp ona yetişir (KG.ld: kalan pay). Görünmeden geçen hareketler atılır */
+    function kgClr() { if (S.r3 && S.r3.gkPrune) S.r3.gkPrune(DL.dT + offAt(DL.dT)); }
+    /* görünmeyen bölümden kalan top durumu (çizgiyi geçen top, görevlinin teslimi) geçişten sonra sürmesin */
+    function kgTop() { if (SQ.ob && !(SQ.ob.t >= DL.dT - .05)) SQ.ob = null; var D = V7.dl; if (D && !(D.ob === SQ.ob && SQ.ob)) V7.dl = null; if (!V7.dl) { V7.dlv = 0; V7.xbOld = null; if (V7.bb) v7BBInit(); } }
+    function kgEnd() { if (KG.ph === 2) { kgClr(); kgTop(); r3Cut(); S.last = performance.now(); S.acc = 0; S.rateS = 0; S.ckS = S.sim.t; } KG.ph = KG.ph ? 3 : 0; KG.sc = 0; }
+    /* her karede: true → bu karede maç görüntüsüz ilerletildi */
+    function kgTick(dt, sim, now) {
+        if (KG.sid !== S.sid) { KG.sid = S.sid; KG.ph = 0; KG.a = 0; KG.d = 0; KG.sc = 0; KG.lt = sim.t; KG.cnt = 0; KG.ld = 0; }
+        var ds = sim.t - KG.lt; KG.lt = sim.t;
+        if (!kgOn() || S.skip) { if (KG.ph === 2) kgEnd(); KG.d = 0; return false; }
+        var T = typeof matchLenMin === 'function' ? matchLenMin() : 0, base = T || LEN_BASE3[S.watch] || 17, want = SIM_TOTAL / (base * 60), ls = liveSpeed(), i, n;
+        KG.d = Math.max(-40, Math.min(260, KG.d + dt * ls * want - ds)); KG.sc += dt; KG.want = want;
+        if (KG.ph === 0) {
+            var smin = Math.max(5, Math.min(20, base * 1.4)) / Math.sqrt(ls), quiet = !kgHot(sim) && !sqSlow(sim) && (sim.mode === 'dead' || (sim.t > S.keyUntil && kgDg(sim) > (KG.sc > smin * 2.2 ? 24 : 34)));
+            if (sim.mode === 'dead' && sim.dead && sim.dead.timer > .9 && KG.d > smin * want * .5) smin = Math.max(4, smin * .5);      // top oyundan çıkınca kurgu daha erken: en doğal kesme yeri
+            if (KG.d > 14 && KG.sc > smin && quiet && sim.t > 14) { KG.ph = 1; KG.cnt++; }
+            return false;
+        }
+        if (KG.ph === 1) { if (kgHot(sim)) { KG.ph = 3; KG.sc = 0; return false; } if (KG.a < 1) return false; KG.ph = 2; KG.ld = DL.on ? KG_LD : 0; KG.t0 = sim.t; KG.w = 0; KG.st = 0; }
+        if (KG.ph !== 2) return false;
+        KG.w += dt; if (KG.st) { if (KG.w > .3) kgEnd(); S.acc = 0; return true; }
+        kgClr();
+        var tE = performance.now() + 9, stop = false;
+        for (n = 0; n < 600 && !stop; n++) {
+            var tq = sim.t; stepOnce(); if (DL.on) { DL.dT = dlT(Math.max(dlLo(), S.ring.n - 1 - (.45 + KG.ld) / DT)); DL.fz = 0; dlFlush(false); DL.fz = DL.q.some(function (e) { return e.type === 'GOAL' || e.type === 'CARD' || e.type === 'VAR'; }); }
+            KG.d -= sim.t - tq; KG.lt = sim.t; sqOb(sim, sim.mode === 'dead' ? sim.dead : null); if (sim.t === tq) { stop = true; break; }
+            if (kgHot(sim)) { stop = true; break; }
+            var gone = sim.t - KG.t0; if (gone < 5) continue;
+            if (sim.mode === 'dead') { if (KG.d <= 0 && sim.dead && sim.dead.wait - sim.dead.timer < 1.8) stop = true; }
+            else if (sim.ball.owner) { var dg = kgDg(sim); if (dg < (KG.d > 150 ? 12 : KG.d > 45 ? 16 : 26) || KG.d <= 0) stop = true; }
+            if ((n & 7) === 7 && performance.now() > tE) break;
+        }
+        if (stop) { if (KG.w > .3) kgEnd(); else KG.st = 1; }
+        S.acc = 0; return true;
+    }
+    function kgDraw(dt) {
+        if (!KG.ph || !g) return;
+        var ls = Math.sqrt(liveSpeed() || 1); if (S.hold && KG.ph !== 2) KG.ph = 3;
+        KG.a = KG.ph === 1 ? Math.min(1, KG.a + dt * ls / .2) : KG.ph === 2 ? 1 : Math.max(0, KG.a - dt * ls / .28); if (KG.ph === 3 && KG.a <= 0) { KG.ph = 0; return; }
+        g.setTransform(dpr, 0, 0, dpr, 0, 0); if (KG.ph === 2) g.clearRect(0, 0, W, H);
+        g.fillStyle = 'rgba(5,11,20,' + (KG.a * .97).toFixed(3) + ')'; g.fillRect(0, 0, W, H); if (KG.a < .35) return;
+        var a = (KG.a - .35) / .65, m = minOf(S.sim.t), fs = Math.max(26, Math.min(52, W * .07)), y = H * .5;
+        g.save(); g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#fff'; g.font = '800 ' + fs + 'px ' + fd(); g.fillText(m + '\'', W / 2, y + fs * .2);
+        var bw = Math.min(180, W * .4), k = Math.min(1, m / 90); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(W / 2 - bw / 2, y + fs * .5, bw, 3); g.fillStyle = '#c9f23d'; g.fillRect(W / 2 - bw / 2, y + fs * .5, bw * k, 3); g.restore(); g.textAlign = 'left';
+    }
     function lerp(a, b, t) { return a + (b - a) * t; }
     function inkOn(hex) { return (G.ado && ado.ink) ? ado.ink(hex) : '#fff'; }
     var FD = '';                                                            // [ui2] tuval yazıları: CSS --font-display (yoksa sans-serif)
@@ -2081,7 +2149,7 @@
     /* oyuncular + hakem + top. o.sc: monitör penceresinin ölçeği (piksel boyutları buna bölünür, oyuncular ana sahadaki kadar büyük görünür) */
     function drawActors(v, o) {
         var sim = S.sim, sc = o.sc || 1, u = 1 / sc, now = performance.now(), foc = o.live ? (S.focus && now < S.focus.until ? S.focus.ids : []) : [], Rm = Math.max(8.5, 1.55 * K), R0 = Rm * u, R = R0, i, j, ringCol,
-            wd = o.live && sim.mode === 'dead' && !S.vs && sim.dead && sim.dead.kind === 'freekick' && sim.dead.wall ? sim.dead.wall.ids : null;      // barajdaki oyuncular bitişik durur: belirteçleri küçültülür (üst üste binmesin)
+            wd = o.live && dlOl() && sim.mode === 'dead' && !S.vs && sim.dead && sim.dead.kind === 'freekick' && sim.dead.wall ? sim.dead.wall.ids : null;      // barajdaki oyuncular bitişik durur: belirteçleri küçültülür (üst üste binmesin)
         drawRef(v, o); drawAR2(v, o);
         for (i = 0; i < 22; i++) {
             if (v.x[i] < -20) continue;                                             // oyundan atılan oyuncu sahanın dışına park edilir, çizilmez (tekrar karelerinde atılmadan önceki kareler çizilir)
@@ -2210,7 +2278,7 @@
     }
     /* serbest vuruş: hakemin sprey çizgisi — topa 9,15 m'de, baraj oyuncularının hemen önünde kesikli beyaz çizgi (IFAB Kural 13; en üst düzeyde 2000'den beri kullanılır) */
     function drawWallSpray() {
-        var d = S.sim && S.sim.mode === 'dead' && !S.vs ? S.sim.dead : null, w = d && d.kind === 'freekick' ? d.wall : null;
+        var d = S.sim && S.sim.mode === 'dead' && dlOl() && !S.vs ? S.sim.dead : null, w = d && d.kind === 'freekick' ? d.wall : null;
         if (!w) return;
         var mx = d.x + w.ux * 9.15, my = d.y + w.uy * 9.15, hw = Math.max(1.6, w.n * .42 + .6);
         g.save(); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = Math.max(1.6, K * .13); g.lineCap = 'butt'; g.setLineDash([K * .55, K * .35]);
@@ -2464,7 +2532,7 @@
     }
     function groundLayer(v, o, live, dd) {
         var sim = S.sim, tr = live ? (S.ov.trail ? S.trail : null) : null;      // [ui37] tekrarlarda top izi yok
-        var wall = live && sim.mode === 'dead' && !S.vs && sim.dead && sim.dead.kind === 'freekick' && sim.dead.wall;
+        var wall = live && dlOl() && sim.mode === 'dead' && !S.vs && sim.dead && sim.dead.kind === 'freekick' && sim.dead.wall;
         var vl3 = o.varLines || null, need = (live && (S.ov.ctl || S.vs || dd)) || (tr && tr.length > 1) || wall || vl3;
         RG.trail = null;
         if (need && !((live && (S.ov.ctl || S.vs || dd)) || wall || vl3)) { RG.trail = tr; RG.trailLive = live; RG.trailW = (live ? 2 : 2.6) / K; return false; }   // [opt] yalnız iz (tekrar): 3B'de şerit olarak çizilir - tuval + karede doku yüklemesi yok
@@ -2551,7 +2619,7 @@
         }
         // duran top kamerası: yalnızca canlı oyunda (tekrarda değil, refTarget()'taki gibi) ve VAR sahnesi
         // yokken - kamera yönetmeni önceliği full/VAR > gol kutlaması (ado3d.js içinde cel0 ile) > bu > yayın
-        var dd0 = (live && !vs && S.hold !== 'goal' && !(SQ.ob && S.viewT < SQ.ob.t + 1.3) && sim.mode === 'dead' && sim.dead && (!DL.on || v.dead)) ? sim.dead : null, deadCam = null;      /* [v183] gol beklemesinde başlama vuruşu kamerası yok: motor gol adımında ölü topu (orta nokta) kurar, kamera top ağdayken orta yuvarlağa kaçıyordu */
+        var dd0 = (live && !vs && S.hold !== 'goal' && !(SQ.ob && obE(SQ.ob) < 1.3) && sim.mode === 'dead' && sim.dead && (!DL.on || v.dead)) ? sim.dead : null, deadCam = null;      /* [v183] gol beklemesinde başlama vuruşu kamerası yok: motor gol adımında ölü topu (orta nokta) kurar, kamera top ağdayken orta yuvarlağa kaçıyordu */
         if (dd0) { var ddir = sim.teams[dd0.team].dir; deadCam = RG.dead; deadCam.kind = dd0.kind; deadCam.x = dd0.x; deadCam.y = dd0.y; deadCam.ax = ddir === 1 ? PW : 0; deadCam.dir = ddir; if (dd0.kind === 'corner') spCornerSpot(sim, dd0, deadCam); else deadCam.bx = deadCam.by = NaN; }     // [sp] kornerde planlı top noktası
         // top sürme: canlı top sahibinin (kaleci hariç - eldeki top ayaktaki top değildir) sürekli koşu tarzını değiştirir; takeon = rakibi çalımlama girişimi (motor: player.dribble/dribType)
         var carry = null, G3 = S.gk;
@@ -2572,7 +2640,7 @@
             if (arc && (now - arc.t0 > 2700 || (arc.e && now - arc.e > 500))) S.arCut = null;
         } if (S.r3 && live && !vs && !S.rp) try { sqCam(v, now); } catch (e) { } if (S.r3 && V7.on) try { v7Cam(v, now, live); } catch (e) { } ST3.varOn = !!vs; ST3.crowdPulse = crowdPulse; ST3.crowdSide = crowdSide; ST3.carry = carry;
         ST3.trail = RG.trail; ST3.trailLive = RG.trailLive; ST3.trailW = RG.trailW;
-        ST3.clock = G3 ? (live ? S.viewT + (S.clkOff || 0) : S.viewT + (fmr && fmr.off || 0)) : null; ST3.ready = G3 ? G3.ready : null; ST3.voff = G3 ? G3.voff : null; ST3.hand = gkHand; ST3.noAct = noAct;
+        ST3.clock = G3 ? (live ? S.viewT + (DL.on ? offAt(S.viewT) : S.clkOff || 0) : S.viewT + (fmr && fmr.off || 0)) : null; ST3.ready = G3 ? G3.ready : null; ST3.voff = G3 ? G3.voff : null; ST3.hand = gkHand; ST3.noAct = noAct;
         R3._dl = DL.on ? 1 : 0;      // [v135]
         if (!RG.stam) RG.stam = new Float32Array(22); for (var st9 = 0; st9 < 22; st9++) { var sp9 = sim.players[st9]; RG.stam[st9] = sp9 && sp9.stam != null ? sp9.stam : 1; }      // [v191] görüntü: yorgunluk (koşu/kol salınımı), maç sonunda eller dizde
         ST3.stam = RG.stam; ST3.endK = live && (sim.finished || S.halfPending || S.hold === 'half') ? 1 : 0; ST3.gkIds = G3 ? G3.ids : null;
@@ -3517,7 +3585,7 @@
     var DUR = { wide: dur([16, 8, 4, 2]), key: dur([8, 4, 2, 1]) };        // tüm maçın izleme süresi (gol tekrarları hariç); proto/pace_lab.js ile 12 tam maçta ölçüldü (Geniş özet: 15,7 / 8,0 / 4,1 / 2,1 · Kritik anlar: 8,2 / 4,1 / 2,0 / 1,0)
     function watchHint() {          // [ui21] tek kısa satır; ayrıntılı süre tablosu düğmelerin ve ipucunun title'ında
         var ml = typeof matchLenMin === 'function' ? matchLenMin() : 0, dk = ml ? '1x’te ' + ml + ' dk' : null;
-        if (S.use3) return S.watch === 'fm' ? 'Önemli anlar · gerçek hızda' : S.watch === 'key' ? 'Yalnız pozisyonlar · 1x gerçek hız (~10 dk)' : 'Tüm maç · 1x gerçek hız (~17 dk' + (dk ? '; ' + dk + ' hedefi için sakin bölümler hızlanır' : ', 2x ~9 dk') + ')';      // [fiz] 3B
+        if (S.use3) return S.watch === 'fm' ? 'Önemli anlar · gerçek hızda' : S.watch === 'key' ? 'Yalnız pozisyonlar · doğal hız, ' + (ml ? ml : '~10') + ' dk' : 'Doğal hız · ' + (ml ? ml : '~17') + ' dk için sakin bölümler kısa geçişle atlanır';      // [fiz] 3B
         return S.watch === 'fm' ? 'Önemli anlar · ' + (dk || 'aralar gösterilmez') : S.watch === 'key' ? 'Yalnız pozisyonlar · ' + (dk || '1x’te ~4 dk') : 'Tüm maç · ' + (dk || '1x’te ~8 dk');
     }
     var WATCH_TIP = { wide: 'Tüm maç akıcı tempoda izlenir; tehlikeli anlarda yavaşlar, ölü toplarda hızlanır', key: 'Yalnızca pozisyonlar normal hızda izlenir; aradaki süre hızlı akar' };
@@ -4040,7 +4108,7 @@
         if (line && line !== H.lastLine) { H.lastLine = line; H.commTxt.textContent = line; H.lineUntil = now + 5200; }
         H.comm.classList.toggle('on', !!line && now < H.lineUntil);
         // duran top bayrağı: canlı oyunda (tekrar, VAR ve gol kutlaması dışında)
-        var dd = sim && sim.mode === 'dead' ? sim.dead : null, lab = dd ? DEAD_LAB[dd.kind] : null;
+        var dd = sim && sim.mode === 'dead' && dlOl() ? sim.dead : null, lab = dd ? DEAD_LAB[dd.kind] : null;
         if (S.hold === 'v7ht' && V7.half) lab = V7.half.fin ? 'MAÇ SONU' : 'DEVRE ARASI';      // [v187]
         var show = !!(lab && S.hold !== 'replay' && S.hold !== 'goal' && !S.vs);
         if (show && H.dead.textContent !== lab) H.dead.textContent = lab;
@@ -4453,8 +4521,8 @@
         else if (V7.subQ.length && (!sqOn() || sim.finished)) { var q2 = V7.subQ.shift(); try { if (S.r3.subHold) S.r3.subHold(q2.id, false); } catch (e) { } }
         if (S.hold === 'goal') try { v7GoalStep(v); } catch (e) { }
         if (sqOn() && !S.hold) {
-            if (SQ.ob && SQ.ob !== V7.obSeen && sim.mode === 'dead' && sim.dead) { V7.obSeen = SQ.ob; try { v7DlvStart(sim, sim.dead, SQ.ob); } catch (e) { V7.dl = null; } }
-            try { v7DeadStep(sim); } catch (e) { }
+            if (SQ.ob && SQ.ob !== V7.obSeen && (!DL.on || S.viewT >= SQ.ob.t) && sim.mode === 'dead' && sim.dead) { V7.obSeen = SQ.ob; try { v7DlvStart(sim, sim.dead, SQ.ob); } catch (e) { V7.dl = null; } }
+            if (dlOl()) try { v7DeadStep(sim); } catch (e) { }
             try { v7FoulRpTick(sim); } catch (e) { }
         }
         v7GvApply(v, dt);
@@ -4589,7 +4657,7 @@
         setSmart: function (on) { S.smart = !!on; savePrefs(); syncOptUI(); syncWatchUI(); }, setZoom: function (on) { S.zoom = !!on; savePrefs(); syncOptUI(); },
         prefs: function () { return { replay: S.replayOn, smart: S.smart, zoom: S.zoom, speed: S.preset, watch: S.watch }; },
         pace: function () { return S.pace; }, virt: function () { return S.virt[S.watch]; }, virtAll: function () { return S.virt; }, paceTarget: function () { return S.sim ? paceTarget(S.sim) : 1; },
-        lenSync: function () { try { syncWatchUI(); var e = $('v2d-mlen-now'); if (e) { var ml = matchLenMin(); e.textContent = ml ? ml + ' dk' : 'standart'; } } catch (e) { } }, lenState: function () { return S.ml || null; },
+        kurgu: function () { return KG; }, lenSync: function () { try { syncWatchUI(); var e = $('v2d-mlen-now'); if (e) { var ml = matchLenMin(); e.textContent = ml ? ml + ' dk' : 'standart'; } } catch (e) { } }, lenState: function () { return S.ml || null; },
         setWatch: setWatch, watch: function () { return S.watch; }, tab: setTab, layout: syncLayout, rating: function () { return S.rt; }, flush: function () { flushRatings(true); },
         // hakem ve VAR sahnesi (test/hata ayıklama okuması)
         refState: function () { var r = S.ref; return r ? { x: r.x, y: r.y, fx: r.fx, fy: r.fy, vx: r.vx, vy: r.vy } : null; },

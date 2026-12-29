@@ -3,10 +3,10 @@
 Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yorumlar ve commit mesajları da Türkçe.
 
 ## Derle ve test et
-- `bash build.sh` → `dist/futbol-kariyeri.html` (~14,2 milyon bayt, tek dosya; v196). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
+- `bash build.sh` → `dist/futbol-kariyeri.html` (~14,2 milyon bayt, tek dosya; v197). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
 - `node tools/mac3b.js <klasör> [--prof td|ref|oyuncu] [--sure sn] [--kare n] [--file oyun.html]` ilk maçı 3B yayında açıp ekran görüntüsü ve kare süresi verir (yazılım WebGL: kare hızı düşük).
 - `node tools/kariyer_sim.js <profil> --sezon 2 --dk 25 [--rapor x.json]` çok sezonluk kariyer simülasyonu (maçlar klasik motorla görüntüsüz); son satır SIM_OK.
-- `node tools/an_test.js [--n 60] [--sc f_ceza,…] [--oz 70] [--sut 0.75] [--file eski.html]` futbolcu anlarını (pozisyon modu) bir bota oynatır: sonuç dağılımı, şut/kurtarış oranları, top ışınlanması; `--fizik` top fiziği sınamaları. Fizik ya da yapay zekâ değişince eski derlemeyle karşılaştır. Son satır ANTEST_OK (~20 sn).
+- `node tools/an_test.js [--n 60] [--sc f_ceza,…] [--oz 70] [--sut 0.75] [--file eski.html]` futbolcu anlarını (pozisyon modu) bir bota oynatır: sonuç dağılımı, şut/kurtarış oranları, top ışınlanması; `--fizik` top fiziği sınamaları; `--akis [--hz 90] [--ciz]` ekranda çizilen konumları kare kare ölçer (titreme, iç içe geçme, ani dönüş; `--n 3` ile ~12 sn). Fizik ya da yapay zekâ değişince eski derlemeyle karşılaştır. Son satır ANTEST_OK (~20 sn).
 - `node tools/smoke.js [profil...]` → Playwright ile td, oyuncu, yrd, scout, dr, sd, bsk, ref kariyerlerini başlatıp `fmCont()` ile ilerletir. Son satır `SMOKE_OK` olmalı. Komutları 118 saniyenin altında tut (tüm profiller ~65 sn).
 - Klavye: Space = Devam (gün atla), Esc = pencere/katman kapat, sihirbazda geri, önceki sekme (v130).
 - Başlangıç noktası: v127 (md5 `521d2ea0f6ae9dd076f37ecd562f9bbe`, Ekim 2026 yüklemesi). `tools/split.js` başka yerde düzenlenmiş tek dosyayı yeniden parçalar.
@@ -65,6 +65,12 @@ Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yoru
 - `230_v196_kramponlar.js`: etki tablosu `KR_E`, durum `G.p.kr={id,r,om,oz}` (`krOf()` eski kaydı taşır), `krC(C,'s|p|h|k|g|z')` an motorundaki tek etki kapısı (012, 172, 229), eskime `krAsin` (mrFinish'te). Etki yalnız ayaktaki kramponundur. Yeni seri: `KAT` + `SHOP.krampon.items` + `KR_E` + `231`'de `MZ_RAF`/`MZ_KAIDE`.
 - 3B maç: `f3Look`/`abLook` → `bt` → Adoball `buildR3Players` → motor `buildLook`; diğer oyuncularınki `AdoKrampon.rast(ada bağlı)`. Gövde ağındaki ayak üçgenleri indeks sonuna alınır (`krSirala`), yakın planda yerine krampon ağı çizilir (`krAg`).
 - `231_v196_magaza_3b.js`: gezilen mağaza (`mzAc`, kendi WebGL2 sahnesi, `Ado3D.figur` ile futbolcu). Modlar: gez, incele, sut, liste, satici. Deneme vuruşu `mzSutHes` = `heroShoot` formülü; orada değişirse burada da değiştir. Kapanınca bağlam bırakılır.
+
+## Akıcı görüntü (v197)
+- Futbolcu anları: `232_v197_akici_gorunum.js` yalnız görünüm katmanıdır; fizik 1/120 adımla aynen çalışır. Çizimden önce ara değerli ve birbirinden ayrılmış konumlar geçici yazılır, çizimden sonra `finally` ile geri alınır. Çizimde konumu fizikten okuyan yeni kod `mgDraw` içinde olmalı. Duran topta futbolcu topa koşar (`S.run`), güç ve nişan bırakma anındaki gibi kalır.
+- 3B yayın "kurgu"su (`KG`, 005): maç süresi görüntü hızlandırılarak değil, sakin bölümler kısa kararmayla atlanarak tutulur. Geçiş bitince simülasyon bekler, görüntü son `KG_LD` sn'yi doğal hızda oynayıp yetişir (`KG.ld`); bu sırada simülasyon görüntüden ~3 sn öndedir: canlı görünümde `sim.mode==='dead'` okuyan kod `dlOl()` ile de sınanmalı. Görünmeden geçen aksiyonları `R.gkPrune`, eski top teslimini `kgTop` temizler.
+- Ölü topta maç saati tek seferde sıçrar (`sim.jmp`); geçen gerçek süre `viewT` farkıyla değil `offAt()` payıyla (ör. `obE`) hesaplanır.
+- 3B gövde ayrımı `engine_4.js` `SP_ON` bloğundadır (yalnız görüntü).
 
 ## Menü (v194)
 - Tek menü klasik menüdür (`navCats`: Genel, Takım, Transfer, Rekabet, Kulüp, Kariyer…). "Sade menü" kullanıcı isteğiyle tamamen kaldırıldı; geri getirme, ikinci bir menü düzeni ekleme. Eski kayıtlardaki `setsGet().ui` yok sayılır.

@@ -302,7 +302,8 @@ drawBall=function(c,b){const P=proj(b.x,b.y,b.z+0.11);if(!P)return;const r=Math.
     c.fillStyle='rgba(255,255,255,.75)';c.beginPath();c.ellipse(-r*0.36,-r*0.42,r*0.26,r*0.15,-0.6,0,7);c.fill();}
   c.restore();c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=1;c.beginPath();c.arc(P.x,P.y,r,0,7);c.stroke();};
 drawBallShadow=function(c,b){const P=proj(b.x,b.y,0);if(!P||!MG.shSpr)return;const r=Math.max(2.2,0.115*P.s*1.25)*(1+Math.min(1,b.z/4)*0.4);c.globalAlpha=clamp(0.75/(1+b.z*0.45),0.12,0.75);c.drawImage(MG.shSpr,P.x-r*1.3+b.z*0.4,P.y-r*0.6,r*2.6,r*1.2);c.globalAlpha=1;};
-function trailStep(b){const T=MG.trail||(MG.trail=[]),v=Math.hypot(b.vx,b.vy,b.vz||0);if(!b.owner&&!b.held&&v>9){const P=proj(b.x,b.y,b.z+0.11);if(P)T.push({x:P.x,y:P.y,r:Math.max(2.4,0.115*P.s*1.25)});if(T.length>10)T.shift();}else if(T.length)T.shift();}
+function trailStep(b){const T=MG.trail||(MG.trail=[]),v=Math.hypot(b.vx,b.vy,b.vz||0);if(!b.owner&&!b.held&&v>9){const P=proj(b.x,b.y,b.z+0.11);if(P)T.push({wx:b.x,wy:b.y,wz:b.z+0.11});if(T.length>10)T.shift();}else if(T.length)T.shift();
+  for(const p of T){const P=proj(p.wx,p.wy,p.wz);if(P){p.x=P.x;p.y=P.y;p.r=Math.max(2.4,0.115*P.s*1.25);}}}/* v197: iz sahaya bağlı (kamera kayınca kaymaz) */
 function drawTrail(c){const T=MG.trail;if(!T||T.length<2)return;const n=T.length;for(let i=0;i<n-1;i++){const p=T[i],a=(i+1)/n;c.globalAlpha=a*0.32;c.fillStyle='#ffffff';c.beginPath();c.arc(p.x,p.y,p.r*(0.35+0.6*a),0,7);c.fill();}c.globalAlpha=1;}
 /* konfeti: dönen kâğıt etkisi */
 drawParts=function(c){const S=MG.S,t=S.t;for(const p of S.parts){const P=proj(p.x,p.y,p.z);if(!P)continue;const s=Math.max(1.5,p.sz*P.s);c.globalAlpha=Math.min(1,p.life*2);c.fillStyle=p.col;
@@ -322,7 +323,7 @@ function drawFog(c){const fl=CAMV.s<0,h=proj(34,fl?170:-70,0);if(!h)return;const
 function drawGoalFlash(c){const S=MG.S;if(S.phase!=='end'||!S.res||S.res.code!=='goal'||S.endT<2.2)return;const a=clamp((S.endT-2.2)/0.4,0,1)*0.42;c.fillStyle=`rgba(255,250,230,${a.toFixed(3)})`;c.fillRect(-20,-20,MG.W+40,MG.H+40);}
 
 mgDraw=function(){const S=MG.S,c=MG.ctx,W=MG.W,H=MG.H;if(!S||!c)return;const fl=CAMV.s<0,b=S.ball;
-  c.setTransform(MG.dpr,0,0,MG.dpr,0,0);if(MG.shake>0.2)c.translate(rnd(-MG.shake,MG.shake),rnd(-MG.shake,MG.shake));
+  c.setTransform(MG.dpr,0,0,MG.dpr,0,0);if(MG.shake>0.2)c.translate(Math.sin(S.t*31)*MG.shake*0.45,Math.sin(S.t*37+1)*MG.shake*0.45);/* v197: rastgele titreme yerine yumuşak sarsıntı */
   c.fillStyle=MG.sky;c.fillRect(-20,-20,W+40,H+40);
   drawStands(c);drawPitch(c);drawBoards(c);
   if(!fl){drawGoalBack(c);if(S.gates)drawGates(c);if(b.y<0)drawBall(c,b);drawPosts(c);}else{drawFarGoal(c);if(S.gates)drawGates(c);}

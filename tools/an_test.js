@@ -5,17 +5,18 @@
    Kullanım: node tools/an_test.js [--file dist/futbol-kariyeri.html] [--n 60] [--oz 70] [--guc 70] [--sc f_ceza,g_kurtar] [--rapor x.json] [--fizik]
      --sut 0.75: şut gücü sabit (0 = 0,15-0,90 arası rastgele)
      --ek 'js': oyun açıldıktan sonra sayfada çalıştırılır (ayar denemesi), --iz: sahiplik/vuruş izleri
+     --akis [--hz 59.94]: anları ekran karesi kare oynatır, çizilen konumlardan titreme, iç içe geçme ve ani dönüş ölçer; --ciz gerçek tuvale çizer (v197)
      --oz: oyuncunun bütün özellikleri, --guc: iki takımın gücü, --fizik: yalnız top fiziği sınamaları (v195)
    Son satır ANTEST_OK ya da ANTEST_HATA. */
 'use strict';
 const path = require('path'), fs = require('fs');
 function loadPlaywright() { try { return require('playwright'); } catch (e) { } return require(path.join(require('child_process').execSync('npm root -g').toString().trim(), 'playwright')); }
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); if (i < 0) return d; const v = args[i + 1]; args.splice(i, 2); return v; };
-const FIZ = args.includes('--fizik'), IZ = args.includes('--iz');
+const FIZ = args.includes('--fizik'), IZ = args.includes('--iz'), AKIS = args.includes('--akis'), CIZ = args.includes('--ciz'), HZ = +opt('--hz', 59.94);
 const FILE = path.resolve(__dirname, '..', opt('--file', 'dist/futbol-kariyeri.html')), N = +opt('--n', 60), OZ = +opt('--oz', 70), GUC = +opt('--guc', 70), SC = opt('--sc', ''), RAP = opt('--rapor', ''), TOH = +opt('--tohum', 1), PAR = +opt('--par', 3), EK = opt('--ek', ''), SUT = +opt('--sut', 0);
 
 /* sayfada çalışan bot ve ölçüm */
-function sayfa({ ids, N, OZ, GUC, TOH, SUT }) {
+function sayfa({ ids, N, OZ, GUC, TOH, SUT, HZ, CIZ }) {
   const seed = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const R0 = Math.random, out = {}, hata = [];
   const xs = Object.values(CLUBS).filter(c => c && c.c1), us = Object.assign({}, xs[3], { str: GUC }), opp = Object.assign({}, xs[9], { str: GUC });
@@ -60,6 +61,26 @@ function sayfa({ ids, N, OZ, GUC, TOH, SUT }) {
   let nIsin = 0, nNaN = 0, nEn = 0, maxIs = 0, adim = 0, gT = 0, gS = 0, gA = 0; const izN = [];
   const T0 = performance.now(), F0 = mgFlash; mgFlash = () => { }; const sg = PZ.on; let kay = null;
   const k0 = kick; kick = function (by, tx, ty, tz, v, om, a, z, kind) { const r = k0.apply(this, arguments); if (kay) { const b = MG.S.ball; if (kind === 'shot') { if (by && by === MG.S.hero && ctxAtk) ctxAtk.n++; kay.sut++; kay.vs += Math.hypot(b.vx, b.vy, b.vz); } else if (kind === 'pass') kay.pas++; } return r; };
+  /* akış ölçümü: mgLoop'u sabit kare aralığıyla sürer, drawPlayer / drawBall çağrılarındaki (yani ekrandaki) konumları toplar */
+  const AK = HZ ? { kare: 0, oy: 0, tit: 0, top: 0, topN: 0, i5: 0, i7: 0, i9: 0, cift: 0, don: 0, enY: 9, tel: 0, top3: [], ms: 0 } : null; let akBot = null, akTs = 1000, akS = null, akM = null, akB = null;
+  if (AK) {
+    for (let e = document.querySelector('#mvStage'); e; e = e.parentElement) e.hidden = false; window.requestAnimationFrame = () => 0; mgSetup(); if (!CIZ) MG.ctx = new Proxy({}, { get: (t, k) => k in t ? t[k] : k === 'measureText' ? () => ({ width: 40 }) : () => ({ addColorStop() { } }), set: (t, k, v) => (t[k] = v, true) });/* boş tuval: yalnız konumlar ölçülür */
+    const ms0 = mgStep; mgStep = function (dt) { const S = MG.S; if (akBot && S && S === akS && S.phase === 'play') bot(S, akBot); return ms0.apply(this, arguments); };
+    const dp0 = drawPlayer, db0 = drawBall; drawPlayer = function (c, e) { if (akM) { const P = proj(e.x, e.y, 0); akM.set(e, { x: e.x, y: e.y, px: P ? P.x : 0, py: P ? P.y : 0, s: P ? P.s : 0, a: Math.atan2(e.fy, e.fx), sp: Math.hypot(e.vx, e.vy), w: e.wall, dn: e.down > 0 || e.slide > 0 }); } return dp0.apply(this, arguments); };
+    drawBall = function (c, b) { if (akM) { const P = proj(b.x, b.y, 0); akB = { px: P ? P.x : 0, py: P ? P.y : 0, s: P ? P.s : 0, k: b.lastT, o: b.owner, x: b.x, y: b.y }; } return db0.apply(this, arguments); };
+  }
+  const akOyna = (S, B, id) => {
+    let m1 = null, m2 = null, b1 = null, b2 = null, f = 0; akBot = B; akS = S; MG.acc = 0; MG.last = 0; MG.ts = 1; MG.zoom = 1; MG.cv = { x: 0, y: 0 }; MG.la = { x: 0, y: 0 }; MG.trail = []; camMode(); if (MG.f0) MG.f = MG.f0 * (CAMV.s < 0 ? GKC.f : 1); const t = camTarget(); MG.cam.x = t.x; MG.cam.y = t.y;
+    while (MG.S === S && f++ < 60 * 40) {
+      akTs += 1000 / HZ; akM = new Map(); akB = null; const q = performance.now(); mgLoop(akTs); AK.ms += performance.now() - q; const m = akM; akM = null; if (!m.size) break; AK.kare++;
+      const L = [...m.entries()];
+      for (const [e, v] of L) { AK.oy++; const p = m1 && m1.get(e), q2 = m2 && m2.get(e); if (p && q2 && v.s > 8 && v.s < 90 && v.px > 0 && v.px < MG.W) { const ax = ((v.px - p.px) / v.s - (p.px - q2.px) / p.s), ay = ((v.py - p.py) / v.s - (p.py - q2.py) / p.s), j = Math.hypot(ax, ay); if (j > 0.02) AK.tit++; if (Math.hypot(v.x - p.x, v.y - p.y) > 0.3) AK.tel++;
+        if (v.sp > 0.6) { let d = Math.abs(v.a - p.a); if (d > Math.PI) d = 2 * Math.PI - d; if (d > 0.35) AK.don++; } } }
+      for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i][1], b = L[j][1]; if (a.w && b.w) continue; const d = Math.hypot(a.x - b.x, a.y - b.y); if (d < 2) AK.cift++; if (d < 0.9) AK.i9++; if (d < 0.7) AK.i7++; if (d < 0.5) AK.i5++; if (d < AK.enY) { AK.enY = d; AK.enId = id + ' ' + S.phase + ' ' + S.t.toFixed(2) + ' ' + L[i][0].role + '/' + L[j][0].role; } }
+      if (akB && b1 && b2 && akB.k === b2.k && akB.o === b2.o && akB.s > 8) { AK.topN++; const j = Math.hypot((akB.px - b1.px) / akB.s - (b1.px - b2.px) / b1.s, (akB.py - b1.py) / akB.s - (b1.py - b2.py) / b1.s); if (j > 0.06) AK.top++; }
+      m2 = m1; m1 = m; b2 = b1; b1 = akB;
+    } akBot = akS = null;
+  };
   for (const id of ids) {
     const sc = PZ_SC[id], r = out[id] = { n: 0, kod: {}, sut: 0, pas: 0, vs: 0, sure: 0, tut: 0, gol: 0, kurt: 0, dis: 0, blk: 0, dir: 0 }; kay = r;
     for (let i = 0; i < N; i++) {
@@ -69,6 +90,7 @@ function sayfa({ ids, N, OZ, GUC, TOH, SUT }) {
       let S; try {
         resetInput(); S = MG.S = makeChance(sc.type, { cond: 90, wx: 'acik', wind: 0, us, opp, a: at, energy: 90, morale: 60, up: {}, pos, num: 9, sub: sc.sub || null }); S.rpDone = true; let res = null, ol = []; const ki = e => !e ? '-' : e === S.hero ? 'BEN' : e.isGK ? 'KL' : e.side === 'us' ? 'biz' : 'rak'; let po = S.ball.owner, pl = S.ball.lastT, pm = S.mode; S.done = x => { res = x; };
         const B = { yon: Math.random() < 0.5 ? -1 : 1, guc: 0.5 }; let g = 0;
+        if (AK) akOyna(S, B, id);
         while (MG.S === S && g++ < 120 * 40) {
           bot(S, B); const b = S.ball, x0 = b.x, y0 = b.y, z0 = b.z, o0 = b.owner, h0 = b.held, e0 = b.vx * b.vx + b.vy * b.vy + b.vz * b.vz + 2 * 9.81 * b.z, l0 = b.lastT, ph = S.phase, c0 = b.colN || 0;
           mgStep(1 / 120); adim++; if (MG.S === S) { if (b.lastT !== pl) { pl = b.lastT; ol.push(ki(b.last) + ':' + (b.kind || 'temas')); } if (b.owner !== po) { po = b.owner; if (po) ol.push(ki(po) + ' aldı'); } if (S.mode !== pm) { pm = S.mode; ol.push('[' + pm + ']'); } if (S.ofs && S.res && S.res.code === 'offside') ol.push('OFS ' + ki(S.ofs)); } if (b.owner === S.hero && o0 === S.hero && S.phase === 'play') { const q = Math.hypot(b.x - S.hero.x, b.y - S.hero.y); gT++; gS += q; if (q > 0.72) gA++; } if (MG.S !== S) break;
@@ -84,7 +106,7 @@ function sayfa({ ids, N, OZ, GUC, TOH, SUT }) {
     }
   }
   Math.random = R0; mgFlash = F0; kick = k0; PZ.on = sg; resetInput();
-  return { tur, out, hata, gT, gS, gA, izN, nIsin, nNaN, nEn, maxIs, adim, ms: performance.now() - T0 };
+  return { AK, tur, out, hata, gT, gS, gA, izN, nIsin, nNaN, nEn, maxIs, adim, ms: performance.now() - T0 };
 }
 
 (async () => {
@@ -101,8 +123,13 @@ function sayfa({ ids, N, OZ, GUC, TOH, SUT }) {
   const pages = await Promise.all(Array.from({ length: PAR }, ac));
   let ids = await pages[0].evaluate(() => PZ_SCL.map(s => s.id)); if (SC) ids = SC.split(',');
   const parts = Array.from({ length: PAR }, () => []); ids.forEach((x, i) => parts[i % PAR].push(x));
-  const rs = await Promise.all(pages.map((p, i) => p.evaluate(sayfa, { ids: parts[i], N, OZ, GUC, TOH, SUT })));
+  const rs = await Promise.all(pages.map((p, i) => p.evaluate(sayfa, { ids: parts[i], N, OZ, GUC, TOH, SUT, HZ: AKIS ? HZ : 0, CIZ })));
   await browser.close();
+  if (AKIS) { const A = { }; for (const r of rs) for (const [k, v] of Object.entries(r.AK)) if (typeof v === 'number') A[k] = k === 'enY' ? Math.min(A[k] ?? 9, v) : (A[k] || 0) + v; const sn = A.oy / HZ;
+    console.log(`AKIŞ @${HZ} Hz · ${A.kare} kare, ${sn.toFixed(0)} oyuncu-sn · çizim ${(A.ms / A.kare).toFixed(2)} ms/kare`);
+    console.log(`  titreme (konumda >2 cm/kare² sıçrama): oyuncu karelerinin %${(A.tit / A.oy * 100).toFixed(2)}'i · top %${(A.top / Math.max(1, A.topN) * 100).toFixed(2)} · tek karede >30 cm atlama ${A.tel}`);
+    console.log(`  iç içe (saniyede çift·kare): <0,5 m ${(A.i5 / A.kare * HZ).toFixed(2)} · <0,7 m ${(A.i7 / A.kare * HZ).toFixed(2)} · <0,9 m ${(A.i9 / A.kare * HZ).toFixed(2)} · en yakın ${A.enY.toFixed(2)} m (${rs.map(r => r.AK.enY.toFixed(2) + ' ' + r.AK.enId).join(' | ')})`);
+    console.log(`  ani dönüş (>20°/kare): ${(A.don / sn).toFixed(3)} / oyuncu-sn`); const h = errs.concat(...rs.map(r => r.hata)); for (const x of [...new Set(h)].slice(0, 8)) console.log('HATA', x); console.log(h.length ? 'ANTEST_HATA' : 'ANTEST_OK'); process.exit(h.length ? 1 : 0); }
   const T = { gT: 0, gS: 0, gA: 0, nIsin: 0, nNaN: 0, nEn: 0, maxIs: 0, adim: 0, ms: 0 }, all = {}, is = {}, hata = errs.slice();
   for (const r of rs) { hata.push(...r.hata); Object.assign(is, r.out._is || {}); delete r.out._is; Object.assign(all, r.out); for (const k of ['gT', 'gS', 'gA', 'nIsin', 'nNaN', 'nEn', 'adim']) T[k] += r[k]; T.maxIs = Math.max(T.maxIs, r.maxIs); T.ms = Math.max(T.ms, r.ms); }
   for (const id of ids) { const r = all[id]; if (r) console.log(id.padEnd(13), String(r.n).padStart(4), (r.sure / Math.max(1, r.n)).toFixed(1).padStart(5) + 'sn', ('şut ' + r.sut + (r.sut ? ' ' + (r.vs / r.sut).toFixed(1) + 'm/s' : '')).padEnd(18), Object.entries(r.kod).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ' ' + Math.round(v / r.n * 100)).join('  ')); }
