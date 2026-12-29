@@ -2161,7 +2161,8 @@
             var look = buildLook(o.players);
             S.pal = look.pal; S.n = o.players.length; S.roles = look.roles; S.hw = look.hw; S.hair = look.hair; S.beard = look.beard; S.ft = look.ft;
             S.refPal = new Float32Array(SLOT_N * 3); [[.05, .05, .06], [.05, .05, .06], [.05, .05, .06], SKIN[1], HAIR[0], [.05, .05, .06], SKIN[1], [.78, .95, .24], [.07, .07, .08], [.05, .05, .06], [.24, .14, .06], mixc(SKIN[1], [.62, .28, .27], .3)].forEach(function (c, k) { S.refPal[k * 3] = c[0]; S.refPal[k * 3 + 1] = c[1]; S.refPal[k * 3 + 2] = c[2]; });
-            freeScenery(); TRACK = SCRES; SC_O = o; SC = buildScenery(o.cols); TRACK = null;
+            var sk9 = [o.cols, o.names, LIGHTS.ad, !!(G.ADO_STAD && G.ADO_STAD.ready)].join('|');      // [v199] aynı takımlar ve hava: stat yeniden kurulmaz (futbolcu anları arasında ~0 ms)
+            if (!SC || S.scKey !== sk9 || !o.keep) { freeScenery(); TRACK = SCRES; SC_O = o; SC = buildScenery(o.cols); TRACK = null; } S.scKey = sk9;
             KIT.names = o.names || []; try { kitPaintAll(o.players, look); } catch (e) { KIT.ok = false; }
             S.st = []; for (var i = 0; i < o.players.length; i++) S.st.push(mkAct(hash(i) % 6, S.hw[i].hScale, S.hw[i].wScale, (hash('v' + i + (o.players[i].name || '')) % 1000) / 1000));   // [opt] tek gizli sınıf
             S.ref = mkAct(0, .97, .97, .62);
@@ -2194,7 +2195,7 @@
         function dist3(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }
 
         /* ----- kamera ----- */
-        var VP = m4(), VIEW = m4(), PROJ = m4(), FOVY = 34 * Math.PI / 180, eye = [0, 30, 90], asp = 1.6, curFov = FOVY, CAM_FD = 60, CAM_AX = 52.5, CAM_AZ = 34;   // [vq] CAM_FD: gözün baktığı noktaya uzaklık · CAM_AX/AZ: o nokta (yakın gölge kademesi merkezi)
+        var VP = m4(), VIEW = m4(), PROJ = m4(), FOVY = 34 * Math.PI / 180, eye = [0, 30, 90], asp = 1.6, curFov = FOVY, CAM_FD = 60, CAM_AX = 52.5, CAM_AZ = 34, PRJ_X = 0, PRJ_Y = 0;   // [vq] CAM_FD: gözün baktığı noktaya uzaklık · CAM_AX/AZ: o nokta (yakın gölge kademesi merkezi)
 
         /* ----- gölge haritası (yönlü ışık, top/oyuncular etrafında sabitlenmiş ortografik pencere) ----- */
         /* görüntü kalitesi ön ayarları (Düşük / Orta / Yüksek). Oyunun kaydı/simülasyonu ETKİLENMEZ - yalnızca çizim maliyeti:
@@ -2406,12 +2407,12 @@
         }
         function camSd(c, k, g, w, dt) { var kv = k + 'V', v = c[kv] || 0, x = c[k] - g, e = Math.exp(-w * dt), t = (v + w * x) * dt; c[k] = g + (x + t) * e; c[kv] = (v - w * t) * e; }      // [v133]
         function camUpdate(st, bx, bz, dt, cel0, v) {
-            if (R._camOverride || R.varCam || R.cutCam) {                                       // test/geliştirme sabit göz/hedefi ya da [var3d] VAR tekrar kamerası (2B köprüden, yalnız inceleme izlenirken)
-                var co = R._camOverride || R.varCam || R.cutCam; eye[0] = co.eye[0]; eye[1] = co.eye[1]; eye[2] = co.eye[2]; CAM_FD = Math.hypot(co.at[0] - eye[0], co.at[1] - eye[1], co.at[2] - eye[2]); CAM_AX = co.at[0]; CAM_AZ = co.at[2];
-                curFov = (co.fov || 34) * Math.PI / 180; mlook(VIEW, eye[0], eye[1], eye[2], co.at[0], co.at[1], co.at[2]); mpersp(PROJ, curFov, asp, .1, 900); mmul(VP, PROJ, VIEW); return;
+            if (R._camOverride || R.anCam || R.varCam || R.cutCam) {                                       // test/geliştirme sabit göz/hedefi ya da [var3d] VAR tekrar kamerası (2B köprüden, yalnız inceleme izlenirken)
+                var co = R._camOverride || R.anCam || R.varCam || R.cutCam; eye[0] = co.eye[0]; eye[1] = co.eye[1]; eye[2] = co.eye[2]; CAM_FD = Math.hypot(co.at[0] - eye[0], co.at[1] - eye[1], co.at[2] - eye[2]); CAM_AX = co.at[0]; CAM_AZ = co.at[2];
+                curFov = (co.fov || 34) * Math.PI / 180; mlook(VIEW, eye[0], eye[1], eye[2], co.at[0], co.at[1], co.at[2]); mpersp(PROJ, curFov, asp, .1, 900); PRJ_X = co.kx || 0; PRJ_Y = co.ky || 0; PROJ[8] = -PRJ_X; PROJ[9] = -PRJ_Y; mmul(VP, PROJ, VIEW); return;      // [v199] kx, ky: bakış ekseninin ekrandaki yeri (futbolcu anlarında kaleye daha çok yer)
             }
             if (st.mode === 'loca' && !st.vs) { locaCam(st, bx, bz, dt); return; }      // [v158] loca: ana tribünün üst katındaki camlı locadan bakış (yayın kamerası değil)
-            var mode = st.mode === 'full' || st.vs ? 'full' : 'bcast', g = camGoal(mode, st, bx, bz, cel0, v), c = S.cam;
+            PRJ_X = PRJ_Y = 0; var mode = st.mode === 'full' || st.vs ? 'full' : 'bcast', g = camGoal(mode, st, bx, bz, cel0, v), c = S.cam;
             if (!c) { c = S.cam = { tx: g.tx, tz: g.tz, dist: g.dist, elev: g.elev, az: g.az }; }
             var wp = mode === 'full' ? 4 : 3.6;      // [v133] kritik sonumlu yay: hiz surekli (canli/olu top kadraj gecisinde ve vuruslarda sarsinti yok)
             camSd(c, 'tx', g.tx, wp, dt); camSd(c, 'tz', g.tz, wp, dt); camSd(c, 'dist', g.dist, 4, dt); camSd(c, 'elev', g.elev, 4, dt); camSd(c, 'az', g.az, 4, dt);
@@ -4066,7 +4067,7 @@
         function oaTS(ac) {
             var hc0 = OAB.hc === ac, et0 = Math.max(0, CLK - OAB.ht), e0 = hc0 ? Math.exp(-et0 / OAB.etau) : 0, ey0 = hc0 ? oaEy(et0) : 0;      // [fiz] kalan giris ofseti
             if (OAB.hc === ac) OAB.hc = null;
-            var tl = R._dl ? ac.tc : ac.t0 + .03, L = clamp(CLK - tl, 0, .35);      // [v135] gecikmede motor topu temas aninda ayrilir: gecikmesiz birakis
+            var tl = ac.d[11] > 0 ? ac.d[11] : R._dl ? ac.tc : ac.t0 + .03, L = clamp(CLK - tl, 0, .35);      // [v135] gecikmede motor topu temas aninda ayrilir: gecikmesiz birakis
             if (V8.kk && R._dl && L < .2) L = 0;      // [v188] gecikmeli gösterimde zaman kaydırma yok: motor topu tc'de ayrıldı, top temas karesinden itibaren onun yolunda (eskiden L kadar geride kalıp sonra yetişiyordu)
             if (L < .015 || !bhAt(tl, TSP)) { oaRelE(ac, CLK, ac.tau, ac.drop, ac.vz0); return; }
             OAB.on = 0;
@@ -5355,7 +5356,7 @@
         var MOD_D = { kick: 0, celeb: false }, MOD_M = { kick: 0, celeb: false }, MOD_R = { ref: null }, U_SKYT = new Float32Array([.03, .07, .15]), U_SKYB = new Float32Array([.13, .2, .32]);
         var U_ONE4 = new Float32Array([1, 1, 1, 1]), U_BRD4 = new Float32Array([1.15, 1.15, 1.15, 1]), BL_T = [0, 0, 0], BL_Q = [0, 0, 0, 1], BL_S = [1.2, 1.2, 1.2], CRC0 = [1, .86, .35], CRC1 = [.55, .85, 1], CRC2 = [1, .93, .7], CARD_BOX = null;
         function gokIsik() {
-            var u = pSky.u, tY = Math.tan(curFov / 2), tX = tY * asp; gl.uniform3f(u.uR, VIEW[0] * tX, VIEW[4] * tX, VIEW[8] * tX); gl.uniform3f(u.uU, VIEW[1] * tY, VIEW[5] * tY, VIEW[9] * tY); gl.uniform3f(u.uF, -VIEW[2], -VIEW[6], -VIEW[10]); gl.uniform1f(u.uT, FRM[3] % 4000);
+            var u = pSky.u, tY = Math.tan(curFov / 2), tX = tY * asp; gl.uniform3f(u.uR, VIEW[0] * tX, VIEW[4] * tX, VIEW[8] * tX); gl.uniform3f(u.uU, VIEW[1] * tY, VIEW[5] * tY, VIEW[9] * tY); gl.uniform3f(u.uF, -VIEW[2] - VIEW[0] * tX * PRJ_X - VIEW[1] * tY * PRJ_Y, -VIEW[6] - VIEW[4] * tX * PRJ_X - VIEW[5] * tY * PRJ_Y, -VIEW[10] - VIEW[8] * tX * PRJ_X - VIEW[9] * tY * PRJ_Y); gl.uniform1f(u.uT, FRM[3] % 4000);
             if (pSky._c) return; pSky._c = 1; gl.uniform3fv(u.uTop, LIGHTS.top); gl.uniform3fv(u.uMid, LIGHTS.mid); gl.uniform3fv(u.uBot, LIGHTS.bot); gl.uniform3fv(u.uSunC, LIGHTS.sunC); gl.uniform3fv(u.uLdir, LIGHTS.ldir); gl.uniform4fv(u.uBul, LIGHTS.bul);
         }
         function light(p) { gl.uniform3fv(p.u.uCam, eye); if (p._lc) return; p._lc = 1; gl.uniform3fv(p.u.uSun, LIGHTS.sun);   /* [opt] sabit ışıklar program başına bir kez (değer programda kalır) */ gl.uniform3fv(p.u.uAmbS, LIGHTS.ambS); gl.uniform3fv(p.u.uAmbG, LIGHTS.ambG); gl.uniform3fv(p.u.uFogC, LIGHTS.fogC); gl.uniform1f(p.u.uFog, LIGHTS.fog); gl.uniform3fv(p.u.uLdir, LIGHTS.ldir); if (p.u.uTr) gl.uniform4f(p.u.uTr, LIGHTS.tr[0], LIGHTS.tr[1], LIGHTS.tr[2], LIGHTS.tr[1] > 0 ? 1 : 0); }

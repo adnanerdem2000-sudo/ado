@@ -64,7 +64,7 @@ function sayfa({ ids, N, OZ, GUC, TOH, SUT, HZ, CIZ }) {
   /* akış ölçümü: mgLoop'u sabit kare aralığıyla sürer, drawPlayer / drawBall çağrılarındaki (yani ekrandaki) konumları toplar */
   const AK = HZ ? { kare: 0, oy: 0, tit: 0, top: 0, topN: 0, i5: 0, i7: 0, i9: 0, cift: 0, don: 0, enY: 9, tel: 0, top3: [], ms: 0 } : null; let akBot = null, akTs = 1000, akS = null, akM = null, akB = null;
   if (AK) {
-    if (typeof afAcik === 'function' && !CIZ) afAcik = () => false;/* v198: ölçüm drawPlayer çağrılarından yapılır; 3B sahne aynı konumları kullanır */
+    if (typeof an3Acik === 'function' && !CIZ) an3Acik = () => false;/* v198: ölçüm drawPlayer çağrılarından yapılır; 3B sahne aynı konumları kullanır */
     for (let e = document.querySelector('#mvStage'); e; e = e.parentElement) e.hidden = false; window.requestAnimationFrame = () => 0; mgSetup(); if (!CIZ) MG.ctx = new Proxy({}, { get: (t, k) => k in t ? t[k] : k === 'measureText' ? () => ({ width: 40 }) : () => ({ addColorStop() { } }), set: (t, k, v) => (t[k] = v, true) });/* boş tuval: yalnız konumlar ölçülür */
     const ms0 = mgStep; mgStep = function (dt) { const S = MG.S; if (akBot && S && S === akS && S.phase === 'play') bot(S, akBot); return ms0.apply(this, arguments); };
     const dp0 = drawPlayer, db0 = drawBall; drawPlayer = function (c, e) { if (akM) { const P = proj(e.x, e.y, 0); akM.set(e, { x: e.x, y: e.y, px: P ? P.x : 0, py: P ? P.y : 0, s: P ? P.s : 0, a: Math.atan2(e.fy, e.fx), sp: Math.hypot(e.vx, e.vy), w: e.wall, dn: e.down > 0 || e.slide > 0 }); } return dp0.apply(this, arguments); };

@@ -245,7 +245,7 @@ game/parts/229_v195_an_fizigi.js
 game/parts/230_v196_kramponlar.js
 game/parts/231_v196_magaza_3b.js
 game/parts/232_v197_akici_gorunum.js
-game/parts/233_v198_afis_sahnesi.js
+game/parts/235_v199_an_sahnesi.js
 game/parts/234_v198_topa_vur.js
 game/parts/150_takvim_ligin_gercek_takim_sayisina_gore.js
 game/parts/151_yonetim_tesis_stadyum_talepler.js
@@ -276,8 +276,6 @@ engine3d/stadium_loader.js
 | </script>
 | <script>
 engine3d/krampon.js
-@z engine3d/data/ado_heykel.js
-engine3d/afis.js
 engine3d/engine.js
 @zy engine3d/data/ado_mocap.js
 engine3d/engine_2.js

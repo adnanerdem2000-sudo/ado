@@ -195,7 +195,7 @@ window.addEventListener('keydown',e=>{if(!CTLU.wait)return;const mc=$('#modalCar
 
 /* ================= modern an görünümü ================= */
 function camMode(){const S=MG.S;let gk=false;try{gk=!!MG.forceFlip||(typeof mgCtx==='function'&&mgCtx()==='gk')||!!(S&&S.hero&&S.hero.isGK);}catch(e){}
-  if(gk)camSet(GKC.h,GKC.b,-1);else if(typeof afAcik==='function'&&afAcik())camSet(AF_K.h,AF_K.b,1);else camSet(CAM_H,CAM_B,1);MG.flip=gk;}
+  if(gk)camSet(GKC.h,GKC.b,-1);else if(typeof an3Acik==='function'&&an3Acik())camSet(AN3_K.h,AN3_K.b,1);else camSet(CAM_H,CAM_B,1);MG.flip=gk;}
 camTarget=(old=>function(){const S=MG.S;if(CAMV.s<0&&S&&S.ball){const b=S.ball;return {x:clamp(34+(b.x-34)*0.32,28,40),y:GKC.look};}return old.apply(this,arguments);})(camTarget);
 camStep=function(dt){const S=MG.S,t=camTarget();MG.cv=MG.cv||{x:0,y:0};MG.la=MG.la||{x:0,y:0};
   let lx=0,ly=0;if(S&&S.ball&&S.phase==='play'&&(S.mode==='atk'||S.mode==='def'||S.mode==='cp')&&CAMV.s>0){const b=S.ball;lx=clamp(b.vx*0.16,-2.6,2.6);ly=clamp(b.vy*0.1,-2,2);}
@@ -322,7 +322,7 @@ function drawFog(c){const fl=CAMV.s<0,h=proj(34,fl?170:-70,0);if(!h)return;const
   g.addColorStop(0,'rgba(140,170,190,0)');g.addColorStop(0.4,'rgba(140,170,190,.1)');g.addColorStop(1,'rgba(140,170,190,0)');c.fillStyle=g;c.fillRect(0,y-H*0.12,W,H*0.32);}
 function drawGoalFlash(c){const S=MG.S;if(S.phase!=='end'||!S.res||S.res.code!=='goal'||S.endT<2.2)return;const a=clamp((S.endT-2.2)/0.4,0,1)*0.42;c.fillStyle=`rgba(255,250,230,${a.toFixed(3)})`;c.fillRect(-20,-20,MG.W+40,MG.H+40);}
 
-mgDraw=function(){const S=MG.S,c=MG.ctx,W=MG.W,H=MG.H;if(!S||!c)return;if(typeof afCiz==='function'&&afCiz(S,c))return;/* v198: 3B afiş sahnesi */const fl=CAMV.s<0,b=S.ball;
+mgDraw=function(){const S=MG.S,c=MG.ctx,W=MG.W,H=MG.H;if(!S||!c)return;if(typeof an3Ciz==='function'&&an3Ciz(S,c))return;/* v199: 3B maç motoru */const fl=CAMV.s<0,b=S.ball;
   c.setTransform(MG.dpr,0,0,MG.dpr,0,0);if(MG.shake>0.2)c.translate(Math.sin(S.t*31)*MG.shake*0.45,Math.sin(S.t*37+1)*MG.shake*0.45);/* v197: rastgele titreme yerine yumuşak sarsıntı */
   c.fillStyle=MG.sky;c.fillRect(-20,-20,W+40,H+40);
   drawStands(c);drawPitch(c);drawBoards(c);
