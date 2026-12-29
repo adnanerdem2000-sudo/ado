@@ -911,52 +911,52 @@
        face yüz boyaması, ui gömülü panel örneklemesi. Yalnızca çizim - simülasyon/kayıt etkilenmez. */
     var VQ = { sh: 1, pitch: 1, mat: 1, face: 1, ui: 1, csm: 1 };              // csm: iki kademeli gölge (VQ.sh gerekir)
     /* filmik ton eşleme + hafif kontrast/doygunluk (yayın/broadcast hissi): shade() ve çim/pano dokusunda ortak kullanılır */
+    /* ================= v199: yeni görünüm =================
+       Tek ışık modeli: çim, tribün, seyirci, forma ve ten aynı güneş/projektör + gök ışığını alır (eskiden çim düz renk + sabit gölge çarpanıydı).
+       Hava ve saat R.setHava ile değişir (HAVA tablosu). uTr: tribün çatısının sahaya düşen gölgesi (x kenar, y yükseklik, z yumuşaklık, w açık). */
     var GRADE = [
-        'vec3 ado_filmic(vec3 x) {',
-        '  float A=0.15, B=0.50, C=0.10, D=0.20, E=0.02, F=0.30;',
-        '  return ((x*(A*x+C*B)+D*E)/(x*(A*x+B)+D*F))-E/F;',
-        '}',
         'vec3 ado_grade(vec3 c) {',
-        '  vec3 x = c * 1.18;',
-        '  vec3 ws = vec3(1.0) / ado_filmic(vec3(2.6));',
-        '  vec3 t = ado_filmic(x) * ws;',
-        '  float l = dot(t, vec3(0.299, 0.587, 0.114));',
-        VQ.mat ? ['  t = mix(vec3(l), t, 1.10);',                         // [vq] doygunluk + luminans S eğrisi (ton korunur) + hafif bölünmüş tonlama
-            '  float lc = clamp(dot(t, vec3(0.2126, 0.7152, 0.0722)), 0.0, 1.0), lp = 0.38, lg = 1.14, ls = lc < lp ? lp * pow(lc / lp, lg) : 1.0 - (1.0 - lp) * pow((1.0 - lc) / (1.0 - lp), lg);',
-            '  t *= ls / max(lc, 1e-4);',
-            '  t += vec3(0.010, 0.004, -0.008) * smoothstep(0.4, 0.9, ls) + vec3(-0.004, 0.0, 0.010) * (1.0 - smoothstep(0.0, 0.3, ls));',
-            '  t = pow(clamp(t, 0.0, 1.0), vec3(0.955));'].join('\n') :
-        '  t = mix(vec3(l), t, 1.07);\n  t = pow(clamp(t, 0.0, 1.0), vec3(0.965));',
+        '  c = max(c, vec3(0.0)); vec3 x = c * c * 0.60;',                                    // yaklaşık doğrusal uzay
+        '  vec3 t = clamp((x * (2.43 * x + 0.03)) / (x * (2.13 * x + 0.62) + 0.13), 0.0, 1.0);',   // film eğrisi: yumuşak omuz, koyularda ayrıntı
+        '  t = sqrt(t); float l = dot(t, vec3(0.2126, 0.7152, 0.0722));',
+        '  t = mix(vec3(l), t, 1.06);',
+        '  t += vec3(0.012, 0.004, -0.010) * smoothstep(0.45, 0.95, l) + vec3(-0.006, 0.001, 0.012) * (1.0 - smoothstep(0.0, 0.35, l));',
         '  return clamp(t, 0.0, 1.0);',
         '}'].join('\n');
-    var LIGHT = [
-        'uniform vec3 uCam; uniform vec3 uSun; uniform vec3 uAmbS; uniform vec3 uAmbG; uniform vec3 uFogC; uniform float uFog; uniform vec3 uLdir;',
+    var ORTAM = [
+        'uniform vec3 uCam; uniform vec3 uSun; uniform vec3 uAmbS; uniform vec3 uAmbG; uniform vec3 uFogC; uniform float uFog; uniform vec3 uLdir; uniform vec4 uTr;',
         GRADE,
+        'float ado_tr(vec3 w) { if (uTr.w < 0.5) return 1.0; float h = w.y + (uTr.x - w.x) / min(uLdir.x, -0.05) * uLdir.y; return smoothstep(uTr.y - uTr.z, uTr.y + uTr.z, h); }',
+        'vec3 ado_sis(vec3 c, vec3 w) { vec3 d = w - uCam; float l = length(d), f = clamp(1.0 - exp(-l * uFog), 0.0, 0.85), s = pow(max(dot(d / max(l, 1e-3), uLdir), 0.0), 6.0); return mix(c, uFogC + uSun * 0.16 * s, f); }'].join('\n');
+    var LIGHT = [
+        ORTAM,
         'vec3 shade(vec3 base, vec3 n, vec3 w, float rim) {',
-        '  n = normalize(n); float d = max(dot(n, uLdir), 0.0); float hemi = n.y * 0.5 + 0.5;',
+        '  n = normalize(n); float d = max(dot(n, uLdir), 0.0) * ado_tr(w); float hemi = n.y * 0.5 + 0.5;',
         '  vec3 c = base * (mix(uAmbG, uAmbS, hemi) + uSun * d);',
-        '  vec3 v = normalize(uCam - w); c += rim * pow(1.0 - max(dot(n, v), 0.0), 3.0) * vec3(0.55, 0.62, 0.75);',
-        '  c = ado_grade(c);',
-        '  float f = 1.0 - exp(-length(w - uCam) * uFog); return mix(c, uFogC, clamp(f, 0.0, 0.85));',
+        '  vec3 v = normalize(uCam - w); c += rim * pow(1.0 - max(dot(n, v), 0.0), 3.0) * uAmbS * 0.9;',
+        '  return ado_sis(ado_grade(c), w);',
         '}',
         // [vq] parlak yüzey (top): Blinn parlaması + Fresnel'li gök/zemin yansıması
         'vec3 shadeSp(vec3 base, vec3 n, vec3 w, float ks) {',
-        '  n = normalize(n); float d = max(dot(n, uLdir), 0.0); float hemi = n.y * 0.5 + 0.5; vec3 v = normalize(uCam - w), h = normalize(uLdir + v);',
-        '  vec3 c = base * (mix(uAmbG, uAmbS, hemi) + uSun * d);',
+        '  n = normalize(n); float tr = ado_tr(w), d = max((dot(n, uLdir) + 0.12) / 1.12, 0.0) * tr; float hemi = n.y * 0.5 + 0.5; vec3 v = normalize(uCam - w), h = normalize(uLdir + v);',
+        '  float ao = mix(0.62, 1.0, smoothstep(-1.0, 0.2, n.y + smoothstep(0.1, 0.6, w.y - 0.11)));',
+        '  vec3 c = base * (mix(uAmbG, uAmbS, hemi) * ao + uSun * d);',
         '  float fr = 0.04 + 0.96 * pow(1.0 - max(dot(n, v), 0.0), 5.0), ry = reflect(-v, n).y;',
-        '  c += ks * (uSun * (0.45 * 98.0 / 25.13) * pow(max(dot(n, h), 0.0), 90.0) * smoothstep(0.0, 0.1, d) + fr * mix(uAmbG, uAmbS, clamp(ry * 0.5 + 0.5, 0.0, 1.0)) * 0.8);',
-        '  c = ado_grade(c);',
-        '  float f = 1.0 - exp(-length(w - uCam) * uFog); return mix(c, uFogC, clamp(f, 0.0, 0.85));',
+        '  c += ks * (uSun * tr * (0.40 * 68.0 / 25.13) * pow(max(dot(n, h), 0.0), 60.0) * smoothstep(0.0, 0.1, d) + fr * mix(uAmbG, uAmbS, clamp(ry * 0.5 + 0.5, 0.0, 1.0)) * 0.6);',
+        '  return ado_sis(ado_grade(c), w);',
         '}'].join('\n');
     var VS_LIT = '#version 300 es\nlayout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec3 aCol;\nuniform mat4 uVP; uniform mat4 uM; out vec3 vN; out vec3 vW; out vec3 vC;\nvoid main(){ vec4 w = uM * vec4(aPos, 1.0); vW = w.xyz; vN = mat3(uM) * aNor; vC = aCol; gl_Position = uVP * w; }';
-    var FS_LIT = '#version 300 es\nprecision mediump float; in vec3 vN; in vec3 vW; in vec3 vC; uniform vec4 uColor; uniform float uEmis; uniform float uSpec; out vec4 o;\n' + LIGHT + '\nvoid main(){ vec3 b = vC * uColor.rgb; vec3 c = uEmis > 1.5 ? mix(ado_grade(b), uFogC, clamp(1.0 - exp(-length(vW - uCam) * uFog), 0.0, 0.85)) : uEmis > 0.5 ? b : uSpec > 0.0 ? shadeSp(b, vN, vW, uSpec) : shade(b, vN, vW, 0.0); o = vec4(c, uColor.a); }';
+    /* uEmis: 0 ışıklı · 1 olduğu gibi (ışık kaynağı) · 2 pişirilmiş ışıklı stadyum (köşe rengi = yüzey × gece projektörü; uSt gök/zemin payı, uSt.a güneş payı) */
+    var FS_LIT = '#version 300 es\nprecision highp float; in vec3 vN; in vec3 vW; in vec3 vC; uniform vec4 uColor; uniform float uEmis; uniform float uSpec; uniform vec4 uSt; out vec4 o;\n' + LIGHT + '\nvoid main(){ vec3 b = vC * uColor.rgb; vec3 c = uEmis > 1.5 ? ado_sis(ado_grade(b * (uSt.rgb + uSun * uSt.a * max(dot(normalize(vN), uLdir), 0.0))), vW) : uEmis > 0.5 ? b : uSpec > 0.0 ? shadeSp(b, vN, vW, uSpec) : shade(b, vN, vW, 0.0); o = vec4(c, uColor.a); }';
     var VS_PL = '#version 300 es\nlayout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in float aSlot;\nuniform mat4 uVP; uniform mat4 uM; out vec3 vN; out vec3 vW; flat out int vS;\nvoid main(){ vec4 w = uM * vec4(aPos, 1.0); vW = w.xyz; vN = mat3(uM) * aNor; vS = int(aSlot + 0.5); gl_Position = uVP * w; }';
-    var FS_PL = '#version 300 es\nprecision mediump float; in vec3 vN; in vec3 vW; flat in int vS; uniform vec3 uPal[8]; out vec4 o;\n' + LIGHT + '\nvoid main(){ vec3 b = uPal[vS]; o = vec4(shade(b, vN, vW, 0.55), 1.0); }';
+    var FS_PL = '#version 300 es\nprecision highp float; in vec3 vN; in vec3 vW; flat in int vS; uniform vec3 uPal[8]; out vec4 o;\n' + LIGHT + '\nvoid main(){ vec3 b = uPal[vS]; o = vec4(shade(b, vN, vW, 0.55), 1.0); }';
     var VS_TEX = '#version 300 es\nlayout(location=0) in vec3 aPos; layout(location=1) in vec2 aUV; layout(location=2) in vec4 aTint;\nuniform mat4 uVP; uniform vec2 uUVO; out vec2 vUV; out vec3 vW; out vec4 vT;\nvoid main(){ vUV = aUV + uUVO; vW = aPos; vT = aTint; gl_Position = uVP * vec4(aPos, 1.0); }';
     /* [vq] çim: analitik çizgiler (SDF, fwidth ile kenar yumuşatma - ince kalan çizgi yoğunluk olarak söner), bakış yönüne bağlı biçim şeritleri,
        yakın planda döşeli ayrıntı (iki ölçek, döndürülmüş ikinci örnek) ve uzakta düşük frekanslı lekelenme */
-    var PITCH_FN = !VQ.pitch ? '' : [
-        'uniform sampler2D uDet; uniform vec4 uStr; uniform vec4 uPG;',
+    /* [v199] çim: yükseklik dokusundan (uDet.r) yaprak derinliği (bakışa göre kayma) ve yaprakların birbirine düşürdüğü gölge; renk iki ölçekli doğal
+       ton farkından, biçme şeritleri yaprağın yatış yönünden (bakışa göre açılır/koyulur), alçak ışıkta yaprak uçlarından geçen ışık (parıltı). */
+    var PITCH_FN = [
+        'uniform sampler2D uDet; uniform vec4 uStr; uniform vec4 uPG; uniform float uWet;',
         'float sdBox(vec2 p, vec2 b) { vec2 d = abs(p) - b; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); }',
         'float pLineD(vec2 p) {',
         '  float W = uPG.x, H = uPG.y, cx = W * 0.5, cy = H * 0.5, hy = (uPG.w - uPG.z) * 0.5;',
@@ -971,18 +971,35 @@
         '  vec2 r = vec2(q.x, min(p.y, H - p.y)); if (r.x >= 0.0 && r.y >= 0.0) d = min(d, abs(length(r) - 1.0));',
         '  return d;',
         '}',
-        'vec3 ado_pitch(vec3 c) {',
-        '  vec2 w = vW.xz; float dist = length(vW - uCam);',
-        '  float det = texture(uDet, w * 1.7).r, det2 = texture(uDet, vec2(w.x * 0.61 + w.y * 0.37, w.y * 0.61 - w.x * 0.37) * 1.35).g, lf = texture(uDet, w * 0.021).b;',
-        '  float kd = 1.0 - smoothstep(7.0, 38.0, dist);',
-        '  c *= mix(1.0, 0.78 + 0.44 * (det * 0.62 + det2 * 0.38), kd) * (0.95 + 0.10 * lf);',
+        'vec3 ado_cim(vec3 mk, float sh) {',
+        '  vec2 w = vW.xz; vec3 dv = uCam - vW; float dist = length(dv); vec3 v = dv / dist;',
+        '  float kd = 1.0 - smoothstep(5.0, 34.0, dist);',
+        '  vec2 uv = w * 1.15; float h = texture(uDet, uv).r; vec2 kay = v.xz / max(v.y, 0.30) * 0.030 * kd;',
+        '  uv += kay * (h - 0.5); h = texture(uDet, uv).r;',
+        '  float h2 = texture(uDet, vec2(w.x * 0.61 + w.y * 0.37, w.y * 0.61 - w.x * 0.37) * 1.9).r;',
+        '  float hs = texture(uDet, uv + uLdir.xz * 0.012).r;',                              // ışık yönündeki komşu yaprak: kendi gölgesi
+        '  float lf = texture(uDet, w * 0.019).b, mf = texture(uDet, w * 0.13).g, xf = texture(uDet, w * 0.0061 + 0.37).b;',
+        '  vec3 a0 = vec3(0.232, 0.338, 0.150), a1 = vec3(0.322, 0.428, 0.196), a2 = vec3(0.420, 0.440, 0.250);',
+        '  float ton = 0.46 + 0.26 * (lf - 0.5) + 0.30 * (mf - 0.5) * (0.35 + 0.65 * kd);',
+        '  vec3 c = mix(a0, a1, clamp(ton, 0.0, 1.0)); c = mix(c, a2, 0.22 * smoothstep(0.50, 0.90, xf * 0.6 + mf * 0.4));',
         '  float ux = (w.x - uStr.x) / uStr.z, uz = (w.y - uStr.y) / uStr.w;',
-        '  float sb = -clamp(sin(3.14159 * ux) / (fwidth(ux) * 3.14159 + 1e-4), -1.0, 1.0), sc = -clamp(sin(3.14159 * uz) / (fwidth(uz) * 3.14159 + 1e-4), -1.0, 1.0);',
-        '  vec2 vh = normalize(w - uCam.xz + vec2(1e-3, 0.0));',
-        '  c *= 1.0 + 0.11 * sb * vh.y + 0.035 * sc * vh.x;',
+        '  float ex = 0.045 + fwidth(ux) * 1.2, sb = -clamp(sin(3.14159 * ux) / (ex * 3.14159), -1.0, 1.0) / (1.0 + fwidth(ux) * 1.5), sc = -clamp(sin(3.14159 * uz) / ((0.14 + fwidth(uz) * 1.5) * 3.14159), -1.0, 1.0);',
+        '  vec2 vh = normalize(w - uCam.xz + vec2(1e-3, 0.0)); float yt = sb * (0.45 + 0.55 * abs(vh.y)) + 0.30 * sc * abs(vh.x);',
+        '  c *= 1.0 + 0.125 * yt; c = mix(c, c * vec3(1.06, 1.0, 0.86), 0.5 * max(yt, 0.0));',
+        '  float yp = h * 0.66 + h2 * 0.34;',
+        '  c *= mix(1.0, 0.50 + 0.98 * yp, kd * 0.92); c = mix(c, c * vec3(1.16, 1.06, 0.80), kd * smoothstep(0.62, 0.95, yp) * 0.7);',
+        '  c = mix(c, mk, 0.0) * mix(vec3(1.0), vec3(1.28, 0.98, 0.78), mk.r) * (1.0 - 0.18 * mk.r);',      // mk.r: yıpranma (kale ağzı, orta nokta)
         '  float ld = pLineD(w), aa = max(length(fwidth(w)) * 0.75, 1e-4), hw = 0.06, hw2 = max(hw, aa * 0.5);',
-        '  float cov = clamp((hw2 - ld) / aa + 0.5, 0.0, 1.0) * (hw / hw2);',
-        '  return mix(c, vec3(0.93, 0.95, 0.91), cov * 0.92);',
+        '  float cov = clamp((hw2 - ld) / aa + 0.5, 0.0, 1.0) * (hw / hw2); cov *= mix(1.0, 0.62 + 0.55 * smoothstep(0.28, 0.62, yp), kd) * (1.0 - 0.35 * mk.r);',
+        '  c = mix(c, vec3(0.90, 0.92, 0.87), clamp(cov, 0.0, 1.0) * 0.94);',
+        '  float oz = mix(1.0, clamp(1.0 - (hs - h) * 1.7, 0.45, 1.25), kd);',
+        '  float nd = uLdir.y, s = sh * ado_tr(vW), kar = pow(max(dot(-v, normalize(uLdir + vec3(0.0, 0.05, 0.0))), 0.0), 3.0);',
+        '  vec3 r = c * (uAmbS * (0.80 + 0.20 * yp) + uAmbG * 0.25 + uSun * (0.30 + 0.70 * nd) * oz * s);',
+        '  r += c * vec3(1.25, 1.30, 0.55) * uSun * kar * (1.0 - nd) * 0.85 * s * (0.6 + 0.4 * yp);',        // yaprağın içinden geçen ışık
+        '  vec3 hv = normalize(uLdir + v); float sp = pow(max(hv.y, 0.0), mix(18.0, 120.0, uWet)), fr = pow(1.0 - max(v.y, 0.0), 4.0);',
+        '  r += uSun * sp * mix(0.030, 0.42, uWet) * s * (0.5 + yp) + uAmbS * fr * mix(0.05, 0.30, uWet);',
+        '  float kenar = length(vec2((w.x - uPG.x * 0.5) / 74.0, (w.y - uPG.y * 0.5) / 52.0)); r *= 1.03 - 0.10 * smoothstep(0.45, 1.2, kenar);',
+        '  return ado_grade(r);',
         '}'].join('\n');
     /* [vq] iki kademeli gölge: yakın kademe (uLightVPN, atlasın sol yarısı) içte tek başına, kenarında (%80-97) uzak kademeyle karışır;
        uCsm = 0 iken (atlas yok) yalnız uzak kademe = p_r3_08 penceresi */
@@ -1018,18 +1035,29 @@
         '  float sF = fade > 0.001 ? mix(1.0, shK(lc, uShA.z, uShA.w), fade) : 1.0;',
         '  return mix(sF, sN, wN);',
         '}'].join('\n');
-    var FS_TEX = '#version 300 es\nprecision ' + (VQ.pitch ? 'highp' : 'mediump') + ' float; in vec2 vUV; in vec3 vW; in vec4 vT; uniform sampler2D uTex; uniform vec4 uMul; uniform vec3 uCam; uniform vec3 uFogC; uniform float uFog; uniform float uPitch; uniform float uShadowOn; uniform mat4 uLightVP; uniform highp sampler2DShadow uShadow; uniform float uTexel; uniform float uBias; uniform float uGr; out vec4 o;\n' + GRADE + '\n' + PITCH_FN + '\nfloat ado_shadow() {\n  vec4 lp = uLightVP * vec4(vW, 1.0); vec3 lc = lp.xyz * 0.5 + 0.5; float bias = ' + (VQ.sh ? '0.0010' : '0.0016') + ';\n  vec2 e = abs(lc.xy - 0.5) * 2.0; float fade = 1.0 - smoothstep(' + (VQ.sh ? '0.93' : '0.82') + ', 1.0, max(e.x, e.y));\n  if (fade <= 0.001) return 1.0;\n  float sum = 0.0; vec2 tx = vec2(uTexel);\n  sum += texture(uShadow, vec3(lc.xy + vec2(-1.3,-1.3) * tx, lc.z - bias));\n  sum += texture(uShadow, vec3(lc.xy + vec2( 1.3,-1.3) * tx, lc.z - bias));\n  sum += texture(uShadow, vec3(lc.xy + vec2(-1.3, 1.3) * tx, lc.z - bias));\n  sum += texture(uShadow, vec3(lc.xy + vec2( 1.3, 1.3) * tx, lc.z - bias));\n  float sh = sum * 0.25; return mix(1.0, sh, fade);\n}\n' + CSM_TEX_FN + '\nvoid main(){ vec4 t = texture(uTex, vUV, uBias) * vT * uMul; vec3 c = t.rgb;\n  if (uPitch > 0.5) {\n    ' + (VQ.pitch ? 'c = ado_pitch(c); ' : '') + 'float d = length(vec2((vW.x - 52.5) / 75.0, (vW.z - 34.0) / 52.0)); c *= ' + (VQ.pitch ? '1.04 - 0.16 * smoothstep(0.30, 1.20, d)' : '1.08 - 0.34 * smoothstep(0.25, 1.15, d)') + ';\n    float sh = uShadowOn > 0.5 ? ' + (VQ.sh && VQ.csm ? 'ado_shadow2()' : 'ado_shadow()') + ' : 1.0; c *= mix(' + (VQ.sh ? '0.66' : '0.6') + ', 1.0, sh);\n    c = ado_grade(c * ' + (VQ.pitch ? '1.04' : '0.92') + ');\n  }' + (VQ.mat ? ' else if (uGr > 0.5) c = ado_grade(c * 1.5);' : '') + '\n  float f = 1.0 - exp(-length(vW - uCam) * uFog); c = mix(c, uFogC, clamp(f, 0.0, 0.85)); o = vec4(c, t.a); }';
+    var FS_TEX = '#version 300 es\nprecision highp float; in vec2 vUV; in vec3 vW; in vec4 vT; uniform sampler2D uTex; uniform vec4 uMul; uniform float uPitch; uniform float uShadowOn; uniform mat4 uLightVP; uniform highp sampler2DShadow uShadow; uniform float uTexel; uniform float uBias; uniform float uGr; uniform vec3 uCrL; out vec4 o;\n' + ORTAM + '\n' + PITCH_FN + '\nfloat ado_shadow() {\n  vec4 lp = uLightVP * vec4(vW, 1.0); vec3 lc = lp.xyz * 0.5 + 0.5; float bias = 0.0010;\n  vec2 e = abs(lc.xy - 0.5) * 2.0; float fade = 1.0 - smoothstep(0.93, 1.0, max(e.x, e.y));\n  if (fade <= 0.001) return 1.0;\n  float sum = 0.0; vec2 tx = vec2(uTexel);\n  sum += texture(uShadow, vec3(lc.xy + vec2(-1.3,-1.3) * tx, lc.z - bias));\n  sum += texture(uShadow, vec3(lc.xy + vec2( 1.3,-1.3) * tx, lc.z - bias));\n  sum += texture(uShadow, vec3(lc.xy + vec2(-1.3, 1.3) * tx, lc.z - bias));\n  sum += texture(uShadow, vec3(lc.xy + vec2( 1.3, 1.3) * tx, lc.z - bias));\n  return mix(1.0, sum * 0.25, fade);\n}\n' + CSM_TEX_FN + '\nvoid main(){\n  if (uPitch > 0.5) { vec3 mk = texture(uTex, vUV).rgb; float sh = uShadowOn > 0.5 ? ' + (VQ.sh && VQ.csm ? 'ado_shadow2()' : 'ado_shadow()') + ' : 1.0; o = vec4(ado_sis(ado_cim(mk, sh), vW), 1.0); return; }\n  vec4 t = texture(uTex, vUV, uBias) * vT * uMul; vec3 c = t.rgb;\n  if (uGr > 0.5) { if (t.a < 0.42) discard; c = ado_grade(c / max(t.a, 0.42) * uCrL); t.a = 1.0; }\n  o = vec4(ado_sis(c, vW), t.a); }';
     /* seyirci şeritleri: FS_TEX ile çizilir; tepe noktalar gol coşkusunda (uPulse) şerit fazıyla sıçrar - atılan tarafın tribünü daha güçlü */
-    var VS_CROWD = '#version 300 es\nlayout(location=0) in vec3 aPos; layout(location=1) in vec2 aUV; layout(location=2) in vec4 aTint;\nuniform mat4 uVP; uniform float uT; uniform float uPulse; uniform float uSide; uniform float uIdle;\nout vec2 vUV; out vec3 vW; out vec4 vT;\nvoid main(){ vec3 p = aPos; float ph = aTint.y * 6.2831; float near = 1.0 - min(1.0, abs(aTint.z - uSide) * 1.4);\n  float jump = uPulse * mix(0.35, 1.0, near) * max(0.0, sin(uT * 9.0 + ph)) * 0.32 + uIdle * 0.02 * sin(uT * 1.3 + ph * 3.0);\n  p.y += jump * (0.55 + 0.45 * aTint.w);\n  vUV = aUV; vW = p; vT = vec4(vec3(aTint.x * (1.0 + 0.25 * uPulse * near)), 1.0); gl_Position = uVP * vec4(p, 1.0); }';
+    var VS_CROWD = '#version 300 es\nlayout(location=0) in vec3 aPos; layout(location=1) in vec2 aUV; layout(location=2) in vec4 aTint;\nuniform mat4 uVP; uniform float uT; uniform float uPulse; uniform float uSide; uniform float uIdle;\nout vec2 vUV; out vec3 vW; out vec4 vT;\nvoid main(){ vec3 p = aPos; float ph = aTint.y * 6.2831; float near = 1.0 - min(1.0, abs(aTint.z - uSide) * 1.4);\n  float jump = uPulse * mix(0.35, 1.0, near) * max(0.0, sin(uT * 9.0 + ph)) * 0.32 + uIdle * 0.02 * sin(uT * 1.3 + ph * 3.0);\n  p.y += jump * (0.55 + 0.45 * aTint.w);\n  vUV = aUV; vW = p; vT = vec4(vec3(aTint.x * (0.90 + 0.10 * sin(ph * 5.0)) * (1.0 + 0.15 * uPulse * near)), 1.0); gl_Position = uVP * vec4(p, 1.0); }';
     /* ışık hâlesi (bloom) son işleme - yalnızca Yüksek kalite: sahne çoklu-örneklemeli (MSAA) ara tampona çizilir, çözülür,
        yalnızca gerçekten parlak yerler (projektör kafası/parlaması, çatı ışık şeridi, VAR ekranı) eşikten geçer, çeyrek çözünürlükte
        ayrılabilir Gauss ile yumuşatılıp sahneye eklenir. Saha çizgileri/beyaz forma eşiğin altında kalır (yumuşak diz eşiği). */
     var VS_POST = '#version 300 es\nlayout(location=0) in vec2 aP; out vec2 vUV; void main(){ vUV = aP * 0.5 + 0.5; gl_Position = vec4(aP, 0.0, 1.0); }';
-    var FS_BRIGHT = '#version 300 es\nprecision mediump float; in vec2 vUV; uniform sampler2D uSrc; uniform vec2 uPx; out vec4 o;\nvec3 bp(vec3 c){ float l = ' + (VQ.mat ? 'max(dot(c, vec3(0.2126, 0.7152, 0.0722)), max(c.r, max(c.g, c.b)) * 0.8)' : 'max(c.r, max(c.g, c.b))') + '; float k = clamp((l - 0.80) / 0.14, 0.0, 1.0); k = k * k; return c * k; }\nvoid main(){ vec3 a = bp(texture(uSrc, vUV + uPx * vec2(-1.0, -1.0)).rgb) + bp(texture(uSrc, vUV + uPx * vec2(1.0, -1.0)).rgb) + bp(texture(uSrc, vUV + uPx * vec2(-1.0, 1.0)).rgb) + bp(texture(uSrc, vUV + uPx * vec2(1.0, 1.0)).rgb); o = vec4(a * 0.25, 1.0); }';
+    var FS_BRIGHT = '#version 300 es\nprecision mediump float; in vec2 vUV; uniform sampler2D uSrc; uniform vec2 uPx; out vec4 o;\nvec3 bp(vec3 c){ float l = ' + (VQ.mat ? 'max(dot(c, vec3(0.2126, 0.7152, 0.0722)), max(c.r, max(c.g, c.b)) * 0.8)' : 'max(c.r, max(c.g, c.b))') + '; float k = clamp((l - 0.90) / 0.10, 0.0, 1.0); k = k * k; return c * k; }\nvoid main(){ vec3 a = bp(texture(uSrc, vUV + uPx * vec2(-1.0, -1.0)).rgb) + bp(texture(uSrc, vUV + uPx * vec2(1.0, -1.0)).rgb) + bp(texture(uSrc, vUV + uPx * vec2(-1.0, 1.0)).rgb) + bp(texture(uSrc, vUV + uPx * vec2(1.0, 1.0)).rgb); o = vec4(a * 0.25, 1.0); }';
     var FS_BLUR = '#version 300 es\nprecision mediump float; in vec2 vUV; uniform sampler2D uSrc; uniform vec2 uDir; out vec4 o;\nvoid main(){ vec3 c = texture(uSrc, vUV).rgb * 0.2270270270;\n  c += (texture(uSrc, vUV + uDir * 1.3846153846).rgb + texture(uSrc, vUV - uDir * 1.3846153846).rgb) * 0.3162162162;\n  c += (texture(uSrc, vUV + uDir * 3.2307692308).rgb + texture(uSrc, vUV - uDir * 3.2307692308).rgb) * 0.0702702703; o = vec4(c, 1.0); }';
-    var FS_COMP = '#version 300 es\nprecision mediump float; in vec2 vUV; uniform sampler2D uSrc; uniform sampler2D uBloom; uniform float uInt; out vec4 o;\nvoid main(){ vec3 c = texture(uSrc, vUV).rgb, b = texture(uBloom, vUV).rgb; o = vec4(c + b * uInt * (1.0 - c * 0.5), 1.0); }';
-    var VS_SKY = '#version 300 es\nlayout(location=0) in vec2 aP; out float vY; void main(){ vY = aP.y * 0.5 + 0.5; gl_Position = vec4(aP, 0.999, 1.0); }';
-    var FS_SKY = '#version 300 es\nprecision mediump float; in float vY; uniform vec3 uTop; uniform vec3 uBot; out vec4 o; void main(){ float t = smoothstep(0.35, 1.0, vY); o = vec4(mix(uBot, uTop, t), 1.0); }';
+    var FS_COMP = '#version 300 es\nprecision mediump float; in vec2 vUV; uniform sampler2D uSrc; uniform sampler2D uBloom; uniform float uInt; out vec4 o;\nvoid main(){ vec3 c = texture(uSrc, vUV).rgb, b = texture(uBloom, vUV).rgb; c = c + b * uInt * (1.0 - c * 0.5); vec2 q = vUV - 0.5; c *= 1.0 - 0.30 * smoothstep(0.18, 0.62, dot(q, q) * 1.35); o = vec4(c, 1.0); }';
+    /* [v199] gök: ekran ışınından (uR, uU, uF: kamera tabanı) yön; ufuk rengi, güneş çevresi, iki katmanlı bulut, gece yıldız */
+    var VS_SKY = '#version 300 es\nlayout(location=0) in vec2 aP; uniform vec3 uR; uniform vec3 uU; uniform vec3 uF; out vec3 vD; void main(){ vD = uF + uR * aP.x + uU * aP.y; gl_Position = vec4(aP, 0.999, 1.0); }';
+    var FS_SKY = ['#version 300 es', 'precision highp float; in vec3 vD; uniform vec3 uTop; uniform vec3 uMid; uniform vec3 uBot; uniform vec3 uSunC; uniform vec3 uLdir; uniform vec4 uBul; uniform float uT; out vec4 o;',
+        'float h2(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 13.7); }',
+        'float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y); }',
+        'float fb(vec2 p) { return vn(p) * 0.52 + vn(p * 2.1 + 3.7) * 0.27 + vn(p * 4.3 + 1.9) * 0.14 + vn(p * 8.7) * 0.07; }',
+        'void main(){ vec3 d = normalize(vD); float y = max(d.y, 0.0), s = max(dot(d, uLdir), 0.0);',
+        '  vec3 c = mix(uBot, uMid, smoothstep(0.0, 0.22, y)); c = mix(c, uTop, smoothstep(0.14, 0.75, y));',
+        '  c += uSunC * (pow(s, 5.0) * 0.28 + pow(s, 60.0) * 0.55 + smoothstep(0.9992, 0.9997, s) * 3.0);',
+        '  vec2 q = d.xz / (y + 0.16); float b = smoothstep(uBul.x, uBul.x + uBul.y, fb(q * 1.25 + uT * 0.004)) * smoothstep(0.02, 0.16, y);',
+        '  float g = fb(q * 1.25 + uLdir.xz * 0.35 + uT * 0.004); vec3 bc = mix(uMid * 0.55 + uSunC * 0.55, uBot * 0.75 + uSunC * 0.10, smoothstep(0.35, 0.75, g)); c = mix(c, bc * uBul.z, b * 0.85);',
+        '  if (uBul.w > 0.0) { vec2 yp = floor(d.xz / (y + 0.4) * 190.0); float yy = h2(yp); c += uBul.w * step(0.9965, yy) * (0.35 + 0.65 * h2(yp + 7.0)) * smoothstep(0.10, 0.4, y) * (1.0 - b); }',
+        '  o = vec4(clamp(c, 0.0, 1.0), 1.0); }'].join('\n');
     var VS_DEPTH = '#version 300 es\nlayout(location=0) in vec3 aPos;\nuniform mat4 uMVP;\nvoid main(){ gl_Position = uMVP * vec4(aPos, 1.0); }';
     var FS_DEPTH = '#version 300 es\nprecision mediump float; out vec4 o; void main(){ o = vec4(1.0); }';
     /* deri bağlamalı (skinned) oyuncu: çift kuaterniyon (DQS), kemik başına 2 vec4 (dönüş + öteleme). Kök (konum/yön/boy-yapı ölçeği)
@@ -1096,7 +1124,7 @@
         '  else { base = uBt[5].rgb; m = vec3(.08, 14., .15); }',
         '  if (uKitOn > 0.5 && vUV.x >= 0.0 && (vS == 0 || vS == 3)) { vec4 tk = texture(uKit, vec3(vUV, uLayer)); base = vS == 0 ? tk.rgb : mix(base, tk.rgb, tk.a); }',
         '  if (uMDOn > 0.5 && vUV2.x >= 0.0) base *= texture(uMD, vUV2).rgb * 2.0;',
-        '  if (vS == 3 || vS == 11) { float bl = dot(base, vec3(0.299, 0.587, 0.114)); base = max(vec3(0.0), mix(vec3(bl), base, ' + (VQ.face ? '1.06' : '1.14') + ')); }',
+        '  if (vS == 3 || vS == 11) { float bl = dot(base, vec3(0.299, 0.587, 0.114)); base = max(vec3(0.0), mix(vec3(bl), base, 1.12)) * vec3(0.99, 0.925, 0.865); }',
         '  if (uDetail > 0.5 && (vS <= 3 || vS == 7 || vS == 9)) {',
         '    float fw = length(fwidth(vB)), ap = 1.0 - smoothstep(0.006, 0.016, fw), aw = 1.0 - smoothstep(0.0004, 0.0012, fw);',
         VQ.ui ? ['    float h0 = (ap + aw > 0.001) ? detH(vB, vS, ap, aw) : 0.0;',      // [vq] yüzey gradyanı: dFdx/dFdy (tek detH)
@@ -1109,7 +1137,7 @@
         '      vec3 gw = mat3(uM) * qrot(vQ, g); n = normalize(n - (gw - dot(gw, n) * n)); }'].join('\n'),
         '  }',
         '  vec3 v = normalize(uCam - vW), l = uLdir, hv = normalize(l + v);',
-        '  float sh = ' + (VQ.sh && VQ.csm ? 'shP2' : 'shP') + '(vW, n), nl = dot(n, l), ao = vAO, hemi = n.y * 0.5 + 0.5, extra = 0.0;',
+        '  float sh = ' + (VQ.sh && VQ.csm ? 'shP2' : 'shP') + '(vW, n) * ado_tr(vW), nl = dot(n, l), ao = vAO, hemi = n.y * 0.5 + 0.5, extra = 0.0;',
         '  vec3 spc = vec3(0.0);',
         '  if (vS == 10) {',                                              // göz: sklera / iris (radyal lifli) / göz bebeği + kornea parlaması
         '    float r = length(vUV), ang = atan(vUV.y, vUV.x);',
@@ -1128,7 +1156,7 @@
         '  }',
         '  float d = max((nl + m.z) / (1.0 + m.z), 0.0);',
         '  float d2l = max((dot(n, uL2) + m.z) / (1.0 + m.z), 0.0), d3l = max((dot(n, uL3) + m.z) / (1.0 + m.z), 0.0);',
-        '  vec3 c = base * (mix(uAmbG, uAmbS, hemi) * ao + uSun * d * ' + (VQ.mat ? 'mix(0.3, 1.0, sh)' : 'sh') + ' * mix(1.0, ao, 0.4) + (uC2 * d2l + uC3 * d3l) * ao);',
+        '  vec3 c = base * (mix(uAmbG, uAmbS, hemi) * ao + uSun * d * mix(0.10, 1.0, sh) * mix(1.0, ao, 0.4) + (uC2 * d2l + uC3 * d3l) * ao);',
         '  if (vS == 3) c += base * vec3(0.30, 0.07, 0.03) * uSun * sh * max(0.0, 1.0 - abs(nl - 0.05) * 3.5) * 0.5;',     // ten: gölge sınırında kırmızımsı geçiş (yüzey altı saçılım yaklaşımı)
         '  float fr = 0.04 + 0.96 * pow(1.0 - max(dot(n, v), 0.0), 5.0);',
         '  float sp = m.x * (m.y + 8.0) / 25.13 * pow(max(dot(n, hv), 0.0), m.y) * smoothstep(0.0, 0.15, nl);',
@@ -1142,11 +1170,11 @@
             '    c += mix(base, vec3(1.0), 0.3) * 0.34 * 3.1416 * (D1 * V1 * nlc * uSun * sh + D3 * V3 * nl3 * uC3) * ao;',
             '  }',
             '  if (vS == 3) c += uSun * (0.05 * 68.0 / 25.13) * pow(max(dot(n, hv), 0.0), 60.0) * smoothstep(0.0, 0.15, nl) * sh * ao;',      // [vq] ten: dar yağlı parlama lobu
-            '  c += 0.16 * pow(1.0 - nv, 4.0) * vec3(0.55, 0.62, 0.75) * ao;'].join('\n') :
+            '  c += 0.34 * pow(1.0 - nv, 4.0) * uAmbS * ao;'].join('\n') :
         '  c += 0.42 * pow(1.0 - max(dot(n, v), 0.0), 3.0) * vec3(0.55, 0.62, 0.75) * ao;',
         '  if (kmt > 0.5) { vec3 re = reflect(-v, n); c = base * (mix(uAmbG, uAmbS, clamp(re.y * 0.5 + 0.5, 0.0, 1.0)) * 1.3 + uSun * (0.25 * d + 0.9 * smoothstep(0.35, 0.95, re.y)) * mix(0.5, 1.0, sh)) * ao + uSun * pow(max(dot(n, hv), 0.0), 140.0) * 1.2 * sh; }',      // [v196] aynalı krampon
         '  c = ado_grade(c);',
-        '  float f = 1.0 - exp(-length(vW - uCam) * uFog); o = vec4(mix(c, uFogC, clamp(f, 0.0, 0.85)), 1.0);',
+        '  o = vec4(ado_sis(c, vW), 1.0);',
         '}'].join('\n');
     var VS_SKD = '#version 300 es\nlayout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=4) in vec2 aBone; layout(location=5) in float aW;\nuniform mat4 uMVP;\n' + SK_PROP + SK_DQS + 'void main(){ vec3 n; vec3 p = skinP(propFix(aPos, aBone, aW), aNor, aBone, aW, n); gl_Position = uMVP * vec4(p, 1.0); }';
 
@@ -1367,18 +1395,14 @@
         function mkCanvas(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d', { willReadFrequently: true }); return c; }   // [opt] CPU bellekli: dokuya yükleme GPU geri okuması beklemez
         var PX0 = -6, PX1 = PW + 6, PZ0 = -6, PZ1 = PH + 6;            // çim dokusunun kapsadığı dünya dikdörtgeni
         function pitchCanvas() {
-            var pw = 2048, ph = Math.round(pw * (PZ1 - PZ0) / (PX1 - PX0)), c = mkCanvas(pw, ph), g = c.getContext('2d'), s = pw / (PX1 - PX0), rnd = rngf(1234);
+            var pw = 1024, ph = Math.round(pw * (PZ1 - PZ0) / (PX1 - PX0)), c = mkCanvas(pw, ph), g = c.getContext('2d'), s = pw / (PX1 - PX0), rnd = rngf(1234), C = cfg.C, k;
             function X(x) { return (x - PX0) * s; } function Z(z) { return (z - PZ0) * s; }
-            var nb = 22, bw = (PX1 - PX0) / nb;
-            for (var i = 0; i < nb; i++) { g.fillStyle = VQ.pitch ? (i % 2 ? '#2d7639' : '#368f4a') : (i % 2 ? '#296b32' : '#3a9a51'); g.fillRect(i * bw * s, 0, bw * s + 1, ph); }   // [vq] kalan şerit kontrastı bakış yönünden (FS_TEX)
-            var nb2 = 15, bh2 = ph / nb2;                                     // çapraz biçim (hafif dama deseni): yatay bant, düşük alfa ile üst üste
-            for (var i2 = 0; i2 < nb2; i2++) { g.fillStyle = i2 % 2 ? 'rgba(0,0,0,.05)' : 'rgba(255,255,255,.035)'; g.fillRect(0, i2 * bh2, pw, bh2 + 1); }
-            for (var k = 0; k < 90000; k++) { g.fillStyle = 'rgba(' + (rnd() < .5 ? '10,40,14' : '190,230,150') + ',' + (.025 + rnd() * .05).toFixed(3) + ')'; var w0 = 1 + rnd() * 2.2; g.fillRect(rnd() * pw, rnd() * ph, w0, 1 + rnd() * 3.5); }
-            var lg = g.createLinearGradient(0, 0, 0, ph); lg.addColorStop(0, 'rgba(0,0,0,.10)'); lg.addColorStop(.5, 'rgba(255,255,255,.02)'); lg.addColorStop(1, 'rgba(0,0,0,.10)'); g.fillStyle = lg; g.fillRect(0, 0, pw, ph);
-            var C = cfg.C;
-            function wear(x, z, r, a) { var gr = g.createRadialGradient(X(x), Z(z), 0, X(x), Z(z), r * s); gr.addColorStop(0, 'rgba(60,40,18,' + a + ')'); gr.addColorStop(.7, 'rgba(60,40,18,' + (a * .4).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(60,40,18,0)'); g.fillStyle = gr; g.beginPath(); g.arc(X(x), Z(z), r * s, 0, 7); g.fill(); }
-            wear(PW / 2, PH / 2, 3.4, .16); wear(11, PH / 2, 2.6, .22); wear(PW - 11, PH / 2, 2.6, .22);
-            wear(0, PH / 2, 4.2, .13); wear(PW, PH / 2, 4.2, .13);
+            /* [v199] yalnız yıpranma maskesi (R kanalı): kale ağzı, penaltı ve orta nokta, yan hakem koridoru; renk ve çizgiler gölgelendiricide */
+            g.fillStyle = '#000'; g.fillRect(0, 0, pw, ph); g.globalCompositeOperation = 'lighter';
+            function wear(x, z, rx, rz, a, n) { for (var q = 0; q < n; q++) { var an = rnd() * 6.283, ru = Math.sqrt(rnd()) * (.35 + .65 * rnd()), px = X(x + Math.cos(an) * ru * rx), pz = Z(z + Math.sin(an) * ru * rz), r = (.12 + rnd() * .45) * s, gr = g.createRadialGradient(px, pz, 0, px, pz, r); gr.addColorStop(0, 'rgba(255,0,0,' + (a * (.5 + rnd() * .5)).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(255,0,0,0)'); g.fillStyle = gr; g.fillRect(px - r, pz - r, r * 2, r * 2); } }
+            wear(1.2, PH / 2, 2.6, 4.2, .10, 260); wear(PW - 1.2, PH / 2, 2.6, 4.2, .10, 260); wear(11, PH / 2, 1.3, 1.3, .12, 70); wear(PW - 11, PH / 2, 1.3, 1.3, .12, 70); wear(PW / 2, PH / 2, 2.4, 2.4, .08, 120);
+            wear(PW / 4, -.9, PW / 4, .5, .07, 260); wear(PW * .75, PH + .9, PW / 4, .5, .07, 260); for (k = 0; k < 220; k++) wear(rnd() * PW, PH * (.12 + .76 * rnd()), .5, .5, .05, 1);
+            g.globalCompositeOperation = 'source-over';
             if (VQ.pitch) return c;                                          // [vq] çizgiler golgelendiricide analitik (SDF) çizilir
             g.strokeStyle = 'rgba(244,247,240,.93)'; g.lineWidth = Math.max(1.6, .13 * s); g.lineCap = 'butt'; g.fillStyle = 'rgba(244,247,240,.93)';
             g.strokeRect(X(0), Z(0), PW * s, PH * s);
@@ -1395,31 +1419,34 @@
             });
             return c;
         }
-        function detailCanvas() {                                            // [vq] 256² döşenebilir çim ayrıntısı (periyodik değer gürültüsü + kısa yaprak çizgileri)
-            var N = 256, c = mkCanvas(N, N), g = c.getContext('2d'), im = g.createImageData(N, N), d = im.data, rnd = rngf(9182), x, y, k;
+        function detailCanvas() {                                            // [v199] 512² döşenebilir: R yaprak yüksekliği (üst üste binen yapraklar, uçları açık), G orta ve B geniş ölçekli ton farkı
+            var N = 512, c = mkCanvas(N, N), g = c.getContext('2d'), rnd = rngf(9182), x, y, k;
             function lat(f, sd) { var a = new Float32Array(f * f), r2 = rngf(sd); for (var j = 0; j < a.length; j++) a[j] = r2(); return a; }
             function vnz(L, f, x0, y0) { var fx = x0 * f / N, fy = y0 * f / N, ix = Math.floor(fx), iy = Math.floor(fy), tx = fx - ix, ty = fy - iy; tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty);
                 var x1 = ix % f, y1 = iy % f, x2 = (ix + 1) % f, y2 = (iy + 1) % f, a = L[y1 * f + x1], b = L[y1 * f + x2], c2 = L[y2 * f + x1], e = L[y2 * f + x2]; return (a + (b - a) * tx) * (1 - ty) + (c2 + (e - c2) * tx) * ty; }
-            var L1 = lat(32, 11), L2 = lat(64, 12), L3 = lat(128, 13), M1 = lat(8, 21), M2 = lat(16, 22), B1 = lat(4, 31), B2 = lat(8, 32);
-            for (y = 0; y < N; y++) for (x = 0; x < N; x++) {
-                var o = (y * N + x) * 4, r = .5 * vnz(L1, 32, x, y) + .3 * vnz(L2, 64, x, y) + .2 * vnz(L3, 128, x, y), gg = .6 * vnz(M1, 8, x, y) + .4 * vnz(M2, 16, x, y), bb = .7 * vnz(B1, 4, x, y) + .3 * vnz(B2, 8, x, y);
-                d[o] = clamp(Math.round((.5 + (r - .5) * 1.9) * 255), 0, 255); d[o + 1] = clamp(Math.round((.5 + (gg - .5) * 1.8) * 255), 0, 255); d[o + 2] = clamp(Math.round((.5 + (bb - .5) * 2.2) * 255), 0, 255); d[o + 3] = 255;
+            g.fillStyle = '#3a0000'; g.fillRect(0, 0, N, N); g.lineCap = 'round';
+            for (k = 0; k < 7200; k++) {                                     // yapraklar: önce dipte koyular, sonra üstte açıklar
+                var u = k / 7200, px = rnd() * N, py = rnd() * N, an = rnd() * 6.283, ln = 7 + rnd() * 13, eg = (rnd() - .5) * 7, dx = Math.cos(an), dy = Math.sin(an), t0 = 50 + u * 130 + rnd() * 40, ox, oy;
+                g.strokeStyle = 'rgb(' + Math.min(255, t0 | 0) + ',0,0)'; g.lineWidth = 1.5 + rnd() * 1.5;
+                for (ox = (px < 22 ? 0 : px > N - 22 ? -1 : 0); ox <= (px < 22 ? 1 : 0); ox++) for (oy = (py < 22 ? 0 : py > N - 22 ? -1 : 0); oy <= (py < 22 ? 1 : 0); oy++) {
+                    var bx = px + ox * N, by = py + oy * N; g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo(bx + dx * ln * .5 - dy * eg, by + dy * ln * .5 + dx * eg, bx + dx * ln, by + dy * ln); g.stroke(); }
             }
-            g.putImageData(im, 0, 0);
-            g.globalCompositeOperation = 'source-over'; g.lineCap = 'round';
-            for (k = 0; k < 2600; k++) {                                     // yaprak çizgileri: R kanalında kısa açık/koyu çizgiler (kenardan taşan sarılır)
-                var px = rnd() * N, py = rnd() * N, an = rnd() * Math.PI, ln = 3 + rnd() * 7, lt = rnd() < .5, ox, oy;
-                g.strokeStyle = lt ? 'rgba(255,0,0,' + (.18 + rnd() * .25).toFixed(2) + ')' : 'rgba(0,0,0,' + (.10 + rnd() * .18).toFixed(2) + ')'; g.lineWidth = .8 + rnd() * .7;
-                for (ox = -1; ox <= 1; ox++) for (oy = -1; oy <= 1; oy++) { var bx2 = px + ox * N, by2 = py + oy * N; if (bx2 < -12 || bx2 > N + 12 || by2 < -12 || by2 > N + 12) continue; g.beginPath(); g.moveTo(bx2, by2); g.lineTo(bx2 + Math.cos(an) * ln, by2 + Math.sin(an) * ln); g.stroke(); }
-            }
-            return c;
+            var im = g.getImageData(0, 0, N, N), d = im.data, M1 = lat(8, 21), M2 = lat(24, 22), M3 = lat(64, 23), B1 = lat(4, 31), B2 = lat(9, 32), B3 = lat(24, 33);
+            for (y = 0; y < N; y++) for (x = 0; x < N; x++) { var o = (y * N + x) * 4; d[o + 1] = 255 * clamp(.5 + (.45 * vnz(M1, 8, x, y) + .33 * vnz(M2, 24, x, y) + .22 * vnz(M3, 64, x, y) - .5) * 1.9, 0, 1); d[o + 2] = 255 * clamp(.5 + (.55 * vnz(B1, 4, x, y) + .30 * vnz(B2, 9, x, y) + .15 * vnz(B3, 24, x, y) - .5) * 2.1, 0, 1); d[o + 3] = 255; }
+            g.putImageData(im, 0, 0); return c;
         }
-        function boardCanvas() {
-            var c = mkCanvas(2048, 64), g = c.getContext('2d'), grd = g.createLinearGradient(0, 0, 0, 64); grd.addColorStop(0, '#12233a'); grd.addColorStop(1, '#0a1526'); g.fillStyle = grd; g.fillRect(0, 0, 2048, 64);
-            var words = ['ADOBALL', 'FUTBOL MENAJERLİK', 'OYNA · KAZAN', 'ADOBALL', 'HER PAS BİR KARAR'], cols = ['#ffd21f', '#7fd1ff', '#ffffff', '#ffd21f', '#7fd1ff'], x = 30;
-            g.textBaseline = 'middle'; g.font = '800 34px sans-serif';
-            for (var i = 0; i < 5; i++) { var w = g.measureText(words[i]).width; g.fillStyle = cols[i]; g.fillText(words[i], x, 34); x += w + 44; g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(x - 24, 22, 4, 22); if (x > 1990) break; }
-            g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(0, 0, 2048, 4);
+        /* [v199] LED panolar: ev sahibi ve deplasman adı takım renginde, arada oyunun adı; ince LED ızgarası. Gerçek marka yok */
+        function boardCanvas(o) {
+            var c = mkCanvas(2048, 96), g = c.getContext('2d'), h = o && o.cols ? hex2rgb(o.cols[0]) : [.1, .2, .35], a = o && o.cols ? hex2rgb(o.cols[1]) : [.2, .2, .25], nm = (o && o.names) || [];
+            function r8(q, m) { return 'rgb(' + q.map(function (v) { return Math.round(clamp(v * m, 0, 1) * 255); }).join(',') + ')'; } function yk(q) { return .3 * q[0] + .59 * q[1] + .11 * q[2] > .55; }
+            var ink = [.045, .06, .085], B = [[String(nm[0] || 'EV SAHİBİ'), h, 520], ['FUTBOL KARİYERİ', ink, 560], [String(nm[1] || 'KONUK'), a, 440], ['ADOBALL', ink, 528]], x = 0;
+            B.forEach(function (b, i) {
+                var gr = g.createLinearGradient(x, 0, x + b[2], 0); gr.addColorStop(0, r8(b[1], .92)); gr.addColorStop(1, r8(b[1], .70)); g.fillStyle = gr; g.fillRect(x, 0, b[2], 96);
+                if (i % 2) { g.fillStyle = r8(mixc(h, [1, 1, 1], .25), 1); g.fillRect(x, 84, b[2], 5); } else { g.fillStyle = 'rgba(255,255,255,.10)'; for (var q = 0; q < 5; q++) { g.beginPath(); g.moveTo(x + b[2] - 150 + q * 34, 0); g.lineTo(x + b[2] - 132 + q * 34, 0); g.lineTo(x + b[2] - 180 + q * 34, 96); g.lineTo(x + b[2] - 198 + q * 34, 96); g.fill(); } }
+                var t = b[0]; try { t = t.toLocaleUpperCase('tr-TR'); } catch (e) { } var fs = 58; g.textAlign = 'center'; g.textBaseline = 'middle'; do { g.font = '800 ' + fs + 'px "Archivo","Barlow Condensed",system-ui,sans-serif'; fs -= 3; } while (g.measureText(t).width > b[2] - 70 && fs > 20);
+                g.fillStyle = yk(b[1]) ? '#101418' : '#f6f8fa'; g.fillText(t, x + b[2] / 2, 46); x += b[2];
+            });
+            g.fillStyle = 'rgba(0,0,0,.16)'; for (var y = 0; y < 96; y += 4) g.fillRect(0, y, 2048, 1);
             return c;
         }
         function netCanvas() {
@@ -1449,30 +1476,32 @@
             gr.addColorStop(0, 'rgba(255,255,250,.95)'); gr.addColorStop(.28, 'rgba(255,250,235,.55)'); gr.addColorStop(.6, 'rgba(255,245,220,.16)'); gr.addColorStop(1, 'rgba(255,245,220,0)');
             g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return c;
         }
-        /* seyirci dokusu: 16 şerit x 64 kişi (kişi başı 16x64 px). Şerit 0-5 ev sahibi ağırlıklı, 6-11 deplasman, 12-15 karışık.
-           Oturan/ayakta, kollar havada, atkılı, boş koltuk çeşitleri - rastgelelik sabit tohumlu (her maçta aynı takım renkleriyle aynı tribün). */
+        /* [v199] seyirci dokusu: 16 şerit x 64 kişi, kişi başı 32x64 px, saydam zeminli siluet (sıralar birbirinin önünde görünür, kutu sırası görüntüsü yok).
+           Şerit 0-5 ev sahibi ağırlıklı, 6-11 deplasman, 12-15 karışık; ışık üstten, gövde yanları ve oturan bacaklar koyulaşır; rastgelelik sabit tohumlu. */
         function crowdCanvas(home, away, neutral) {
-            var W2 = 1024, H2 = 1024, c = mkCanvas(W2, H2), g = c.getContext('2d'), rnd = rngf(4242), k, i;
+            var W2 = 2048, H2 = 1024, c = mkCanvas(W2, H2), g = c.getContext('2d'), rnd = rngf(4242), k, i;
             function rgb(col, m) { m = m == null ? 1 : m; return 'rgb(' + Math.round(clamp(col[0] * m, 0, 1) * 255) + ',' + Math.round(clamp(col[1] * m, 0, 1) * 255) + ',' + Math.round(clamp(col[2] * m, 0, 1) * 255) + ')'; }
+            var gun = [[.16, .18, .22], [.30, .32, .36], [.52, .50, .46], [.12, .15, .24], [.40, .30, .22], [.70, .70, .70], [.22, .28, .24], [.48, .16, .16]].concat(neutral);
             for (k = 0; k < 16; k++) {
-                var y0 = k * 64, bias = k < 6 ? 0 : k < 12 ? 1 : 2, seat = bias === 0 ? mixc(home, [0, 0, 0], .55) : bias === 1 ? mixc(away, [0, 0, 0], .55) : [.16, .18, .23];
-                var gr = g.createLinearGradient(0, y0, 0, y0 + 64); gr.addColorStop(0, '#0b0e15'); gr.addColorStop(1, '#151a24'); g.fillStyle = gr; g.fillRect(0, y0, W2, 64);
-                for (i = 0; i < 64; i++) {
-                    var x = i * 16 + 8 + (rnd() - .5) * 3;
-                    g.fillStyle = rgb(seat, .9); g.fillRect(x - 6, y0 + 40, 12, 20);                                  // koltuk sırtı
-                    if (rnd() < .10) continue;                                                                    // boş koltuk
-                    var u = rnd(), pc;
-                    if (bias === 0) pc = u < .72 ? mixc(home, [1, 1, 1], rnd() * .25) : neutral[(rnd() * 6) | 0];
-                    else if (bias === 1) pc = u < .70 ? mixc(away, [1, 1, 1], rnd() * .25) : neutral[(rnd() * 6) | 0];
-                    else pc = u < .30 ? mixc(home, [1, 1, 1], rnd() * .2) : u < .42 ? mixc(away, [1, 1, 1], rnd() * .2) : neutral[(rnd() * 6) | 0];
-                    var stand = rnd() < .25 ? -7 : 0, sk = SKIN[(rnd() * 5) | 0], hy = y0 + 20 + stand + (rnd() - .5) * 3, sh = .82 + rnd() * .3, by = hy + 6;
-                    g.fillStyle = rgb(pc, sh); g.beginPath(); g.moveTo(x - 6, y0 + 64); g.lineTo(x - 6.5, by + 5); g.quadraticCurveTo(x - 6, by, x, by); g.quadraticCurveTo(x + 6, by, x + 6.5, by + 5); g.lineTo(x + 6, y0 + 64); g.closePath(); g.fill();   // gövde
-                    if (rnd() < .18) { g.fillStyle = rgb(bias === 1 ? away : home, 1.05); g.fillRect(x - 6, by + 4, 12, 3); }                         // atkı
-                    if (rnd() < .12) { g.fillStyle = rgb(sk, .95); g.fillRect(x - 7, hy - 14, 2.2, 14); g.fillRect(x + 5, hy - 14, 2.2, 14); }            // kollar havada
-                    g.fillStyle = rgb(sk, .9 + rnd() * .15); g.beginPath(); g.ellipse(x, hy, 4.2, 5, 0, 0, 7); g.fill();                                 // baş
-                    g.fillStyle = rgb(HAIR[(rnd() * 6) | 0]); g.beginPath(); g.ellipse(x, hy - 2.2, 4.4, 3.2, 0, Math.PI, 2 * Math.PI); g.fill();       // saç
+                var y0 = k * 64, bias = k < 6 ? 0 : k < 12 ? 1 : 2;
+                g.save(); g.beginPath(); g.rect(0, y0, W2, 64); g.clip();
+                for (i = -1; i < 65; i++) {
+                    if (i < 0 || i > 63) continue; if (rnd() < .06) continue;
+                    var x = i * 32 + 16 + (rnd() - .5) * 11, u = rnd(), pc, ay = rnd() < .22, sk = SKIN[(rnd() * 5) | 0], sh = .62 + rnd() * .42, kol = rnd(), en = 11.5 + rnd() * 3.5;
+                    if (bias === 0) pc = u < .58 ? home : gun[(rnd() * gun.length) | 0]; else if (bias === 1) pc = u < .56 ? away : gun[(rnd() * gun.length) | 0]; else pc = u < .26 ? home : u < .36 ? away : gun[(rnd() * gun.length) | 0];
+                    pc = mixc(pc, [.5, .5, .5], .10 + rnd() * .16);
+                    var hy = y0 + (ay ? 13 : 23) + rnd() * 6, om = hy + 9, eg = (rnd() - .5) * 4;
+                    var gr = g.createLinearGradient(x - en, 0, x + en, 0); gr.addColorStop(0, rgb(pc, sh * .52)); gr.addColorStop(.42, rgb(pc, sh * 1.08)); gr.addColorStop(1, rgb(pc, sh * .58));
+                    g.fillStyle = gr; g.beginPath(); g.moveTo(x - en * .82 + eg * .2, y0 + 65); g.bezierCurveTo(x - en * 1.12, om + 18, x - en * 1.08, om + 4, x - en * .42 + eg, om); g.lineTo(x + en * .42 + eg, om); g.bezierCurveTo(x + en * 1.08, om + 4, x + en * 1.12, om + 18, x + en * .82 + eg * .2, y0 + 65); g.fill();
+                    if (kol < .12) { g.strokeStyle = rgb(sk, sh); g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - en * .8, om + 8); g.lineTo(x - en * 1.05 + eg, hy - 11); g.moveTo(x + en * .8, om + 8); g.lineTo(x + en * 1.0 + eg, hy - 9); g.stroke(); }
+                    else if (kol < .34) { g.strokeStyle = rgb(sk, sh * .9); g.lineWidth = 4.2; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - en * .7, om + 20); g.lineTo(x - 2, om + 25); g.lineTo(x + en * .7, om + 19); g.stroke(); }
+                    else if (kol < .42) { g.fillStyle = rgb(bias === 1 ? away : home, sh * 1.15); g.fillRect(x - en * .62 + eg, om - 1, en * 1.24, 4.5); g.fillRect(x + en * .12 + eg, om + 2, 4.5, 15); }
+                    g.fillStyle = rgb(sk, sh * .72); g.fillRect(x - 2.6 + eg, hy + 4, 5.2, 7);
+                    var hx = x + eg, hg = g.createRadialGradient(hx - 1.5, hy - 2.5, 1, hx, hy, 8); hg.addColorStop(0, rgb(sk, sh * 1.16)); hg.addColorStop(1, rgb(sk, sh * .66)); g.fillStyle = hg; g.beginPath(); g.ellipse(hx, hy, 5.4, 6.8, 0, 0, 7); g.fill();
+                    var kap = rnd(); g.fillStyle = kap < .16 ? rgb(rnd() < .5 ? (bias === 1 ? away : home) : [.12, .13, .16], sh) : rgb(HAIR[(rnd() * 6) | 0], sh * 1.05);
+                    g.beginPath(); g.ellipse(hx, hy - 1.8, 5.9, 5.8, 0, Math.PI * .98, Math.PI * 2.02); g.fill(); if (kap > .72) { g.fillRect(hx - 6, hy - 2.5, 2.4, 8); g.fillRect(hx + 3.6, hy - 2.5, 2.4, 8); }
                 }
-                var sh2 = g.createLinearGradient(0, y0, 0, y0 + 64); sh2.addColorStop(0, 'rgba(255,255,255,.06)'); sh2.addColorStop(.6, 'rgba(0,0,0,0)'); sh2.addColorStop(1, 'rgba(0,0,0,.28)'); g.fillStyle = sh2; g.fillRect(0, y0, W2, 64);
+                var dk = g.createLinearGradient(0, y0, 0, y0 + 64); dk.addColorStop(.35, 'rgba(6,8,12,0)'); dk.addColorStop(1, 'rgba(6,8,12,.62)'); g.globalCompositeOperation = 'source-atop'; g.fillStyle = dk; g.fillRect(0, y0, W2, 64); g.restore();
             }
             return c;
         }
@@ -1488,7 +1517,7 @@
         if (VQ.pitch) {                                                      // [vq] çim ayrıntı dokusu: iki eksende tekrar, mipmap + anizotropi
             T.detail = tex(detailCanvas(), { mip: true }); gl.bindTexture(gl.TEXTURE_2D, T.detail); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
         }
-        var U_STR = new Float32Array([PX0, PZ0, (PX1 - PX0) / 22, (PZ1 - PZ0) / 15]), U_PG = new Float32Array([PW, PH, cfg.C && cfg.C.PA_Y0 != null ? cfg.C.PA_Y0 : PH / 2 - 20.16, cfg.C && cfg.C.PA_Y1 != null ? cfg.C.PA_Y1 : PH / 2 + 20.16]);
+        var U_STR = new Float32Array([0, 0, PW / 19, PH / 13]), U_PG = new Float32Array([PW, PH, cfg.C && cfg.C.PA_Y0 != null ? cfg.C.PA_Y0 : PH / 2 - 20.16, cfg.C && cfg.C.PA_Y1 != null ? cfg.C.PA_Y1 : PH / 2 + 20.16]);
         var white1 = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, white1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]));
 
         /* ----- dinamik dörtgen tamponu (gölgeler, halkalar, zemin katmanı, panolar) ----- */
@@ -1527,7 +1556,7 @@
             for (var f = 0; f < FLOOD_POS.length; f++) {
                 if (f === FLOOD_SKIP) continue;
                 var fp = FLOOD_POS[f], dx = x - fp[0], dz = z - fp[1], hd = Math.sqrt(dx * dx + dz * dz) || 1, ux = dx / hd, uz = dz / hd, len = 1.85 * sc * hd / FLOOD_H;
-                var a = a0 * .19 * (hd > 122.2 ? .45 : hd < 55 ? 1 : 55 / hd), px = -uz * .26, pz = ux * .26, x0 = x - ux * .12, z0 = z - uz * .12, x1 = x + ux * len, z1 = z + uz * len;
+                var a = a0 * .24 * LIGHTS.yi * (hd > 122.2 ? .45 : hd < 55 ? 1 : 55 / hd), px = -uz * .26, pz = ux * .26, x0 = x - ux * .12, z0 = z - uz * .12, x1 = x + ux * len, z1 = z + uz * len;
                 for (var k = 0; k < 6; k++) {
                     var u = STRIP_UV[k * 2], sv = STRIP_S[k], o = qn * 9;
                     qbuf[o] = (u ? x1 : x0) + px * sv; qbuf[o + 1] = .033; qbuf[o + 2] = (u ? z1 : z0) + pz * sv; qbuf[o + 3] = u; qbuf[o + 4] = STRIP_UV[k * 2 + 1];
@@ -1548,12 +1577,22 @@
 
         /* ----- sahne (maça özel) ----- */
         var S = { team: [[.9, .1, .2], [.1, .6, 1]], gk: [[.2, .8, .3], [1, .6, .1]], pal: [], pos: [], names: [], sceneryKey: '', sc: null, players: null };
-        var SC = null;      // statik sahne tamponları
-        var LIGHTS = { sun: [1.22, 1.16, 1.02], ambS: [.46, .52, .64], ambG: [.22, .27, .19], ldir: null, fogC: [.07, .10, .16], fog: .0042 };
-        (function () { var l = [-.35, .82, .42], n = Math.hypot(l[0], l[1], l[2]); LIGHTS.ldir = [l[0] / n, l[1] / n, l[2] / n]; })();
-        /* oyuncular için ek projektör ışıkları (gölgesiz): karşı köşeden dolgu + kamera karşısından arka/kenar ışığı - gece maçında dört
-           direkten gelen çok yönlü aydınlatmanın karşılığı; oyuncu hacmi (omuz, yüz, kas) tek ışıktaki gibi düz görünmez */
-        (function () { function nz(v) { var n = Math.hypot(v[0], v[1], v[2]); return [v[0] / n, v[1] / n, v[2] / n]; } LIGHTS.l2 = nz([.50, .62, -.60]); LIGHTS.c2 = [.34, .35, .38]; LIGHTS.l3 = nz([-.15, .50, -.85]); LIGHTS.c3 = [.26, .28, .34]; })();
+        var SC = null, SC_O = null;      // statik sahne tamponları
+        /* [v199] hava ve saat: sun ana ışık (güneş / ana projektör), ambS-ambG gök ve zemin dolgusu, c2-c3 yan ve arka ışık, tr tribün gölgesi (x kenar, y, yumuşaklık),
+           st stadyumun gök payı + güneş payı, cr seyirci ışığı, gl projektör parlaması, yi projektör gölgesi, bul bulut (eşik, genişlik, parlaklık, yıldız) */
+        var HAVA = {
+            altin: { sun: [1.62, 1.27, .90], ambS: [.54, .64, .82], ambG: [.34, .36, .24], ldir: [-.70, .47, -.46], fogC: [.86, .70, .56], fog: .0016, c2: [.20, .24, .32], l2: [.55, .5, .62], c3: [.30, .22, .14], l3: [-.6, .35, -.70],
+                top: [.20, .36, .62], mid: [.62, .66, .74], bot: [.98, .76, .52], sunC: [1, .72, .40], bul: [.46, .30, 1.12, 0], tr: [-26, 24, 1.1], st: [1.15, 1.22, 1.42, 1.25], cr: [1.45, 1.30, 1.18], gl: .35, yi: 0, wet: 0 },
+            gunduz: { sun: [1.36, 1.27, 1.10], ambS: [.62, .72, .88], ambG: [.36, .40, .26], ldir: [-.46, .76, .46], fogC: [.76, .84, .92], fog: .0014, c2: [.18, .20, .24], l2: [.5, .62, -.6], c3: [.18, .20, .24], l3: [-.15, .5, -.85],
+                top: [.16, .38, .72], mid: [.46, .66, .88], bot: [.82, .89, .94], sunC: [.9, .86, .74], bul: [.50, .24, 1.25, 0], tr: [-26, 24, .8], st: [1.65, 1.70, 1.80, 1.05], cr: [1.65, 1.62, 1.55], gl: 0, yi: 0, wet: 0 },
+            bulut: { sun: [.52, .53, .54], ambS: [.96, 1.00, 1.05], ambG: [.42, .45, .36], ldir: [-.30, .90, .30], fogC: [.74, .78, .81], fog: .0026, c2: [.14, .15, .16], l2: [.5, .62, -.6], c3: [.14, .15, .16], l3: [-.15, .5, -.85],
+                top: [.52, .58, .65], mid: [.66, .71, .76], bot: [.80, .83, .85], sunC: [.10, .10, .10], bul: [.30, .40, 1.0, 0], tr: [0, 0, 0], st: [1.65, 1.70, 1.76, .3], cr: [1.5, 1.52, 1.54], gl: .55, yi: .25, wet: .35 },
+            gece: { sun: [1.26, 1.24, 1.20], ambS: [.50, .56, .66], ambG: [.27, .32, .22], ldir: [-.44, .74, .52], fogC: [.10, .15, .22], fog: .0026, c2: [.44, .45, .48], l2: [.50, .62, -.60], c3: [.46, .49, .56], l3: [-.15, .50, -.85],
+                top: [.012, .028, .075], mid: [.035, .075, .16], bot: [.14, .20, .30], sunC: [.02, .03, .05], bul: [.52, .3, .7, .8], tr: [0, 0, 0], st: [1.12, 1.14, 1.20, .12], cr: [1.22, 1.22, 1.26], gl: 1, yi: 1, wet: .22 }
+        };
+        var LIGHTS = {}; function nzv(v) { var n = Math.hypot(v[0], v[1], v[2]); return [v[0] / n, v[1] / n, v[2] / n]; }
+        function havaKur(ad) { var h = HAVA[ad] || HAVA.gece, k; for (k in h) LIGHTS[k] = h[k]; LIGHTS.ad = HAVA[ad] ? ad : 'gece'; LIGHTS.ldir = nzv(h.ldir); LIGHTS.l2 = nzv(h.l2); LIGHTS.l3 = nzv(h.l3); }
+        havaKur(cfg.hava || G.ADO_HAVA || 'gece');
         // [vq] gölge haritasının ışığı (LIGHTS.ldir) zaten bir direğe denk gelir (yakın-sol): o direğin şerit gölgesi çizilmez
         function floodSkipCalc() { var lx = LIGHTS.ldir[0], lz = LIGHTS.ldir[2], best = -1, bd = -9; FLOOD_POS.forEach(function (p, k) { var dx = p[0] - PW / 2, dz = p[1] - PH / 2, l = Math.hypot(dx, dz) * Math.hypot(lx, lz), d = (dx * lx + dz * lz) / l; if (d > bd) { bd = d; best = k; } }); return best; }
         FLOOD_SKIP = floodSkipCalc();
@@ -1583,11 +1622,11 @@
         }
         function stadUpload(D, home, away) {
             var n = D.n, f = new Float32Array(n * 9), L = D.light, A = D.alb, K = D.cls, P = D.pos, Nn = D.nrm, sc = (D.lsc || 3.2) / 255, i;
-            var hS = mixc(home, [0, 0, 0], .32), aS = mixc(away, [0, 0, 0], .32), hW = mixc(home, [0, 0, 0], .42);
+            var kis = function (q, m) { q = mixc(q, [0, 0, 0], m); var y = .3 * q[0] + .59 * q[1] + .11 * q[2]; return y > .42 ? q.map(function (v) { return v * .42 / y; }) : q; }, hS = kis(home, .32), aS = kis(away, .32), hW = kis(home, .42);      // [v199] açık renkli takımda tribün patlamasın
             for (i = 0; i < n; i++) {
                 var o = i * 9, c = K[i], ar, ag, ab;
                 if (c === 1) { ar = hS[0]; ag = hS[1]; ab = hS[2]; } else if (c === 2) { ar = aS[0]; ag = aS[1]; ab = aS[2]; } else if (c === 4) { ar = hW[0]; ag = hW[1]; ab = hW[2]; }
-                else { ar = A[i * 3] / 255; ag = A[i * 3 + 1] / 255; ab = A[i * 3 + 2] / 255; }
+                else { ar = A[i * 3] / 255; ag = A[i * 3 + 1] / 255; ab = A[i * 3 + 2] / 255; var mxA = Math.max(ar, ag, ab), mnA = Math.min(ar, ag, ab); if (mxA - mnA > .28 && mxA > .3) { var cp = (P[i * 3] > PW * .72 ? aS : hS); ar = cp[0] * .75 + .03; ag = cp[1] * .75 + .03; ab = cp[2] * .75 + .04; } else if (mnA > .55 && P[i * 3 + 1] > 5) { ar *= .5; ag *= .5; ab *= .52; } }      // [v199] çok renkli cephe panelleri yerine o tribünün takım rengi
                 f[o] = P[i * 3]; f[o + 1] = P[i * 3 + 1]; f[o + 2] = P[i * 3 + 2]; f[o + 3] = Nn[i * 3] / 127; f[o + 4] = Nn[i * 3 + 1] / 127; f[o + 5] = Nn[i * 3 + 2] / 127;
                 f[o + 6] = ar * L[i * 3] * sc; f[o + 7] = ag * L[i * 3 + 1] * sc; f[o + 8] = ab * L[i * 3 + 2] * sc;
             }
@@ -1799,6 +1838,7 @@
             var cvao = gl.createVertexArray(); gl.bindVertexArray(cvao); var cb2 = gl.createBuffer(); SCRES.push({ vao: cvao, buf: cb2 }); gl.bindBuffer(gl.ARRAY_BUFFER, cb2); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(crowdQ), gl.STATIC_DRAW);
             gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 36, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 36, 12); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 36, 20);
             o.crowd = { vao: cvao, n: crowdQ.length / 9 };
+            if (T.board) gl.deleteTexture(T.board); T.board = tex(boardCanvas(SC_O), { mip: true, repeat: true });
             if (T.crowd) gl.deleteTexture(T.crowd); T.crowd = tex(crowdCanvas(home, away, neutral), { mip: true, repeat: true });
             // VAR kabini üstündeki yazı
             o.count = opaque.length / 9;
@@ -2121,7 +2161,7 @@
             var look = buildLook(o.players);
             S.pal = look.pal; S.n = o.players.length; S.roles = look.roles; S.hw = look.hw; S.hair = look.hair; S.beard = look.beard; S.ft = look.ft;
             S.refPal = new Float32Array(SLOT_N * 3); [[.05, .05, .06], [.05, .05, .06], [.05, .05, .06], SKIN[1], HAIR[0], [.05, .05, .06], SKIN[1], [.78, .95, .24], [.07, .07, .08], [.05, .05, .06], [.24, .14, .06], mixc(SKIN[1], [.62, .28, .27], .3)].forEach(function (c, k) { S.refPal[k * 3] = c[0]; S.refPal[k * 3 + 1] = c[1]; S.refPal[k * 3 + 2] = c[2]; });
-            freeScenery(); TRACK = SCRES; SC = buildScenery(o.cols); TRACK = null;
+            freeScenery(); TRACK = SCRES; SC_O = o; SC = buildScenery(o.cols); TRACK = null;
             KIT.names = o.names || []; try { kitPaintAll(o.players, look); } catch (e) { KIT.ok = false; }
             S.st = []; for (var i = 0; i < o.players.length; i++) S.st.push(mkAct(hash(i) % 6, S.hw[i].hScale, S.hw[i].wScale, (hash('v' + i + (o.players[i].name || '')) % 1000) / 1000));   // [opt] tek gizli sınıf
             S.ref = mkAct(0, .97, .97, .62);
@@ -2254,7 +2294,10 @@
            kenarlar örneklenip çim dikdörtgenine kırpılır, ışık uzayında (sabit LV0) sınır kutusu alınır (zemin + 2.2 m: oyuncu üstü de içeride).
            Boyut 4 m adımlı, merkez texel ızgarasına oturur - yayın kamerası kayarken gölge kenarı titremez. Derinlik aralığı sabit 120 m. */
         var LV0 = m4(), SFX = new Float64Array(4), SFZ = new Float64Array(4), SB = new Float64Array(4), SHW = { w: 44, h: 44 };
-        (function () { var L = LIGHTS.ldir, D = 80; mlook(LV0, PW / 2 + L[0] * D, L[1] * D, PH / 2 + L[2] * D, PW / 2, 0, PH / 2); })();
+        function lv0Kur() { var L = LIGHTS.ldir, D = 80; mlook(LV0, PW / 2 + L[0] * D, L[1] * D, PH / 2 + L[2] * D, PW / 2, 0, PH / 2); } lv0Kur();
+        /* [v199] hava / saat değişimi: ışık uniform'ları yeniden yüklenir, gölge ışığı döner. Adlar: altin, gunduz, bulut, gece */
+        R.setHava = function (ad) { if (!HAVA[ad]) ad = 'gece'; if (LIGHTS.ad === ad) return ad; havaKur(ad); lv0Kur(); FLOOD_SKIP = floodSkipCalc(); [pLit, pPl, pTex, pSky, pCrowd].forEach(function (p) { p._lc = p._c = 0; }); if (SKN) SKN.p._lc = SKN.p._c = 0; return ad; };
+        R.hava = function () { return LIGHTS.ad; };
         function shAcc(x, z) {
             x = x < PX0 - 2 ? PX0 - 2 : x > PX1 + 2 ? PX1 + 2 : x; z = z < PZ0 - 2 ? PZ0 - 2 : z > PZ1 + 2 ? PZ1 + 2 : z;
             var lx = LV0[0] * x + LV0[8] * z + LV0[12], ly = LV0[1] * x + LV0[9] * z + LV0[13], lx2 = lx + LV0[4] * 2.2, ly2 = ly + LV0[5] * 2.2;
@@ -5311,7 +5354,11 @@
         var FLAG_GEO = null, MOD_A = [{ ref: null, fl: 0, fp: 0, fw: 0, fa: 1 }, { ref: null, fl: 0, fp: 0, fw: 0, fa: 1 }, { ref: null, fl: 0, fp: 0, fw: 0, fa: 1 }], FL_M = new Float32Array(16);      // [yan]
         var MOD_D = { kick: 0, celeb: false }, MOD_M = { kick: 0, celeb: false }, MOD_R = { ref: null }, U_SKYT = new Float32Array([.03, .07, .15]), U_SKYB = new Float32Array([.13, .2, .32]);
         var U_ONE4 = new Float32Array([1, 1, 1, 1]), U_BRD4 = new Float32Array([1.15, 1.15, 1.15, 1]), BL_T = [0, 0, 0], BL_Q = [0, 0, 0, 1], BL_S = [1.2, 1.2, 1.2], CRC0 = [1, .86, .35], CRC1 = [.55, .85, 1], CRC2 = [1, .93, .7], CARD_BOX = null;
-        function light(p) { gl.uniform3fv(p.u.uCam, eye); if (p._lc) return; p._lc = 1; gl.uniform3fv(p.u.uSun, LIGHTS.sun);   /* [opt] sabit ışıklar program başına bir kez (değer programda kalır) */ gl.uniform3fv(p.u.uAmbS, LIGHTS.ambS); gl.uniform3fv(p.u.uAmbG, LIGHTS.ambG); gl.uniform3fv(p.u.uFogC, LIGHTS.fogC); gl.uniform1f(p.u.uFog, LIGHTS.fog); gl.uniform3fv(p.u.uLdir, LIGHTS.ldir); }
+        function gokIsik() {
+            var u = pSky.u, tY = Math.tan(curFov / 2), tX = tY * asp; gl.uniform3f(u.uR, VIEW[0] * tX, VIEW[4] * tX, VIEW[8] * tX); gl.uniform3f(u.uU, VIEW[1] * tY, VIEW[5] * tY, VIEW[9] * tY); gl.uniform3f(u.uF, -VIEW[2], -VIEW[6], -VIEW[10]); gl.uniform1f(u.uT, FRM[3] % 4000);
+            if (pSky._c) return; pSky._c = 1; gl.uniform3fv(u.uTop, LIGHTS.top); gl.uniform3fv(u.uMid, LIGHTS.mid); gl.uniform3fv(u.uBot, LIGHTS.bot); gl.uniform3fv(u.uSunC, LIGHTS.sunC); gl.uniform3fv(u.uLdir, LIGHTS.ldir); gl.uniform4fv(u.uBul, LIGHTS.bul);
+        }
+        function light(p) { gl.uniform3fv(p.u.uCam, eye); if (p._lc) return; p._lc = 1; gl.uniform3fv(p.u.uSun, LIGHTS.sun);   /* [opt] sabit ışıklar program başına bir kez (değer programda kalır) */ gl.uniform3fv(p.u.uAmbS, LIGHTS.ambS); gl.uniform3fv(p.u.uAmbG, LIGHTS.ambG); gl.uniform3fv(p.u.uFogC, LIGHTS.fogC); gl.uniform1f(p.u.uFog, LIGHTS.fog); gl.uniform3fv(p.u.uLdir, LIGHTS.ldir); if (p.u.uTr) gl.uniform4f(p.u.uTr, LIGHTS.tr[0], LIGHTS.tr[1], LIGHTS.tr[2], LIGHTS.tr[1] > 0 ? 1 : 0); }
         /* [vq] top boyu: ekranda en az ~7.5 px kalacak kadar büyütülür (en fazla eski 1.45 kat - yayın kamerası değişmez), yakın planda gerçek
            22 cm; elde tutulurken de aynı (yakın planda avuçlar gerçek boydaki topu kavrar; uzakta büyütülmüş topun merkezi avuçların önüne kayar,
            bkz gkBall). Geçiş yumuşak. Yerdeki topun alt noktası zeminde kalır. */
@@ -5546,19 +5593,19 @@
             }
             gl.bindFramebuffer(gl.FRAMEBUFFER, mainFB); gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.SCISSOR_TEST); gl.clearColor(.03, .05, .09, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
             // gökyüzü
-            gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(pSky.p); gl.uniform3fv(pSky.u.uTop, U_SKYT); gl.uniform3fv(pSky.u.uBot, U_SKYB); gl.bindVertexArray(skyVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
+            gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(pSky.p); gokIsik(); gl.bindVertexArray(skyVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
             gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK);
             // --- sahne (opak) ---
             gl.useProgram(pLit.p); gl.uniformMatrix4fv(pLit.u.uVP, false, VP); light(pLit); gl.uniformMatrix4fv(pLit.u.uM, false, mident(tmpM)); gl.uniform4f(pLit.u.uColor, 1, 1, 1, 1); gl.uniform1f(pLit.u.uEmis, 0);
             gl.disable(gl.CULL_FACE);
             gl.bindVertexArray(SC.opaque.vao); gl.drawArrays(gl.TRIANGLES, 0, SC.opaque.n);
             gl.uniform1f(pLit.u.uEmis, 1); gl.bindVertexArray(SC.emis.vao); gl.drawArrays(gl.TRIANGLES, 0, SC.emis.n);
-            if (SC.stad) { gl.uniform1f(pLit.u.uEmis, 2); gl.bindVertexArray(SC.stad.vao); gl.drawElements(gl.TRIANGLES, SC.stad.n, gl.UNSIGNED_INT, 0); gl.uniform1f(pLit.u.uEmis, 1); }      // [stad] Unity stadyumu
+            if (SC.stad) { gl.uniform1f(pLit.u.uEmis, 2); gl.uniform4fv(pLit.u.uSt, LIGHTS.st); gl.bindVertexArray(SC.stad.vao); gl.drawElements(gl.TRIANGLES, SC.stad.n, gl.UNSIGNED_INT, 0); gl.uniform1f(pLit.u.uEmis, 1); }      // [stad] Unity stadyumu
             var sOn = st.varOn ? .9 + .1 * Math.sin(t * 6) : .32; gl.uniform4f(pLit.u.uColor, sOn, sOn, sOn, 1); gl.bindVertexArray(SC.screen.vao); gl.drawArrays(gl.TRIANGLES, 0, SC.screen.n);
             gl.uniform1f(pLit.u.uEmis, 0); gl.uniform4f(pLit.u.uColor, 1, 1, 1, 1);
             // --- çim ---
-            gl.useProgram(pTex.p); gl.uniformMatrix4fv(pTex.u.uVP, false, VP); gl.uniform3fv(pTex.u.uCam, eye); gl.activeTexture(gl.TEXTURE0);
-            if (!pTex._c) { gl.uniform3fv(pTex.u.uFogC, LIGHTS.fogC); gl.uniform1f(pTex.u.uFog, LIGHTS.fog * .8); gl.uniform1i(pTex.u.uTex, 0); gl.uniform1i(pTex.u.uShadow, 1); if (VQ.pitch) { gl.uniform1i(pTex.u.uDet, 4); gl.uniform4fv(pTex.u.uStr, U_STR); gl.uniform4fv(pTex.u.uPG, U_PG); } pTex._c = 1; }   // [opt] sabitler program başına bir kez
+            gl.useProgram(pTex.p); gl.uniformMatrix4fv(pTex.u.uVP, false, VP); light(pTex); gl.activeTexture(gl.TEXTURE0);
+            if (!pTex._c) { gl.uniform1f(pTex.u.uWet, LIGHTS.wet); gl.uniform1f(pTex.u.uGr, 0); gl.uniform1i(pTex.u.uTex, 0); gl.uniform1i(pTex.u.uShadow, 1); if (VQ.pitch) { gl.uniform1i(pTex.u.uDet, 4); gl.uniform4fv(pTex.u.uStr, U_STR); gl.uniform4fv(pTex.u.uPG, U_PG); } pTex._c = 1; }   // [opt] sabitler program başına bir kez
             gl.uniform1f(pTex.u.uPitch, 1); qn = 0;
             gl.uniform1f(pTex.u.uShadowOn, (SHD && shadowTex) ? 1 : 0); gl.uniformMatrix4fv(pTex.u.uLightVP, false, LVP); gl.uniform1f(pTex.u.uTexel, 1 / SHADOW_SIZE);
             if (VQ.sh && VQ.csm) { gl.uniformMatrix4fv(pTex.u.uLightVPN, false, LVPN); gl.uniform4fv(pTex.u.uShA, SHA); gl.uniform1f(pTex.u.uCsm, CSM ? 1 : 0); }
@@ -5571,8 +5618,8 @@
             gl.uniform4fv(pTex.u.uMul, U_BRD4); gl.bindTexture(gl.TEXTURE_2D, T.board); gl.bindVertexArray(SC.boards.vao); gl.drawArrays(gl.TRIANGLES, 0, SC.boards.n);
             if (VQ.mat) gl.uniform2f(pTex.u.uUVO, 0, 0);
             if (SC.crowd && SC.crowd.n && T.crowd) {
-                gl.useProgram(pCrowd.p); gl.uniformMatrix4fv(pCrowd.u.uVP, false, VP); gl.uniform3fv(pCrowd.u.uCam, eye); gl.uniform1f(pCrowd.u.uT, t);
-                if (!pCrowd._c) { gl.uniform3fv(pCrowd.u.uFogC, LIGHTS.fogC); gl.uniform1f(pCrowd.u.uFog, LIGHTS.fog); gl.uniform1i(pCrowd.u.uTex, 0); gl.uniform1i(pCrowd.u.uShadow, 1); gl.uniform1f(pCrowd.u.uPitch, 0); gl.uniform1f(pCrowd.u.uShadowOn, 0); gl.uniform4fv(pCrowd.u.uMul, U_ONE4); if (VQ.mat) gl.uniform1f(pCrowd.u.uGr, 1); gl.uniform1f(pCrowd.u.uIdle, 1); pCrowd._c = 1; }   // [opt] sabitler bir kez
+                gl.useProgram(pCrowd.p); gl.uniformMatrix4fv(pCrowd.u.uVP, false, VP); light(pCrowd); gl.uniform1f(pCrowd.u.uT, t);
+                if (!pCrowd._c) { gl.uniform3fv(pCrowd.u.uCrL, LIGHTS.cr); gl.uniform1i(pCrowd.u.uTex, 0); gl.uniform1i(pCrowd.u.uShadow, 1); gl.uniform1f(pCrowd.u.uPitch, 0); gl.uniform1f(pCrowd.u.uShadowOn, 0); gl.uniform4fv(pCrowd.u.uMul, U_ONE4); if (VQ.mat) gl.uniform1f(pCrowd.u.uGr, 1); gl.uniform1f(pCrowd.u.uIdle, 1); pCrowd._c = 1; }   // [opt] sabitler bir kez
                 if (VQ.mat) { gl.uniform1f(pCrowd.u.uBias, .45 + 1.35 * clamp((26 - CAM_FD) / 18, 0, 1)); }   // [vq] yakın planda arka plan yumuşar (sahte alan derinliği)
                 var cpul = clamp(st.crowdPulse || 0, 0, 1); gl.uniform1f(pCrowd.u.uPulse, cpul); gl.uniform1f(pCrowd.u.uSide, st.crowdSide == null ? .5 : st.crowdSide);
                 gl.disable(gl.CULL_FACE); gl.bindTexture(gl.TEXTURE_2D, T.crowd); gl.bindVertexArray(SC.crowd.vao); gl.drawArrays(gl.TRIANGLES, 0, SC.crowd.n);
@@ -5581,7 +5628,7 @@
             // --- projektör parlaması + seyirci gol coşkusu (katmalı harman, derinlik yazmaz) ---
             gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); gl.depthMask(false); gl.uniform4fv(pTex.u.uMul, U_ONE4);
             qn = 0;
-            for (i = 0; i < FLOOD_TIPS.length; i++) { var fp = FLOOD_TIPS[i]; qBill(fp[0], fp[1], fp[2], 7.5, 5.5, 1, .97, .88, .55); qBill(fp[0], fp[1], fp[2], 2.6, 2.2, 1, 1, .95, .9); }
+            for (i = 0; i < FLOOD_TIPS.length; i++) { var fp = FLOOD_TIPS[i]; if (!LIGHTS.gl) continue; qBill(fp[0], fp[1], fp[2], 9.5, 7, .92, .96, 1, .42 * LIGHTS.gl); qBill(fp[0], fp[1], fp[2], 2.6, 2.2, 1, 1, .97, .9 * LIGHTS.gl); }
             qFlush(T.glare);
             var pulse = clamp(st.crowdPulse || 0, 0, 1), pside = st.crowdSide;
             if (pulse > .01 && SC.crowdPts && SC.crowdPts.length) {
@@ -5611,14 +5658,14 @@
                 qn = 0; var gi = gInfo; qv(gi.x0, .02, gi.z0, 0, 0, 1, 1, 1, 1); qv(gi.x1, .02, gi.z0, 1, 0, 1, 1, 1, 1); qv(gi.x1, .02, gi.z1, 1, 1, 1, 1, 1, 1); qv(gi.x0, .02, gi.z0, 0, 0, 1, 1, 1, 1); qv(gi.x1, .02, gi.z1, 1, 1, 1, 1, 1, 1); qv(gi.x0, .02, gi.z1, 0, 1, 1, 1, 1, 1);
                 qFlush(groundTex);
             }
-            if (VQ.sh) {                                                     // [vq] gece maçı: diğer üç projektörden uzayan soluk "yıldız" gölgeleri (ayak dibinden)
+            if (VQ.sh && LIGHTS.yi) {                                        // [vq] gece maçı: diğer üç projektörden uzayan soluk "yıldız" gölgeleri (ayak dibinden)
                 qn = 0;
                 for (i = 0; i < S.n; i++) { if (v.x[i] < -20) continue; floodShadows(i, v); }
                 if (v.rx != null) floodShadows(-1, v);
                 qFlush(T.streak);
             }
             qn = 0;
-            var sx = .16, sz = .09, bshadowA = (SHD && shadowTex) ? .5 : .95, bshadowS = (SHD && shadowTex) ? .62 : 1;    // gerçek gölge haritası varsa blob yalnızca yumuşak temas gölgesi (AO) olarak kalır
+            var sx = -LIGHTS.ldir[0] * .16, sz = -LIGHTS.ldir[2] * .16, bshadowA = (SHD && shadowTex) ? .5 : .95, bshadowS = (SHD && shadowTex) ? .62 : 1;    // gerçek gölge haritası varsa blob yalnızca yumuşak temas gölgesi (AO) olarak kalır
             for (i = 0; i < S.n; i++) { if (v.x[i] < -20) continue; var a5 = S.st[i], ry5 = a5.rY || 0; qFlat((a5.dX != null ? a5.dX : v.x[i]) + sx, (a5.dZ != null ? a5.dZ : v.y[i]) + sz, .5 * bshadowS, .34 * bshadowS, .035, 1, 1, 1, bshadowA * (ry5 > .03 ? clamp(1 - ry5 * 1.6, .25, 1) : 1)); }
             if (v.rx != null) qFlat(v.rx + sx, v.ry + sz, .45 * bshadowS, .3 * bshadowS, .035, 1, 1, 1, bshadowA);
             if (S.arA) for (var asb = 0; asb < 3; asb++) { var ab = S.arA[asb]; if (ab.ok) qFlat(ab.dX + sx, ab.dZ + sz, .44 * bshadowS, .3 * bshadowS, .035, 1, 1, 1, bshadowA); }      // [yan]
