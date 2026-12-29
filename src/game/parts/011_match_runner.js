@@ -5,7 +5,7 @@ const CH_HINT={
   drill:'Kaleciyle baş başasın. Topu sür, açıyı bul, ŞUT’u basılı tutup bırak. Joystick’i yana iterek köşe seç.',
   atak:'Sol alttan joystick ile koş. ŞUT’u basılı tut, bırakınca vurur; joystick’i yana iterek köşe seç. Beyaz ok pasın kime gideceğini gösterir.',
   kontra:'Önün açık! KOŞ’u basılı tutup depar at. Kaleciyle karşı karşıya kalınca vur ya da koşan arkadaşına pas ver.',
-  serbest:'Joystick ile nişangâhı oynat. ŞUT’u basılı tutarken joystick’i yana çekersen falso verirsin; noktalı çizgi topun yolunu gösterir.',
+  serbest:'Joystick ile nişangâhı oynat. ŞUT’u basılı tutarken joystick topa vurduğun yeri seçer: yana falso, yukarı dibe düşen, aşağı süzülen vuruş. Noktalı çizgi topun yolunu gösterir.',
   penalti:'Joystick ile köşeyi seç, ŞUT’u basılı tut ve bırak. Güç çubuğu kırmızıya girerse top üstten gider.',
   savunma:'Rakip kalemize koşuyor! Önüne geç. MÜDAHALE ile ayakta, KAY ile kayarak topu al. Arkadan dalarsan faul ve kart riski var. PRES’i basılı tutarsan oyuncun topu süren rakibi otomatik takip eder.',
   savunma_geri:'Rakip kontraya çıktı, sen geride kaldın! KOŞ’u basılı tutup geri dön, adamı yakala ve doğru anda MÜDAHALE et. Yetişince PRES’i basılı tutarsan oyuncun onu otomatik takip eder.',

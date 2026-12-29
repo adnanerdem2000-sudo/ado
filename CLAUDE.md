@@ -6,6 +6,7 @@ Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yoru
 - `bash build.sh` → `dist/futbol-kariyeri.html` (~13,5 milyon bayt, tek dosya; v172). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
 - `node tools/mac3b.js <klasör> [--prof td|ref|oyuncu] [--sure sn] [--kare n] [--file oyun.html]` ilk maçı 3B yayında açıp ekran görüntüsü ve kare süresi verir (yazılım WebGL: kare hızı düşük).
 - `node tools/kariyer_sim.js <profil> --sezon 2 --dk 25 [--rapor x.json]` çok sezonluk kariyer simülasyonu (maçlar klasik motorla görüntüsüz); son satır SIM_OK.
+- `node tools/an_test.js [--n 60] [--sc f_ceza,…] [--oz 70] [--sut 0.75] [--file eski.html]` futbolcu anlarını (pozisyon modu) bir bota oynatır: sonuç dağılımı, şut/kurtarış oranları, top ışınlanması; `--fizik` top fiziği sınamaları. Fizik ya da yapay zekâ değişince eski derlemeyle karşılaştır. Son satır ANTEST_OK (~20 sn).
 - `node tools/smoke.js [profil...]` → Playwright ile td, oyuncu, yrd, scout, dr, sd, bsk, ref kariyerlerini başlatıp `fmCont()` ile ilerletir. Son satır `SMOKE_OK` olmalı. Komutları 118 saniyenin altında tut (tüm profiller ~65 sn).
 - Klavye: Space = Devam (gün atla), Esc = pencere/katman kapat, sihirbazda geri, önceki sekme (v130).
 - Başlangıç noktası: v127 (md5 `521d2ea0f6ae9dd076f37ecd562f9bbe`, Ekim 2026 yüklemesi). `tools/split.js` başka yerde düzenlenmiş tek dosyayı yeniden parçalar.
@@ -52,6 +53,11 @@ Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yoru
 - Derle: `ANDROID_HOME=<sdk> bash tools/android_derle.sh <anahtar.jks> <şifre dosyası> <çıktı>` → APK + AAB (Play Store). SDK: `platforms;android-36`, `build-tools;36.0.0`. Anahtar depoda değildir (depo herkese açık), kullanıcıdadır; yoksa kullanıcıdan iste, yenisini üretme.
 - Uygulama açılışta yayındaki `surum.json`'u (`tools/surum_json.sh`) denetler, yeni `index.html`'i indirip SHA-256 ile doğrular, sonraki açılışta kullanır. Yalnız oyun değiştiyse yeni APK gerekmez; `android/` değişince gerekir (`APK=<dosya> bash tools/pages_yayinla.sh …` ikisini birlikte yayımlar).
 - JS tarafı `227_v193_telefon_uygulamasi.js`: `window.FKNative` köprüsü, `fkGeri()` (geri tuşu), kurulum penceresi. Köprü yoksa tarayıcı yolları çalışır.
+
+## Futbolcu anlarının fiziği (v195)
+- `229_v195_an_fizigi.js`: 012'nin çağırdığı `ballStep`, `kick`, `predictPath`, `attach`, `separate`, `gkAI`, `heroShoot`, `setKick`, `checkBall`, `pzGkShot`… burada tanımlıdır (012'de tekrar tanımlama). Tek adım işlevi `fzAdim`'dir: uçuş, yapay zekâ öngörüsü, vuruş çözücü (`fzCoz`) ve ekrandaki yol çizgisi hep onu kullanır; ayrı bir yaklaşık hesap ekleme.
+- `b.om` yan falso (rad/sn), `b.wx/wy` üst/geri falso; `kick`'in `om` parametresi eski birimdedir (×`FZ.OM`). Topun yönünü/yerini elle değiştiren kod `S.pathAt=-1` yapmalı (öngörü önbelleği).
+- Kaleci kurtarışı zar değil temastır (`fzEldiven`, `fzKurtar`); direk oyunu bitirmez (`fzDirek`, `S.dirN`).
 
 ## Menü (v194)
 - Tek menü klasik menüdür (`navCats`: Genel, Takım, Transfer, Rekabet, Kulüp, Kariyer…). "Sade menü" kullanıcı isteğiyle tamamen kaldırıldı; geri getirme, ikinci bir menü düzeni ekleme. Eski kayıtlardaki `setsGet().ui` yok sayılır.

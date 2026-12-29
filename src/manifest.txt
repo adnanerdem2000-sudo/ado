@@ -241,6 +241,7 @@ game/parts/225_v189_gazete.js
 game/parts/226_v190_hakem_izleme.js
 game/parts/227_v193_telefon_uygulamasi.js
 game/parts/228_v194_klasik_menu_telefonda.js
+game/parts/229_v195_an_fizigi.js
 game/parts/150_takvim_ligin_gercek_takim_sayisina_gore.js
 game/parts/151_yonetim_tesis_stadyum_talepler.js
 game/parts/152_kiralik.js

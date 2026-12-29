@@ -193,11 +193,7 @@ moveMe=(old=>function(dt){const S=MG.S;if(!S||(S.gkm==='save'&&S.ball.owner!==S.
   return r;})(moveMe);
 steer=(old=>function(e,tx,ty,sp,dt){const vx0=e.vx,vy0=e.vy;const r=old.apply(this,arguments);
   try{const S=MG.S;if(S&&S.phase==='play'&&!e.isGK&&!e.wall&&!e.isC)v145Cap(e,vx0,vy0,(S.ball.owner===e?20:28)*dt);}catch(x){}return r;})(steer);
-attach=(old=>function(dt){const S=MG.S,b=S.ball,o=b.owner;const r=old.apply(this,arguments);
-  try{if(o&&o.isC&&!S.tac&&S.mode==='atk'){const sp=Math.hypot(o.vx,o.vy),dri=S.C.a.dri;let tg=0;
-      if(S.sprint&&sp>5.2){S.knPh=((S.knPh||0)+sp*dt/(2.0+dri*0.012))%1;tg=Math.max(0.12,0.6-dri*0.004)*(1-S.knPh);}else S.knPh=0;
-      S.knX=(S.knX||0)+(tg-(S.knX||0))*Math.min(1,dt*20);if(S.knX>0.005){const k=Math.min(1,dt*18);b.x+=o.fx*S.knX*k;b.y+=o.fy*S.knX*k;}}else if(S)S.knX=0;}catch(e){}
-  return r;})(attach);
+/* depar sürüşünde açılan top: 229_v195_an_fizigi.js (attach) */
 
 /* ---------- çizim: kart ve top çıkış noktası ---------- */
 function v145Draw(c){const S=MG.S;if(!S)return;const W=MG.W,H=MG.H;

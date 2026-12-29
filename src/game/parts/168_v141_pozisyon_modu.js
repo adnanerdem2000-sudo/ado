@@ -94,7 +94,7 @@ const PZ_SCL=[
       S.ak={m,at:3.2,cond:S2=>S2.sprint&&S2.hero.vy<-2.5};},
     t:pzGive('ak')},
   {id:'f_ceza',fam:'atk',type:'atak',n:'Ceza sahası önü',k:'Şut mu, pas mı?',tag:'shot pass',w:{FORVET:7,OOS:8,MC:6,KANAT:4,DM:2},
-    h:'Ceza sahası önündesin. Boşluk varsa ŞUT, kapalıysa boştaki forvete PAS ver.',
+    h:'Ceza sahası önündesin. Boşluk varsa ŞUT, kapalıysa boştaki forvete PAS ver; joystick’i aşağı çekip vurursan topu kaldırırsın.',
     b:(S,C,sd)=>{pzR(S);const h=pzH(S,34+sd*rnd(0,5),rnd(21,25),0,-1);S.ball.owner=h;pzO(S,31,rnd(13,15));pzO(S,37,rnd(13,15));pzO(S,h.x+rnd(-1,1),h.y-rnd(2.6,3.4));pzO(S,34+sd*12,15);
       pzU(S,34-sd*rnd(9,13),rnd(14,16),{role:'striker',rx:34-sd*10,ry:12});pzU(S,34+sd*rnd(16,20),rnd(16,20),{role:'wide',rx:34+sd*18,ry:14});pzU(S,h.x-sd*5,h.y+6,{role:'support',ox:-sd*5,oy:6});S.limit=10;}},
   {id:'f_kontra',fam:'atk',type:'kontra',n:'Hızlı hücum',k:'Önün açık, sayı üstünlüğü sende',tag:'shot pass run',w:{FORVET:5,KANAT:7,OOS:4,MC:3},
@@ -473,7 +473,7 @@ function pzDive(){const S=MG.S,h=S.hero,C=S.C,b=S.ball;if(h.gkD)return;let dir=M
   h.gkD={t:0,dir,v:(5.0+C.a.def*0.035)*(autoD?0.8:1),vy:IN.jy<-0.4?-1.2:IN.jy>0.4?1.5:0,dur:0.36+C.a.def*0.0008,lie:0.65};h.dive={tx:h.x+dir*2.6,x0:h.x,t:0};h.diving=true;vib(15);}
 function gkMove(dt){const S=MG.S,C=S.C,h=S.hero,b=S.ball;
   if(h.gkD){const d=h.gkD;d.t+=dt;if(h.dive)h.dive.t=d.t;
-    if(d.t<d.dur){const v=d.v*(1-d.t/d.dur*0.35);h.x=clamp(h.x+d.dir*v*dt,GL-2.4,GR+2.4);h.y=clamp(h.y+d.vy*dt,0.15,40);h.vx=d.dir*v;h.vy=d.vy;}
+    if(d.t<d.dur){const v=pzUcHiz(S,h,d);h.x=clamp(h.x+d.dir*v*dt,GL-2.4,GR+2.4);h.y=clamp(h.y+d.vy*dt,0.15,40);h.vx=d.dir*v;h.vy=d.vy;}
     else if(d.t<d.dur+d.lie){h.vx=h.vy=0;}else{h.gkD=null;h.dive=null;h.diving=false;}h.ph+=dt*4;return;}
   if(h.down>0){h.down-=dt;drift(h,dt,0.01);return;}if(h.stag>0){h.stag-=dt;drift(h,dt,0.2);return;}
   if(S.sprint)S.stam=Math.max(0,S.stam-dt/(2.4+C.a.fiz*0.022));else S.stam=Math.min(stamCap(S.cond),S.stam+dt/4.2);
@@ -498,14 +498,7 @@ moveMe=(old=>function(dt){const S=MG.S;if(S&&S.gkm==='save'&&S.ball.owner!==S.he
   return old.apply(this,arguments);})(moveMe);
 gkAI=(old=>function(g){if(g&&g.isC)return;return old.apply(this,arguments);})(gkAI);
 gkAir=(old=>function(g){if(g&&g.isC)return;return old.apply(this,arguments);})(gkAir);
-function pzGkShot(){const S=MG.S,b=S.ball,h=S.hero,C=S.C;if(b.owner||b.held||b.kind!=='shot'||b.gkChecked||!b.last||b.last.side==='us')return;if(!(b.py>h.y&&b.y<=h.y))return;b.gkChecked=true;
-  const f=(b.py-h.y)/((b.py-b.y)||1),cx=b.px+(b.x-b.px)*f,cz=b.pz+(b.z-b.pz)*f,dx=Math.abs(cx-h.x),sp=Math.hypot(b.vx,b.vy),A=C.a,dv=!!(h.gkD&&h.gkD.dir),lying=dv&&h.gkD.t>=h.gkD.dur;
-  const tt=b.y/Math.max(1,-b.vy),gx=b.x+b.vx*tt,onT=gx>GL-0.4&&gx<GR+0.4&&cz<GH+0.35;if(!onT&&!dv)return;
-  const near=Math.hypot(b.px-34,b.py)<11&&!S.pzPen;let rx=0.55+A.dri*0.003+(dv?0.55+A.def*0.004:0)+(h.jumpT!=null?0.1:0)+(near?0.55:0),rz=dv?(lying?0.8:1.7+A.fiz*0.006):(1.95+A.fiz*0.004+(h.jumpT!=null?0.35:0));const auto=!dv&&!h.gkD&&h.down<=0;if(auto){rx+=0.4+A.def*0.004;rz+=0.1;}if(h.down>0&&!dv){rx=0.6;rz=0.6;}
-  if(dx<rx&&cz<rz){let p=0.66+A.def*0.0035-(sp-22)*0.015-(dx>rx*0.75?0.1:0)+(dv&&!lying&&Math.abs(S.t-h.diveAt-0.25)<0.2?0.12:0)-(S.pzPen?0.08:0);if(auto&&dx>1.0)p*=0.75;p=clamp(p,0.2,0.96);
-    if(Math.random()<p){if(sp<20.5&&dx<0.55+A.def*0.002&&cz<1.9&&Math.random()<0.4+A.def*0.004){b.held=h;b.owner=null;vib(30);return endChance(S.pzPen?'kPenSave':'kCatch');}
-      b.vy=Math.abs(b.vy)*0.3+2;b.vx=(cx<h.x?-1:1)*rnd(3,7);b.vz=rnd(1.5,3.5);b.om=0;b.kind='loose';b.last=h;b.lastT=S.t;vib(30);return endChance(S.pzPen?'kPenSave':'kSave');}
-    b.vx*=0.85;b.vy*=0.85;mgFlash('DOKUNDU AMA…','bad',500);}}
+/* pzGkShot (kendi kalecimizin şuta teması): 229_v195_an_fizigi.js */
 checkBall=(old=>function(){const S=MG.S;if(S&&S.gkm==='save'&&S.phase==='play'&&S.mode!=='cp'){pzGkShot();if(MG.S!==S||S.phase!=='play')return;}return old.apply(this,arguments);})(checkBall);
 function pzGkAir(){const S=MG.S,b=S.ball,h=S.hero,A=S.C.a,g=S.gkAct;if(b.owner||b.held||!g||S.t-g.t>0.6)return false;
   const dh=Math.hypot(h.x-b.x,h.y-b.y),reach=2.55+A.fiz*0.006;if(dh>1.45||b.z>reach||b.z<0.2)return false;
@@ -535,7 +528,8 @@ function pzTick(S,dt){const b=S.ball,h=S.hero,A=S.act;
       if(S.gkm==='dist')return endChance(A.long>0&&d>20?'kDistLong':'kDistOk');
       if(S.bu)return endChance(o.role==='gkmate'?'bpOk':d>22?'swOk':o.y<kp.y-8?'buFwd':'buOk');}
     if(o===h&&prev&&prev.side==='opp')A.regain=1;}
-  if((S.tac||S.pzHands)&&b.owner===h){const R0=S.tac?2.2:4;for(const e of S.opps){const d=dist(e,h);if(d<R0&&d>0.01){e.x=h.x+(e.x-h.x)/d*R0;e.y=h.y+(e.y-h.y)/d*R0;e.vx*=0.3;e.vy*=0.3;}}}else if(S.pzHands&&b.owner!==h)S.pzHands=0;
+  if((S.tac||S.pzHands)&&b.owner===h){const R0=S.tac?2.2:4;for(const e of S.opps){const d=dist(e,h);if(d<R0&&d>0.01){e.x=h.x+(e.x-h.x)/d*R0;e.y=h.y+(e.y-h.y)/d*R0;e.vx*=0.3;e.vy*=0.3;}}}else{if(S.pzHands&&b.owner!==h)S.pzHands=0;
+    if(S.tac&&b.owner!==h){S.tac=null;S.ofs=null;}}/* taç kullanıldı: atan oyuncu çizgiye bağlı kalmaz; taçtan ofsayt olmaz */
   if(S.pzClr&&S.t>S.pzClr&&!b.owner)return endChance('uzak');
   if(S.pz&&S.pz.t)S.pz.t(S,dt);
   if(S.gkm==='save'&&b.kind==='shot'&&!b.owner&&b.last&&b.last.side==='opp'&&!S._shotF){S._shotF=1;mgFlash('ŞUT!','bad',420);}
