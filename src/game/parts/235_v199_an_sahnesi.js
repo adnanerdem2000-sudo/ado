@@ -32,10 +32,12 @@ const an3X=y=>105-y,an3D=(vx,vy)=>{const l=Math.hypot(vx,vy)||1;return [-vy/l,vx
 /* vuruş: (x,y,z) temas noktası, (vx,vy,vz) topun çıkış hızı; t0 hazırlık, tc temas, c0 fizikte topun çıktığı an */
 function an3Vur(i,e,x,y,z,vx,vy,vz,t0,tc,c0){const v=Math.hypot(vx,vy),D=an3D(vx,vy),yon=(x-e.x)*-vy+(y-e.y)*vx,sol=yon<-0.12&&!e.isC?-1:1,tur=v>19||AN3.S.ball.kind==='shot'&&v>13?2:vz>4?1:0;
   AN3.R.gkAct(i,18,t0,tc,[an3X(y),x,Math.max(0,z),D[0],D[1],sol,tur,clamp(v/30,0.25,1),-e.vy,e.vx,1,Math.min(c0==null?tc:c0,tc)]);}
+/* topun kalecinin hizasından geçeceği yer ve süre; tekrarda kayıttan okunur */
+function an3Gecis(S,e){const b=S.ball;if(S.phase!=='replay')return !b.owner&&b.vy<0?fzGecis(e.y):null;const F=S.rp&&S.rp.f;if(!F)return null;for(let k=Math.floor(S.rp.k)+1;k<F.length;k++){const p=F[k-1].b,q=F[k].b;if(p[1]>e.y&&q[1]<=e.y)return {x:q[0],z:q[2],t:(k-S.rp.k)/60};}return null;}
 /* kaleci: uçacağı nokta gerçek uzanışını aşmaz (görüntüde yetişip topu geçirmez) */
-function an3Dal(S,i,e,s,D){const R=AN3.R,c=AN3.clk,b=S.ball,q=!b.owner&&b.vy<0?fzGecis(e.y):null,tk=clamp(q?q.t:0.36,0.16,0.9);let X,Z;
-  if(e.gkD){const d=e.gkD,m=d.dir*(d.v*d.dur*0.8+0.85),g=q&&Math.sign(q.x-e.x)===d.dir?q.x-e.x:m;X=e.x+(d.dir?d.dir*Math.min(Math.abs(g),Math.abs(m)):0);Z=q?clamp(q.z+0.1,0.15,2.35):0.9;}
-  else{const dir=Math.sign(D.tx-e.x)||1,vm=(2.7+(e.str||60)*0.024)*(S.type==='penalti'?0.8:1),uz=vm*Math.max(0.05,tk-0.07)+1.05+(e.str||60)*0.003;X=e.x+dir*Math.min(Math.abs(D.tx-e.x),uz);Z=clamp(D.tz,0.1,2.4);}
+function an3Dal(S,i,e,s,D){const R=AN3.R,c=AN3.clk,b=S.ball,q=an3Gecis(S,e),tk=clamp(q?q.t:0.36,0.2,0.9),en=1.1+6.2*tk;let X,Z;/* en: bu sürede bir kalecinin elinin gidebileceği en uzak nokta */
+  if(e.gkD){const d=e.gkD,m=d.dir*(d.v*d.dur*0.8+0.85),g=q&&Math.sign(q.x-e.x)===d.dir?q.x-e.x:m;X=e.x+(d.dir?d.dir*Math.min(Math.abs(g),Math.abs(m),en):0);Z=q?clamp(q.z+0.1,0.15,2.35):0.9;}
+  else{const dir=Math.sign(D.tx-e.x)||1,vm=(2.7+(e.str||60)*0.024)*(S.type==='penalti'?0.8:1),uz=vm*Math.max(0.05,tk-0.07)+1.05+(e.str||60)*0.003;X=e.x+dir*Math.min(Math.abs(D.tx-e.x),uz,en);Z=clamp(D.tz,0.1,2.4);}
   if(s.dal){const a=R.actor(i),k=a&&a.ac;if(k&&k.k===1&&k.init&&k.cpx!=null&&!k.out&&c<k.tc-0.04&&Math.abs(X-s.dal[0])+Math.abs(Z-s.dal[1])>0.08){const dx=an3X(e.y)-k.cpx,dz=X-k.cpz;k.cL=clamp(dx*k.ccy-dz*k.csy,-1,1);k.cF=0;k.cY=clamp(Z-k.cph,-0.6,0.6);if(!k.cT0)k.cT0=c;s.dal=[X,Z];}return;}
   s.dal=[X,Z];R.gkAct(i,1,c,c+tk,[c,an3X(e.y-0.25*CAMV0(e)),X,Math.max(0.02,Z-0.05),0,0,0,an3X(b.y),b.x,S.type==='penalti'?1:0,1]);}
 const CAMV0=e=>e.side==='us'?-1:-1;/* eller topu gövdenin önünde (sahaya doğru) karşılar */
@@ -47,8 +49,8 @@ function an3Olay(S){const R=AN3.R,b=S.ball,c=AN3.clk,L=S.all,rp=S.phase==='repla
     /* duran topa koşu: temas anı bellidir */
     if(e===S.hero&&S.run&&s.run!==S.run){s.run=S.run;const T=S.run.T-S.run.t,D=[S.run.ux,S.run.uy],v=12+(S.run.p||0.5)*16;an3Vur(i,Object.assign({},e,{vx:D[0]*4,vy:D[1]*4}),b.x,b.y,b.z,D[0]*v,D[1]*v,S.type==='korner'?6:2,c+Math.max(0,T-0.3),c+T);s.vur=c+T;}
     const kt=e.kickT||0;if(!rp&&kt>s.k+0.1&&c>s.vur+0.15){const v=Math.hypot(b.vx,b.vy);
-      if(S.mode==='air'&&b.last===e&&b.z>1.1){const a=R.actor(i),k=a&&a.ac;if(k&&k.k===11)R.oaOut(i,1,c);else{const D=an3D(b.vx,b.vy);R.gkAct(i,11,c-0.04,c+0.03,[an3X(b.y),b.x,b.z,0,0,0.05,3,Math.atan2(D[0],D[1]),0,-e.vy,e.vx]);}}
-      else if(b.last===e&&!b.owner&&v>2.5){an3Vur(i,e,b.px!=null?b.px:b.x,b.py!=null?b.py:b.y,b.pz||0,b.vx,b.vy,b.vz,c-0.13,c+0.05,c);s.vur=c;}
+      if(S.mode==='air'&&b.last===e&&b.z>1.1){const a=R.actor(i),k=a&&a.ac;if(k&&k.k===11&&k.init&&c<k.te-0.2)Object.assign(k,{out:1,hold:1,prov:0,bnd:0,h0t:c-0.001,h1t:c+0.022,hx:an3X(b.py),hy:0.17+b.pz,hz:b.px,hx0:null,drop:0,tau:0.06});/* sıçrayan oyuncunun alnındaki top o anda çıkar */else{const D=an3D(b.vx,b.vy);R.gkAct(i,11,c-0.04,c+0.03,[an3X(b.y),b.x,b.z,0,0,0.05,3,Math.atan2(D[0],D[1]),0,-e.vy,e.vx]);}}
+      else if(b.last===e&&!b.owner&&v>2.5){an3Vur(i,e,b.px!=null?b.px:b.x,b.py!=null?b.py:b.y,b.pz||0,b.vx,b.vy,b.vz,c-0.11,c+0.07,c);s.vur=c;}
       else if(!e.isGK&&!(e.slide>0)){const o=b.owner&&b.owner!==e?b.owner:null,D=an3D(b.x-e.x,b.y-e.y);R.gkAct(i,12,c-0.02,c+0.15,[an3X(b.y),b.x,o?an3X(o.y):an3X(b.y)+D[0],o?o.x:b.x+D[1],0,1,((b.x-e.x)*e.fy-(b.y-e.y)*e.fx)>0?-1:1,0,0.2,-e.vy,e.vx]);}}
     s.k=kt;
     const sl=e.slide||0;if(sl>s.s+0.15&&!e.isGK){const v=Math.hypot(e.vx,e.vy)||1,d=Math.hypot(b.x-e.x,b.y-e.y),y=d<3?[b.x,b.y]:[e.x+e.vx/v*2,e.y+e.vy/v*2];s.kay=c;R.gkAct(i,12,c-0.03,c+0.27,[an3X(y[1]),y[0],an3X(y[1]),y[0],0,3,i%2?1:-1,0,0,-e.vy,e.vx]);}s.s=sl;
@@ -57,13 +59,15 @@ function an3Olay(S){const R=AN3.R,b=S.ball,c=AN3.clk,L=S.all,rp=S.phase==='repla
     const g=e.stag||0;if(g>s.g+0.13&&!(dn>0)&&!(e.isGK&&g>0.8)){const D=[-(e.vy||-e.fy),e.vx||e.fx];R.gkAct(i,13,c,c+0.08,[D[0],D[1],0,clamp(g+0.1,0.3,1)]);}s.g=g;
     /* sıçrama: temas, sıçramanın tepesinde */
     const jt=e.jumpT,zz=e.z||0;if((jt!=null&&jt!==s.j&&S.t>=jt)||(rp&&zz>0.02&&s.z<=0.02)){const q=!b.owner&&b.z>0.6?predictPath()[4]:null,yk=q&&Math.hypot(q.x-e.x,q.y-e.y)<2.2;
-      if(e.isGK){if(!e.gkD)R.gkAct(i,2,c,c+0.26,[an3X(yk?q.y:e.y),yk?q.x:e.x,yk?clamp(q.z,1.6,2.75):2.4,0,0,0,0,an3X(b.y),b.x]);}
+      if(e.isGK){const u=yk?Math.min(1,0.6/(Math.hypot(q.x-e.x,q.y-e.y)||1)):0;if(!e.gkD)R.gkAct(i,2,c,c+0.32,[an3X(e.y+(yk?(q.y-e.y)*u:0)),e.x+(yk?(q.x-e.x)*u:0),yk?clamp(q.z,1.6,2.75):2.4,0,0,0,0,an3X(b.y),b.x]);}
       else if(!e.wall){const D=an3D(34-e.x,-e.y);R.gkAct(i,11,c-0.04,c+0.24,[an3X(yk?q.y:e.y),yk?q.x:e.x,yk?clamp(q.z+0.11,1.75,2.55):2.15,0,0,0.45,0,Math.atan2(D[0],D[1]),0,-e.vy,e.vx]);}}s.j=jt;s.z=zz;
+    /* kafa topu: temas anında topu alan bellidir, öteki boşa sıçramıştır */
+    {const a=R.actor(i),k=a&&a.ac;if(k&&k.k===11&&!k.out&&k.mode!==3&&c>k.tc-0.05)R.oaOut(i,3,c);}
     /* baraj */
     if(e.wall){if(!s.bar){s.bar=1;R.gkAct(i,10,c,c+99,[an3X(b.y),b.x,1]);}else if(s.bar===1&&(S.kicked||rp&&zz>0.02)){s.bar=2;R.spUpd(i,10,c+0.04,[0,0,1],c);}}
     /* kaleci */
-    if(e.isGK){const D=e.dive;if(D&&(!e.gkD||e.gkD.dir||!s.dal)&&(e.diving||Math.abs(D.tx-e.x)>0.25||!rp))an3Dal(S,i,e,s,D);else if(!D&&!e.gkD)s.dal=null;
-      if(b.held===e&&!s.tut){s.tut=1;R.gkOut(i,1,c,an3X(b.y),b.x,b.z);}else if(b.held!==e)s.tut=0;
+    if(e.isGK){const D=rp&&!e.diving?null:e.dive;if(D&&(!e.gkD||e.gkD.dir||!s.dal)&&(e.diving||Math.abs(D.tx-e.x)>0.25||!rp))an3Dal(S,i,e,s,D);else if(!D&&!e.gkD)s.dal=null;
+      if(b.held===e&&!s.tut){s.tut=1;const a=R.actor(i),k=a&&a.ac;if(!(k&&k.k<3&&c<(k.init?k.te:k.tc+1)))R.gkAct(i,b.z>1.3?2:1,c-0.02,c+0.14,b.z>1.3?[an3X(b.y),b.x,b.z,0,0,0,0,an3X(e.y+5),e.x]:[c,an3X(b.y),b.x,b.z,0,0,0,an3X(e.y+5),e.x,0,1]);R.gkOut(i,1,c,an3X(b.y),b.x,b.z);}else if(b.held!==e)s.tut=0;
       if(s.dal&&!s.cel&&!b.held&&b.last===e&&S.t-b.lastT<0.1){s.cel=1;R.gkOut(i,2,c,an3X(b.y),b.x,b.z);}if(!s.dal)s.cel=0;
       AN3.ST.ready[i]=!e.diving&&b.held!==e&&Math.hypot(b.x-e.x,b.y-e.y)<24?1:0;}}
   if(S.phase==='end'&&AN3.sev!==S.res){AN3.sev=S.res;an3Sevinc(S);}}
@@ -88,7 +92,8 @@ function an3Ciz(S,c){if(!an3Acik()||!an3Kur())return false;const R=AN3.R,W=MG.W,
     if(AN3.S!==S||AN3.n!==S.all.length)an3Mac(S);if(!AN3.dpr)AN3.dpr=Math.min(MG.dpr,Ado3D.hw()?W<700?1.6:2:1);
     const bk=W+'x'+H+'@'+AN3.dpr;if(bk!==AN3.boy){AN3.boy=bk;R.setSize(W,H,AN3.dpr);}
     if(S.phase!==AN3.faz){if(S.phase==='replay'||AN3.faz==='replay'){R.gkClear();R.cutActors();R.cutBall();AN3.clk+=1;AN3.ev=null;S.all.forEach(e=>e._a3=null);}AN3.faz=S.phase;}
-    const dt=clamp(S.t-(S.a3t==null?S.t-1/60:S.a3t),0,0.1)*(S.phase==='replay'?0.45:1);S.a3t=S.t;AN3.clk+=dt;AN3.now+=Math.max(dt,0.0011)*1000;
+    if(S.phase==='replay'&&S.rp&&S.rp.k>0&&!S.rp.kes){S.rp.kes=1;R.gkClear();R.cutActors();R.cutBall();S.all.forEach(e=>{if(e._g)e._g.lx=null;});}/* kaydın ilk karesi: önceki yerden süzülme yok */
+    const tD=S.t-(1-clamp(MG.gK==null?1:MG.gK,0,1))/120,dt=clamp(tD-(S.a3t==null?tD-1/60:S.a3t),0,0.1)*(S.phase==='replay'?0.45:1);S.a3t=tD;/* görüntünün ara değerli zamanı (232) */AN3.clk+=dt;AN3.now+=Math.max(dt,0.0011)*1000;
     const V=AN3.V,ST=AN3.ST,b=S.ball,L=S.all;
     for(let i=0;i<L.length;i++){const e=L[i];V.x[i]=an3X(e.y);V.y[i]=e.x;const l=Math.hypot(e.fx,e.fy)||1;V.fx[i]=-e.fy/l;V.fy[i]=e.fx/l;}
     V.bx=an3X(b.y);V.by=b.x;V.bz=Math.max(0,b.z);V.owner=b.owner?L.indexOf(b.owner):-1;

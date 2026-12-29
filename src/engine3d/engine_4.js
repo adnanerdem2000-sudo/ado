@@ -4167,6 +4167,7 @@
                 pose.fill(0); PW_ = 1; spStrike(a, ac, ac.tc); PW_ = o0; bodyDQ(pose, gkDQ);
                 fb = ac.foot > 0 ? BB.FootL : BB.FootR; fp = BODY_BIND[fb]; dqsPt(gkDQ, fb, fp[0], fp[1] - .025, fp[2] + .1, gkQ);
                 oaAlign(ac, x, z, d[8], d[9], gkQ[0] * ws, gkQ[2] * ws, d[0], d[1], d[10] > 0 ? 1.3 : .75, .45);      // [carry] vur-koşla öndeki topa daha uzun uzanır
+                if (d[11] > 0 && ac.tc - CLK < .2) { var mo = Math.max(.12, (ac.tc - CLK) * 5), lo = Math.hypot(ac.oL, ac.oF); if (lo > mo) { ac.oL *= mo / lo; ac.oF *= mo / lo; } }      // [v199] önceden bilinmeyen vuruş: gövde kısa sürede en çok 5 m/sn'yle topa yetişir, kalanı top ayağa gelerek kapanır
                 ac.hold = 1; ac.h0t = R._dl ? Math.max(ac.t0, ac.tc - .06) : ac.t0; ac.h1t = ac.tc + (V8.kk && R._dl ? .035 : 0); ac.hx = d[0]; ac.hy = .17 + d[2];      /* [v188] top ayakta .035 sn kalır (temas karesi izleyiciye geçer), sonra zaman kaydırmalı iz motor topuna yetişir */      /* [v135] gecikmede top temastan hemen once ayaga (geri savurmada yuvarlanir) */
                 if (V8.mc && d[2] >= 1.3 && (d[6] | 0) >= 2 && ADO_MOCAP['scissor kick']) { ac.sc8 = 1; ac.te = ac.tc + 1.9; }      // [v188] yüksek topa şut / uzaklaştırma: makas vuruşu
                 ac.hz = d[1]; ac.tau = ac.pr.kind === 'shot' ? .09 : .07;
