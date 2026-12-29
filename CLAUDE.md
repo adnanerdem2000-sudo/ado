@@ -3,7 +3,7 @@
 Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yorumlar ve commit mesajları da Türkçe.
 
 ## Derle ve test et
-- `bash build.sh` → `dist/futbol-kariyeri.html` (~13,5 milyon bayt, tek dosya; v172). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
+- `bash build.sh` → `dist/futbol-kariyeri.html` (~14,2 milyon bayt, tek dosya; v196). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
 - `node tools/mac3b.js <klasör> [--prof td|ref|oyuncu] [--sure sn] [--kare n] [--file oyun.html]` ilk maçı 3B yayında açıp ekran görüntüsü ve kare süresi verir (yazılım WebGL: kare hızı düşük).
 - `node tools/kariyer_sim.js <profil> --sezon 2 --dk 25 [--rapor x.json]` çok sezonluk kariyer simülasyonu (maçlar klasik motorla görüntüsüz); son satır SIM_OK.
 - `node tools/an_test.js [--n 60] [--sc f_ceza,…] [--oz 70] [--sut 0.75] [--file eski.html]` futbolcu anlarını (pozisyon modu) bir bota oynatır: sonuç dağılımı, şut/kurtarış oranları, top ışınlanması; `--fizik` top fiziği sınamaları. Fizik ya da yapay zekâ değişince eski derlemeyle karşılaştır. Son satır ANTEST_OK (~20 sn).
@@ -59,6 +59,12 @@ Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yoru
 - `b.om` yan falso (rad/sn), `b.wx/wy` üst/geri falso; `kick`'in `om` parametresi eski birimdedir (×`FZ.OM`). Topun yönünü/yerini elle değiştiren kod `S.pathAt=-1` yapmalı (öngörü önbelleği).
 - Şut türünü `fzSutTur` belirler (nişan halkası da onu kullanır). Kullanıcı isteği: plase kendiliğinden olmaz, yalnız ŞUT basılıyken joystick bir yandan öbür yana çevrilince olur.
 - Kaleci kurtarışı zar değil temastır (`fzEldiven`, `fzKurtar`); direk oyunu bitirmez (`fzDirek`, `S.dirN`).
+
+## Kramponlar ve 3B mağaza (v196)
+- `src/engine3d/krampon.js` (`window.AdoKrampon`): 9 model, 22 seri (`KAT`; anahtarlar `SHOP.krampon.items` ile aynı), desenler, ağ üretimi, küçük resim (`resim`). Motor betikleri oyun parçalarından sonra yüklenir: parçalar AdoKrampon'u yalnız çalışma anında kullanır. Gerçek marka/logo benzetmesi yapma.
+- `230_v196_kramponlar.js`: etki tablosu `KR_E`, durum `G.p.kr={id,r,om,oz}` (`krOf()` eski kaydı taşır), `krC(C,'s|p|h|k|g|z')` an motorundaki tek etki kapısı (012, 172, 229), eskime `krAsin` (mrFinish'te). Etki yalnız ayaktaki kramponundur. Yeni seri: `KAT` + `SHOP.krampon.items` + `KR_E` + `231`'de `MZ_RAF`/`MZ_KAIDE`.
+- 3B maç: `f3Look`/`abLook` → `bt` → Adoball `buildR3Players` → motor `buildLook`; diğer oyuncularınki `AdoKrampon.rast(ada bağlı)`. Gövde ağındaki ayak üçgenleri indeks sonuna alınır (`krSirala`), yakın planda yerine krampon ağı çizilir (`krAg`).
+- `231_v196_magaza_3b.js`: gezilen mağaza (`mzAc`, kendi WebGL2 sahnesi, `Ado3D.figur` ile futbolcu). Modlar: gez, incele, sut, liste, satici. Deneme vuruşu `mzSutHes` = `heroShoot` formülü; orada değişirse burada da değiştir. Kapanınca bağlam bırakılır.
 
 ## Menü (v194)
 - Tek menü klasik menüdür (`navCats`: Genel, Takım, Transfer, Rekabet, Kulüp, Kariyer…). "Sade menü" kullanıcı isteğiyle tamamen kaldırıldı; geri getirme, ikinci bir menü düzeni ekleme. Eski kayıtlardaki `setsGet().ui` yok sayılır.

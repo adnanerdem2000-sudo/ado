@@ -288,9 +288,9 @@ function moveMe(dt){const S=MG.S,C=S.C,ce=S.hero,b=S.ball;
   if(ce.dash>0){ce.dash-=dt;ce.x+=ce.vx*dt;ce.y+=ce.vy*dt;faceAnim(ce,dt);return;}
   if(S.sprint)S.stam=Math.max(0,S.stam-dt/(2.4+C.a.fiz*0.022));else S.stam=Math.min(stamCap(S.cond),S.stam+dt/4.2);
   if(S.sprint&&S.cond<22&&Math.random()<0.02*dt*proneF()){ce.down=3;return endChance('injury',{injured:true,injKind:'kas'});}
-  let max=(5.0+C.a.hiz*0.036)*(C.hurt?0.85:1)*condSpeed(S.cond)*(b.owner===ce?0.88:1)*(S.sprint?(b.owner===ce?1.2:1.32):1)*(S.charge>=0&&b.owner===ce?0.75:1);
+  let max=(5.0+C.a.hiz*0.036)*(1+0.003*krC(C,'h'))*(C.hurt?0.85:1)*condSpeed(S.cond)*(b.owner===ce?0.88:1)*(S.sprint?(b.owner===ce?1.2:1.32):1)*(S.charge>=0&&b.owner===ce?0.75:1);
   if(ce.stag>0){ce.stag-=dt;max*=0.2;}
-  const k=1-Math.pow(Math.pow(b.owner===ce?(S.sprint?0.03:0.005):0.0009,S.wx==='yagmur'||S.wx==='kar'?0.78:1),dt);const [pjx,pjy]=pressDir(max,dt);ce.vx+=(pjx*max-ce.vx)*k;ce.vy+=(pjy*max-ce.vy)*k;
+  const k=1-Math.pow(Math.pow(b.owner===ce?(S.sprint?0.03:0.005):0.0009,S.wx==='yagmur'||S.wx==='kar'?0.78+0.036*krC(C,'z'):1),dt);const [pjx,pjy]=pressDir(max,dt);ce.vx+=(pjx*max-ce.vx)*k;ce.vy+=(pjy*max-ce.vy)*k;
   ce.x=clamp(ce.x+ce.vx*dt,0.3,67.7);ce.y=clamp(ce.y+ce.vy*dt,0.4,66);faceAnim(ce,dt);}
 function procInput(){const S=MG.S;while(IN.q.length&&S.phase==='play'){const ev=IN.q.shift();if(ev.type==='d')onDown(ev.b);else onUp(ev.b,ev.hold);}}
 function onDown(k){const S=MG.S;S.dn[k]=true;if(k==='c')S.cDown=S.t;
@@ -322,7 +322,7 @@ function heroPass(through){const S=MG.S,C=S.C,b=S.ball,ce=S.hero,t=passPick(),pr
     if(through){const gx=34-t.x,gy=6-t.y,gl=Math.hypot(gx,gy)||1;tx+=gx/gl*5;ty+=gy/gl*5;}}
   else{let dx=IN.jx,dy=IN.jy,m=Math.hypot(dx,dy);if(m<0.3){dx=ce.fx;dy=ce.fy;m=1;}tx=b.x+dx/m*12;ty=b.y+dy/m*12;d=12;v=15;}
   v*=0.85+0.15*Math.min(1,S.cond/50);
-  const sdA=(0.006+(100-C.a.pas)*0.00045)*(1+d/28)*(press?1.3:1)*(C.up.krampon?1-0.025*(1+(C.up.kt||1)):1)*(C.hurt?1.15:1)*(S.cond<35?1.15:1);
+  const sdA=(0.006+(100-C.a.pas)*0.00045)*(1+d/28)*(press?1.3:1)*(1-0.018*krC(C,'p'))*(C.hurt?1.15:1)*(S.cond<35?1.15:1);
   const line=defLineNow();kick(ce,tx,ty,through?0.1:loft?0.35:0,v,0,sdA*(loft?1.2:1),through||loft?0.25:0,'pass');
   if(t){b.target=t;S.ofs=t.y<Math.min(line,b.y)-0.4?t:null;}}
 function skillMove(){const S=MG.S,C=S.C,ce=S.hero;if(S.t<S.skillCd)return;S.skillCd=S.t+1.3;
@@ -648,7 +648,7 @@ function ik2(hx,hy,fx,fy,L1,L2,bend){let dx=fx-hx,dy=fy-hy,d=Math.hypot(dx,dy);c
   const a=Math.acos(clamp((L1*L1+d*d-L2*L2)/(2*L1*d),-1,1)),base=Math.atan2(dy,dx),k=base+a*bend;return {kx:hx+Math.cos(k)*L1,ky:hy+Math.sin(k)*L1,fx:hx+dx,fy:hy+dy};}
 function drawPlayer(c,e){const S=MG.S,P=proj(e.x,e.y,e.z||0);if(!P||P.y<-80||P.y>MG.H+100||P.x<-70||P.x>MG.W+70)return;
   const H=1.8*P.s*1.12*(e.hgt||1);if(H<5){c.fillStyle=e.kit.shirt;c.fillRect(P.x-1.5,P.y-H,3,H);return;}
-  const k=e.kit,bw=e.bld||1,boot=e.boot||'#14161a',det=H>18,skin=e.skin,skD=shade(skin,-0.14);c.save();c.translate(P.x,P.y);c.lineCap='round';c.lineJoin='round';
+  const k=e.kit,bw=e.bld||1,det=H>18,skin=e.skin,skD=shade(skin,-0.14);c.save();c.translate(P.x,P.y);c.lineCap='round';c.lineJoin='round';
   if(e.slide>0||e.down>0){drawDown(c,e,H);c.restore();return;}
   if(e.isGK&&e.dive&&e.diving){const dir=Math.sign(e.dive.tx-e.dive.x0)||1,pr=Math.min(1,e.dive.t/0.35);c.translate(0,-H*0.22*Math.sin(pr*Math.PI*0.9));c.rotate(dir*pr*1.2);}
   else if(e.stag>0)c.rotate(Math.sin(S.t*28)*0.08);
@@ -673,8 +673,7 @@ function drawPlayer(c,e){const S=MG.S,P=proj(e.x,e.y,e.z||0);if(!P||P.y<-80||P.y
     if(det){c.fillStyle='rgba(0,0,0,.12)';c.beginPath();c.ellipse((hx+j.kx)/2+lw*0.18,(hip+j.ky)/2,lw*0.28,Math.abs(j.ky-hip)*0.36+1,0,0,7);c.fill();}
     limb(c,j.kx,j.ky,j.fx,j.fy,lw*0.98,lw*0.7,k.socks);
     if(det){const t=0.2;limb(c,j.kx,j.ky,j.kx+(j.fx-j.kx)*t,j.ky+(j.fy-j.ky)*t,lw*1.02,lw*0.98,sockTop);c.fillStyle='rgba(255,255,255,.13)';c.beginPath();c.ellipse(j.kx+(j.fx-j.kx)*0.45-lw*0.15,j.ky+(j.fy-j.ky)*0.45,lw*0.16,Math.abs(j.fy-j.ky)*0.22+0.5,0,0,7);c.fill();}
-    const toe=side||(L.i*0.4),bx=j.fx+toe*lw*0.45,by=j.fy+H*0.028;c.fillStyle=boot;c.beginPath();c.ellipse(bx,by,lw*(side?0.95:0.7),lw*0.42,0,0,7);c.fill();
-    if(det){c.fillStyle='rgba(255,255,255,.45)';c.beginPath();c.ellipse(bx-lw*0.2,by-lw*0.12,lw*0.32,lw*0.12,0,0,7);c.fill();c.fillStyle='rgba(0,0,0,.35)';c.fillRect(bx-lw*0.6,by+lw*0.3,lw*1.2,Math.max(0.8,lw*0.12));}}
+    const toe=side||(L.i*0.4),bx=j.fx+toe*lw*0.45,by=j.fy+H*0.028;krAyak(c,e,bx,by,lw,side,L.i,det);}
   /* şort: iki paça */
   const sW=H*0.16*bw,wa=hip-H*0.045,wW=H*0.125*bw;
   c.fillStyle=k.shorts;c.beginPath();c.moveTo(-wW*1.04,hip-H*0.075);c.lineTo(wW*1.04,hip-H*0.075);c.lineTo(wW*1.1,hip+H*0.05);c.lineTo(H*0.012,hip+H*0.035);c.lineTo(-H*0.012,hip+H*0.035);c.lineTo(-wW*1.1,hip+H*0.05);c.closePath();c.fill();

@@ -188,8 +188,8 @@ function v145Cap(e,vx0,vy0,cap){const dvx=e.vx-vx0,dvy=e.vy-vy0,dv=Math.hypot(dv
   e.x+=(nvx-e.vx)*dt;e.y+=(nvy-e.vy)*dt;e.vx=nvx;e.vy=nvy;const sp=Math.hypot(nvx,nvy);if(sp>0.5){e.fx=nvx/sp;e.fy=nvy/sp;}}
 moveMe=(old=>function(dt){const S=MG.S;if(!S||(S.gkm==='save'&&S.ball.owner!==S.hero))return old.apply(this,arguments);const ce=S.hero,busy0=ce.slide>0||ce.down>0||ce.dash>0,vx0=ce.vx,vy0=ce.vy;
   const r=old.apply(this,arguments);
-  try{if(!busy0&&MG.S===S&&ce.slide<=0&&ce.dash<=0&&ce.down<=0&&!S.tac){const own=S.ball.owner===ce,A=S.C.a,wet=S.wx==='yagmur'||S.wx==='kar'?0.85:1;
-    v145Cap(ce,vx0,vy0,(own?18+A.dri*0.1:24+A.hiz*0.1)*wet*dt);ce.x=clamp(ce.x,0.3,67.7);ce.y=clamp(ce.y,0.4,66);}}catch(e){}
+  try{if(!busy0&&MG.S===S&&ce.slide<=0&&ce.dash<=0&&ce.down<=0&&!S.tac){const own=S.ball.owner===ce,A=S.C.a,wet=S.wx==='yagmur'||S.wx==='kar'?0.85+0.026*krC(S.C,'z'):1;
+    v145Cap(ce,vx0,vy0,(own?(18+A.dri*0.1)*(1+0.012*krC(S.C,'k')):24+A.hiz*0.1)*wet*dt);ce.x=clamp(ce.x,0.3,67.7);ce.y=clamp(ce.y,0.4,66);}}catch(e){}
   return r;})(moveMe);
 steer=(old=>function(e,tx,ty,sp,dt){const vx0=e.vx,vy0=e.vy;const r=old.apply(this,arguments);
   try{const S=MG.S;if(S&&S.phase==='play'&&!e.isGK&&!e.wall&&!e.isC)v145Cap(e,vx0,vy0,(S.ball.owner===e?20:28)*dt);}catch(x){}return r;})(steer);

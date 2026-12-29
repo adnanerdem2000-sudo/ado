@@ -125,12 +125,12 @@ function heroShoot(p,volley){const S=MG.S,C=S.C,ce=S.hero,b=S.ball;p=clamp(p,0.0
   const T=fzSutTur(p,volley),ax=T.ax,press=actOpps().some(d=>d.stag<=0&&dist(d,ce)<1.7);
   /* gövde açısı: vuruş yönüne sırtı dönük şut zayıf ve dağınık olur */
   const sx=34+ax*3.2-b.x,sl=Math.hypot(sx,b.y)||1,don=clamp((0.45-(ce.fx*sx-ce.fy*b.y)/sl)/1.45,0,1);
-  const sdA=(0.018+(100-C.a.sut)*0.00095)*(1+p*0.35)*(press?1.35:1)*(volley?1.45:1)*(S.sprint?1.15:1)*(S.cond<40?1+(40-S.cond)/60:1)*(C.morale<35?1.1:1)*(C.up.krampon?1-0.035*(1+(C.up.kt||1)):1)*(C.hurt?1.2:1)*(1+don*0.7);S.cond=Math.max(0,S.cond-0.8);
+  const sdA=(0.018+(100-C.a.sut)*0.00095)*(1+p*0.35)*(press?1.35:1)*(volley?1.45:1)*(S.sprint?1.15:1)*(S.cond<40?1+(40-S.cond)/60:1)*(C.morale<35?1.1:1)*(1-0.022*krC(C,'s'))*(C.hurt?1.2:1)*(1+don*0.7);S.cond=Math.max(0,S.cond-0.8);
   const g=S.gk,dG=Math.hypot(34-ce.x,ce.y),gOut=g.y>2.4&&Math.abs(g.x-ce.x)<5&&g.y<ce.y-1.5;
   if(!volley&&p<0.3&&gOut&&dG<28&&S.mode==='atk'){const v=8.5+dG*0.32+C.a.sut*0.02;kick(ce,34+ax*2.6,0,1.55,v,0,sdA*0.9,0.28+(100-C.a.sut)/300,'shot',{bs:38});S.lastShot='lob';mgFlash('AŞIRTMA!','',600);vib(15);return;}
   const alt=T.t==='alt',fin=T.t==='fin',dr=T.t==='drv',yer=T.t==='yer';
   const gel=volley?clamp(b.vy*-0.12+Math.hypot(b.vx,b.vy)*0.12,0,2.6):0;/* gelen topun hızı ilk vuruşa eklenir */
-  const om=fin?-Math.sign(ax)*(1.0+C.a.sut*0.007):0,tam=((12.9+p*(11.6+C.a.sut*0.13))*(volley?0.9:1)*(fin?0.88+C.a.sut*0.0009:dr?(S.sprint?1.08:1.03):1)+gel)*(1-don*0.25),
+  const om=fin?-Math.sign(ax)*(1.0+C.a.sut*0.007):0,tam=((12.9+p*(11.6+C.a.sut*0.13))*(1+0.0035*krC(C,'g'))*(volley?0.9:1)*(fin?0.88+C.a.sut*0.0009:dr?(S.sprint?1.08:1.03):1)+gel)*(1-don*0.25),
     /* kaldırma: çıkış açısı güce göre ~34°→22°; hız, topun kaleye o yayla varacağı kadar */
     v=alt?Math.min(tam,Math.sqrt(GRAV*sl/(2*(0.72-p*0.3)))*1.04+0.6):tam;
   kick(ce,T.tx,0,T.tz,v,om,sdA*(fin?1.25-C.a.sut*0.006:dr?1:0.88),(0.24+(100-C.a.sut)/190+p*p*p*0.4)*(fin?0.85:yer?0.35:1),'shot',{bs:alt?16:fin?6:dr?2:yer?-12:10,kn:dr&&p>0.6?0.8+C.a.sut*0.012:0});S.lastShot=T.t;
@@ -138,11 +138,11 @@ function heroShoot(p,volley){const S=MG.S,C=S.C,ce=S.hero,b=S.ball;p=clamp(p,0.0
 
 /* ---------- duran top: joystick basılıyken yana = falso, yukarı = topun üstüne (dibe düşen vuruş), aşağı = altına (süzülen) ---------- */
 function setParams(p){const S=MG.S,C=S.C,pen=S.type==='penalti',T=S.top||0;
-  const v=(pen?(15.4+p*(10.4+C.a.sut*0.12)):(14.6+p*(9.5+C.a.sut*0.12)))*(1-Math.max(0,-T)*0.1),tz=S.aim.z+(p>0.82?(p-0.82)*4:0)-(p<0.3?(0.3-p)*1.5:0);
+  const v=(pen?(15.4+p*(10.4+C.a.sut*0.12)):(14.6+p*(9.5+C.a.sut*0.12)))*(1+0.0035*krC(C,'g'))*(1-Math.max(0,-T)*0.1),tz=S.aim.z+(p>0.82?(p-0.82)*4:0)-(p<0.3?(0.3-p)*1.5:0);
   return {v,tz:Math.max(0.1,tz),om:pen?0:S.spin*(0.85+C.a.sut*0.006),bs:pen?6:8-T*(26+C.a.sut*0.22)};}
 function setKick(){const S=MG.S,C=S.C,p=clamp(S.charge,0.05,1),pen=S.type==='penalti',g=S.gk;S.charge=-1;S.kicked=true;S.kickAt=S.live;S.wallT=0;
   if(S.type==='korner'){S.hero.kickT=0.3;cornerKick(S.hero,S.aim.x,S.aim.y,p,S.spin,C.a.pas);S.mode='air';S.live=0;S.limit=7;vib(25);MG.padK=null;return;}
-  const {v,tz,om,bs}=setParams(p),sdA=((pen?0.006:0.014)+(100-C.a.sut)*(pen?0.00035:0.0006))*(1+p*0.4)*(C.morale<35?1.2:1)*(C.hurt?1.2:1);
+  const {v,tz,om,bs}=setParams(p),sdA=((pen?0.006:0.014)+(100-C.a.sut)*(pen?0.00035:0.0006))*(1+p*0.4)*(1-0.012*krC(C,'s'))*(C.morale<35?1.2:1)*(C.hurt?1.2:1);
   kick(S.hero,S.aim.x,0,tz,v,om,sdA,0.12+(100-C.a.sut)/400,'shot',{bs});MG.shake=2;vib(30);
   if(pen){const side=Math.random()<0.28?Math.sign(S.aim.x-34):wpick([[-1,42],[0,16],[1,42]]);g.dive={tx:34+side*2.7,tz:rnd(0.3,1.5),t:0,x0:g.x,oku:9};}}
 /* yol çizgisi: gerçek çözücü ve gerçek adım */

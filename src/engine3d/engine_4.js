@@ -768,6 +768,12 @@
         beard = [out.length, 0];                 // sakal: Meshy yüzüne boyanır (yüz dokusu katmanı: kirli sakal / sakal) - ayrı kabuk çizilmez, yüzden kopuk durmaz
         return { AO: AO, P: P, N: N, UV: UV, UV2: UV2, S: S, B: B, W: W, I: nv > 65535 ? new Uint32Array(out) : new Uint16Array(out), nv: nv, bodyCount: body, hair: hair, beard: beard, head: m.head, meshy: true };
     }
+    /* [v196] gövde indekslerinde krampon + taban üçgenlerini (yuva 5, 8) sona alır; onlardan önceki indeks sayısını döndürür (0: ayrılamadı) */
+    function krSirala(m) {
+        if (!m.meshy || !G.AdoKrampon) return 0; if (m.krBot != null) return m.krBot; var I = m.I, a = [], b = [], i, n = m.bodyCount;
+        for (i = 0; i < n; i += 3) { var s = m.S[I[i]]; (s === 5 || s === 8 ? b : a).push(I[i], I[i + 1], I[i + 2]); }
+        if (b.length) { I.set(a, 0); I.set(b, a.length); } return (m.krBot = b.length ? a.length : 0);
+    }
     /* ortam örtmesi (AO) - bağ pozunda, gövdeyi yaklaşık temsil eden küre/kapsül vekillerine ve zemine karşı ışın
        izlenerek köşe başına bir kez hesaplanır (yükleme anında; çalışma anı maliyeti sıfır). Kasık, koltuk altı, çene altı,
        bacak arası, ayak bileği/zemin temasında gerçekçi koyulaşma verir. Kollar hareketli olduğundan kol<->gövde örtmesi
@@ -1040,7 +1046,7 @@
        plastik/kil gibi sert gölgelenmez; (4) pişirilmiş ortam örtmesi (vAO) - kasık/koltuk altı/çene altı/bacak arası. */
     var FS_SK = ['#version 300 es', 'precision highp float;',
         'in vec3 vN; in vec3 vW; in vec2 vUV; in vec2 vUV2; in float vAO; flat in int vS; in vec3 vB; in vec4 vQ; uniform sampler2D uMD; uniform float uMDOn;',
-        'uniform vec3 uPal[12]; uniform highp sampler2DArray uKit; uniform float uLayer; uniform float uKitOn; uniform float uShadowOn; uniform float uPcf; uniform mat4 uLightVP;',
+        'uniform vec3 uPal[12]; uniform vec4 uBt[6]; uniform highp sampler2DArray uKit; uniform float uLayer; uniform float uKitOn; uniform float uShadowOn; uniform float uPcf; uniform mat4 uLightVP;',
         'uniform highp sampler2DShadow uShadow; uniform float uTexel; uniform float uShW; uniform mat4 uM; uniform float uDetail; uniform vec3 uHeadC; uniform vec3 uL2; uniform vec3 uC2; uniform vec3 uL3; uniform vec3 uC3; out vec4 o;',
         LIGHT,
         // yuva başına malzeme: [parlaklık, parlaklık keskinliği, sarmalı dağınık ışık] - 0 forma 1 şort 2 tozluk 3 ten 4 saç 5 krampon 6 el 7 şerit 8 taban 9 forma-2 10 göz 11 dudak
@@ -1079,8 +1085,15 @@
         '  return h;',
         '}',
         'vec3 qrot(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }',
+        G.AdoKrampon ? G.AdoKrampon.GLSL : 'vec3 krRenk(int p, vec2 uv, vec3 a, vec3 b, vec3 c) { return a; }',      // [v196] krampon desenleri
         'void main(){',
-        '  vec3 base = uPal[vS]; vec3 m = MAT[vS]; vec3 n = normalize(vN);',
+        '  vec3 base, m, n = normalize(vN); float kmt = 0.0;',
+        '  if (vS < 12) { base = uPal[vS]; m = MAT[vS]; }',
+        '  else if (vS == 12) { base = krRenk(int(uBt[0].w + 0.5), vUV, uBt[0].rgb, uBt[1].rgb, uBt[4].rgb); m = vec3(.42, 46., .06); kmt = uBt[1].w; }',
+        '  else if (vS == 13) { base = uBt[2].rgb; m = vec3(.5, 70., .05); }',
+        '  else if (vS == 14) { kmt = uBt[2].w; base = kmt > 0.5 ? vec3(0.80, 0.83, 0.87) : mix(uBt[2].rgb, uBt[1].rgb, 0.35); m = vec3(.5, 60., .05); }',
+        '  else if (vS == 15) { base = uBt[3].rgb * 0.94; m = vec3(.05, 10., .20); }',
+        '  else { base = uBt[5].rgb; m = vec3(.08, 14., .15); }',
         '  if (uKitOn > 0.5 && vUV.x >= 0.0 && (vS == 0 || vS == 3)) { vec4 tk = texture(uKit, vec3(vUV, uLayer)); base = vS == 0 ? tk.rgb : mix(base, tk.rgb, tk.a); }',
         '  if (uMDOn > 0.5 && vUV2.x >= 0.0) base *= texture(uMD, vUV2).rgb * 2.0;',
         '  if (vS == 3 || vS == 11) { float bl = dot(base, vec3(0.299, 0.587, 0.114)); base = max(vec3(0.0), mix(vec3(bl), base, ' + (VQ.face ? '1.06' : '1.14') + ')); }',
@@ -1131,6 +1144,7 @@
             '  if (vS == 3) c += uSun * (0.05 * 68.0 / 25.13) * pow(max(dot(n, hv), 0.0), 60.0) * smoothstep(0.0, 0.15, nl) * sh * ao;',      // [vq] ten: dar yağlı parlama lobu
             '  c += 0.16 * pow(1.0 - nv, 4.0) * vec3(0.55, 0.62, 0.75) * ao;'].join('\n') :
         '  c += 0.42 * pow(1.0 - max(dot(n, v), 0.0), 3.0) * vec3(0.55, 0.62, 0.75) * ao;',
+        '  if (kmt > 0.5) { vec3 re = reflect(-v, n); c = base * (mix(uAmbG, uAmbS, clamp(re.y * 0.5 + 0.5, 0.0, 1.0)) * 1.3 + uSun * (0.25 * d + 0.9 * smoothstep(0.35, 0.95, re.y)) * mix(0.5, 1.0, sh)) * ao + uSun * pow(max(dot(n, hv), 0.0), 140.0) * 1.2 * sh; }',      // [v196] aynalı krampon
         '  c = ado_grade(c);',
         '  float f = 1.0 - exp(-length(vW - uCam) * uFog); o = vec4(mix(c, uFogC, clamp(f, 0.0, 0.85)), 1.0);',
         '}'].join('\n');
@@ -1283,14 +1297,14 @@
         try { var dbg = gl.getExtension('WEBGL_debug_renderer_info'), rnm = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : '', hw0 = !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(rnm); if (supported._hw !== hw0) { supported._hw = hw0; supSave(true, hw0); } } catch (e) { }   // [opt] saklı donanım bilgisini gerçek bağlamla doğrula
         /* anatomik deri-bağlamalı gövde (2 ayrıntı düzeyi: 0 yakın çekim, 1 yayın mesafesi). Herhangi bir adımda hata olursa
            (eski/kısıtlı sürücü) sessizce ESKİ rijit modele döner - oyun asla görünmez oyuncuyla kalmaz. */
-        var SKN = null;
+        var SKN = null, KRB = {};
         function uploadBody(m) {
             var n = m.nv, f = new Float32Array(n * 15), i, U2 = m.UV2;
             for (i = 0; i < n; i++) { var o = i * 15; f[o] = m.P[i * 3]; f[o + 1] = m.P[i * 3 + 1]; f[o + 2] = m.P[i * 3 + 2]; f[o + 3] = m.N[i * 3]; f[o + 4] = m.N[i * 3 + 1]; f[o + 5] = m.N[i * 3 + 2]; f[o + 6] = m.UV[i * 2]; f[o + 7] = m.UV[i * 2 + 1]; f[o + 8] = m.S[i]; f[o + 9] = m.B[i * 2]; f[o + 10] = m.B[i * 2 + 1]; f[o + 11] = m.W[i]; f[o + 12] = m.AO[i]; f[o + 13] = U2 ? U2[i * 2] : -1; f[o + 14] = U2 ? U2[i * 2 + 1] : -1; }
-            var v = makeVBO(gl, f, 15, [[3, 0], [3, 3], [2, 6], [1, 8], [2, 9], [1, 11], [1, 12], [2, 13]]);
+            var v = makeVBO(gl, f, 15, [[3, 0], [3, 3], [2, 6], [1, 8], [2, 9], [1, 11], [1, 12], [2, 13]]), bot = krSirala(m);
             var ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.I, gl.STATIC_DRAW);
             gl.bindVertexArray(null);
-            return { vao: v.vao, it: m.I instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, ib: m.I instanceof Uint32Array ? 4 : 2, body: m.bodyCount, hair: m.hair, beard: m.beard };
+            return { vao: v.vao, it: m.I instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, ib: m.I instanceof Uint32Array ? 4 : 2, body: m.bodyCount, bot: bot, hair: m.hair, beard: m.beard };
         }
         try {
             var pSk = progA(gl, VS_SK, FS_SK, ['aPos', 'aNor', 'aUV', 'aSlot', 'aBone', 'aW', 'aAO', 'aUV2'], PEND), pSkD = pDepth ? progA(gl, VS_SKD, FS_DEPTH, ['aPos', 'aNor', 'aUV', 'aSlot', 'aBone', 'aW', 'aAO', 'aUV2'], PEND) : null;
@@ -1301,6 +1315,12 @@
             SKN = { p: pSk, pd: pSkD, lod: [null, lod1, lod2], dq: new Float32Array(BODY_BONES.length * 8), job: BODY_MESH[0] ? null : bodyGen(0) };
             if (BODY_MESH[0]) SKN.lod[0] = uploadBody(BODY_MESH[0]);
         } catch (e) { SKN = null; if (G.console && console.warn) console.warn('Ado3D: anatomik gövde devre dışı, rijit modele dönüldü:', e && e.message); }
+        /* [v196] krampon ağı (model + ayrıntı düzeyi başına bir kez): gövdenin kendi ayağı yerine çizilir */
+        function krAg(mk, li) {
+            var k = mk + li, b = KRB[k]; if (b !== undefined) return b; KRB[k] = null;
+            try { var g = G.AdoKrampon.macAg(mk, li ? 2 : 1, [BB.FootL, BB.FootR], [BB.ShinL, BB.ShinR]), v = makeVBO(gl, g.F, 15, [[3, 0], [3, 3], [2, 6], [1, 8], [2, 9], [1, 11], [1, 12], [2, 13]]); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, g.I, gl.STATIC_DRAW); gl.bindVertexArray(null); VAO_CUR = null; KRB[k] = { vao: v.vao, n: g.I.length }; } catch (e) { if (G.console) console.warn('Ado3D: krampon ağı', e && e.message); }
+            return KRB[k];
+        }
         /* yakın-çekim ağı (LOD0): kare başına en fazla ~4 ms'lik dilimlerle arka planda üretilir; hazır olana dek yayın ağı kullanılır */
         function bodyJobStep(budgetMs) {
             if (!SKN || !SKN.job) return;
@@ -1859,6 +1879,7 @@
                 var sk = (p.skc && p.skc.length === 3) ? p.skc : SKIN[skIdx], hr = (p.hcc && p.hcc.length === 3) ? p.hcc : HAIR[hcIdx], bt = BOOT[(h >>> 6) % 5];
                 var eu = (h >>> 17) % 100, iris = eu < 55 ? [.20, .11, .05] : eu < 75 ? [.30, .17, .07] : eu < 87 ? [.36, .28, .12] : eu < 93 ? [.22, .33, .16] : [.30, .40, .48];   // göz rengi: koyu kahve %55, kahve %20, ela %12, yeşil %6, mavi-gri %7
                 var set = [kitc, short, socks, sk, hr, bt, isGK ? [.95, .95, .95] : sk, trim, [.07, .07, .08], mixc(kitc, [0, 0, 0], .3), iris, mixc(sk, [.62, .28, .27], .3)];
+                if (G.AdoKrampon) { try { var bd = p.bt && p.bt.m ? p.bt : G.AdoKrampon.rast(h >>> 6), bf = G.AdoKrampon.dizi(bd); pv.bt = { m: bd.m, f: bf }; set[5] = [bf[0], bf[1], bf[2]]; set[8] = [bf[8], bf[9], bf[10]]; } catch (e) { } }      // [v196] krampon: oyuncunun seçimi (p.bt), yoksa ada bağlı kalıcı model
                 set.forEach(function (c, k) { pv[k * 3] = c[0]; pv[k * 3 + 1] = c[1]; pv[k * 3 + 2] = c[2]; });
                 pal.push(pv); roles.push(isGK);
                 // saç stili / sakal: veritabanından (p.hs 0-7, p.bd 0-2); yoksa isim-hash yedeği (kısa %45, kazıtılmış %25, afro %8, uzun %6, kel %6, rasta %4, topuz %4, mohikan %2)
@@ -4941,7 +4962,7 @@
             try {
                 if (!S.pal || !S.pal[id] || !KIT.players || !KIT.players[id]) return false;
                 var p = KIT.players[id], nums = shirtNumbers(KIT.players), names = KIT.names || [];
-                S.v7so = { id: id, pal: new Float32Array(S.pal[id]), hs: S.hair ? S.hair[id] | 0 : 1, bd: S.beard ? S.beard[id] | 0 : 0, beardT: [0, .30, .62][S.beard ? S.beard[id] | 0 : 0],
+                S.v7so = { id: id, pal: Object.assign(new Float32Array(S.pal[id]), { bt: S.pal[id].bt }), hs: S.hair ? S.hair[id] | 0 : 1, bd: S.beard ? S.beard[id] | 0 : 0, beardT: [0, .30, .62][S.beard ? S.beard[id] | 0 : 0],
                     num: nums[id], name: surnameOf(p.name), crest: (String(names[p.team ? 1 : 0] || '').trim().charAt(0).toLocaleUpperCase('tr-TR') || ''), seed: hash(p.name || ('p' + id)), pat: 0,
                     hw: S.hw && S.hw[id] ? { hScale: S.hw[id].hScale, wScale: S.hw[id].wScale } : { hScale: .98, wScale: .98 } };
                 return true;
@@ -5249,10 +5270,12 @@
             gl.uniform4fv(u.uDQ, a.dqc); gl.uniformMatrix4fv(u.uM, false, a.rM);
             gl.uniform3f(u.uNS, 1 / (ws * ws), 1 / (sc * sc), 1 / (ws * ws)); gl.uniform3fv(u.uPal, pal); gl.uniform1f(u.uLayer, layer == null ? 0 : layer);
             gl.uniform4fv(u.uHK, propKA(a, sc, ws));
+            var kb = pal.bt && L.bot && li < 2 ? krAg(pal.bt.m, li) : null;      // [v196] oyuncunun kendi krampon modeli (uzak planda gövde ağının ayağı, aynı renkte)
             if (L.vao !== VAO_CUR) { gl.bindVertexArray(L.vao); VAO_CUR = L.vao; }
-            gl.drawElements(gl.TRIANGLES, L.body, L.it, 0);
+            gl.drawElements(gl.TRIANGLES, kb ? L.bot : L.body, L.it, 0);
             var hr = L.hair[hairStyle == null ? 1 : hairStyle]; if (hr && hr[1]) gl.drawElements(gl.TRIANGLES, hr[1], L.it, hr[0] * L.ib);
             if (beard === 2 && L.beard && L.beard[1]) gl.drawElements(gl.TRIANGLES, L.beard[1], L.it, L.beard[0] * L.ib);
+            if (kb) { gl.uniform4fv(u.uBt, pal.bt.f); gl.bindVertexArray(kb.vao); VAO_CUR = kb.vao; gl.drawElements(gl.TRIANGLES, kb.n, gl.UNSIGNED_SHORT, 0); }
             STAT.draws++;
         }
         /* gölge geçişi (deri bağlamalı, her zaman yayın ağı): önbellekteki DQ; yalnızca aktörün düştüğü kademelere */
@@ -5943,6 +5966,38 @@
             out.push({ t: +t.toFixed(3), hy: +P[1].toFixed(3), r: [+R[0].toFixed(3), +R[1].toFixed(3), +R[2].toFixed(3)], hL: pt(BB.ForeR, 0, -.27, 0), hR: pt(BB.ForeL, 0, -.27, 0), tL: pt(BB.FootL, 0, -.045, .15), eL: pt(BB.FootL, 0, -.07, -.05), tR: pt(BB.FootR, 0, -.045, .15), eR: pt(BB.FootR, 0, -.07, -.05), hd: pt(BB.Head, 0, .12, .02) }); }
         return { len: c.len, n: c.n, fps: c.fps, f: out };
     }
-    G.Ado3D = { _mcProbe: mcProbe, _mcList: function () { return Object.keys(ADO_MOCAP).map(function (k) { var c = mcClip(k); return [k, c ? +c.len.toFixed(2) : 0]; }); }, supported: supported, hw: function () { supported(); return !!supported._hw; }, create: create, SKIN: SKIN, HAIR: HAIR, gkPredict: gkPredict, ballPhys: ballPhys, _m: { proceduralBall: proceduralBall, m4: m4, mmul: mmul, mlook: mlook, mpersp: mpersp, mtrs: mtrs, parseGLB: parseGLB, fitEllipseR: fitEllipseR, ringsFromMesh: ringsFromMesh, revolvePart: revolvePart, upgradePlayerMeshes: upgradePlayerMeshes, PLAYER_HD_SEGS: PLAYER_HD_SEGS, JOINT_MARGIN: JOINT_MARGIN }, _body: { buildBody: buildBody, bodyDQ: bodyDQ, dqsPoint: dqsPoint, BONES: BODY_BONES, BIND: BODY_BIND, SLOT_N: SLOT_N, HAIR_STYLES: HAIR_STYLES, headPoint: headPoint } };
+    /* [v196] başka bir WebGL2 sahnesinde (mağaza) oyuncu gövdesi: aynı ağ, aynı hareket klipleri, aynı krampon.
+       f.hazir(ms) her karede çağrılır (yakın ağ arka planda üretilir); f.isik({...}) sahne ışığı; f.ciz({vp, cam, x, z, yaw, h, w, klip, t, klip2, t2, k, pal, bt, hs, bd, y}) */
+    function figur(gl) {
+        var L = [], P = progA(gl, VS_SK, FS_SK, ['aPos', 'aNor', 'aUV', 'aSlot', 'aBone', 'aW', 'aAO', 'aUV2'], L), lod = [null, null], job = null, KR = {}, md = null, mdOk = 0, po = new Float32Array(39), p2 = new Float32Array(39), dq = new Float32Array(BODY_BONES.length * 8), M = m4(), LY = [[3, 0], [3, 3], [2, 6], [1, 8], [2, 9], [1, 11], [1, 12], [2, 13]], IS = null, dA = null;
+        function yukle(m) {
+            var n = m.nv, f = new Float32Array(n * 15), i, U2 = m.UV2, bot = krSirala(m);
+            for (i = 0; i < n; i++) f.set([m.P[i * 3], m.P[i * 3 + 1], m.P[i * 3 + 2], m.N[i * 3], m.N[i * 3 + 1], m.N[i * 3 + 2], m.UV[i * 2], m.UV[i * 2 + 1], m.S[i], m.B[i * 2], m.B[i * 2 + 1], m.W[i], m.AO[i], U2 ? U2[i * 2] : -1, U2 ? U2[i * 2 + 1] : -1], i * 15);
+            var v = makeVBO(gl, f, 15, LY); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.I, gl.STATIC_DRAW); gl.bindVertexArray(null);
+            return { vao: v.vao, it: m.I instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, ib: m.I instanceof Uint32Array ? 4 : 2, body: m.bodyCount, bot: bot, hair: m.hair, beard: m.beard };
+        }
+        if (G.ADO3D_MESHY && G.ADO3D_MESHY.md && G.Image) { var im = new Image(); im.onload = function () { try { md = gl.createTexture(); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, md); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.activeTexture(gl.TEXTURE0); mdOk = 1; } catch (e) { gl.activeTexture(gl.TEXTURE0); } }; im.src = G.ADO3D_MESHY.md; }
+        /* ağ, aynı anda birden çok üreteç adımıyla dilim dilim hazırlanır: önce maç ağı (1), sonra yakın ağ (0) */
+        function hazir(ms) {
+            var son = (G.performance || Date).now() + (ms || 6), r, k = lod[1] ? 0 : 1; if (lod[k]) return true;
+            if (BODY_MESH[k]) { lod[k] = yukle(BODY_MESH[k]); return true; } if (!job) job = bodyGen(k);
+            do { r = job.next(); } while (!r.done && (G.performance || Date).now() < son);
+            if (r.done) { BODY_MESH[k] = r.value; job = null; lod[k] = yukle(r.value); } return !!lod[1];
+        }
+        function isik(o) { IS = o; if (P.ok) P._l = 0; }
+        function ciz(o) {
+            var B = o.yakin && lod[0] ? lod[0] : lod[1] || lod[0], i, u; if (!B) return false; if (!P.ok) progEnd(gl, P); u = P.u; gl.useProgram(P.p);
+            if (!P._l) { P._l = 1; gl.uniform3fv(u.uSun, IS.sun); gl.uniform3fv(u.uAmbS, IS.as); gl.uniform3fv(u.uAmbG, IS.ag); gl.uniform3fv(u.uFogC, [.8, .8, .8]); gl.uniform1f(u.uFog, 0); gl.uniform3fv(u.uLdir, IS.dir); gl.uniform3fv(u.uL2, IS.l2); gl.uniform3fv(u.uC2, IS.c2); gl.uniform3fv(u.uL3, IS.l3); gl.uniform3fv(u.uC3, IS.c3); gl.uniform3fv(u.uHeadC, HEAD_C); gl.uniform3fv(u.uHB, BODY_BIND[BB.Head]); gl.uniform1f(u.uShadowOn, 0); gl.uniform1f(u.uDetail, 1); gl.uniform1f(u.uKitOn, 0); if (u.uCsm) gl.uniform1f(u.uCsm, 0); gl.uniform1i(u.uShadow, 1); gl.uniform1i(u.uKit, 2); gl.uniform1i(u.uMD, 4); }
+            gl.uniform1f(u.uMDOn, mdOk); if (mdOk) { gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, md); gl.activeTexture(gl.TEXTURE0); }
+            mcPose(o.klip, o.t, po, o.dongu !== false); if (o.klip2 && o.k > 0) { mcPose(o.klip2, o.t2, p2, true); for (i = 0; i < 39; i++) po[i] += (p2[i] - po[i]) * o.k; } if (o.bas) { po[6] += o.bas[0]; po[7] += o.bas[1]; }
+            bodyDQ(po, dq); var hs = .98 * ((o.h || 181) / 181), ws = hs * (o.w || 1), wm = ws / hs; mtrs(M, o.x, o.y || 0, o.z, 0, o.yaw, 0, hs, ws);
+            gl.uniformMatrix4fv(u.uVP, false, o.vp); gl.uniform3fv(u.uCam, o.cam); gl.uniform4fv(u.uDQ, dq); gl.uniformMatrix4fv(u.uM, false, M); gl.uniform3f(u.uNS, 1 / (ws * ws), 1 / (hs * hs), 1 / (ws * ws)); gl.uniform3fv(u.uPal, o.pal); gl.uniform4f(u.uHK, Math.pow(ws, -.7), Math.pow(hs, -.7), Math.pow(wm, -.6), 1 / wm);
+            var kb = null; if (o.bt && B.bot) { kb = KR[o.bt.m]; if (!kb) { var g = G.AdoKrampon.macAg(o.bt.m, 1, [BB.FootL, BB.FootR], [BB.ShinL, BB.ShinR]), v = makeVBO(gl, g.F, 15, LY); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, g.I, gl.STATIC_DRAW); gl.bindVertexArray(null); kb = KR[o.bt.m] = { vao: v.vao, n: g.I.length }; } }
+            gl.bindVertexArray(B.vao); gl.drawElements(gl.TRIANGLES, kb ? B.bot : B.body, B.it, 0); var hr = B.hair[o.hs == null ? 1 : o.hs]; if (hr && hr[1]) gl.drawElements(gl.TRIANGLES, hr[1], B.it, hr[0] * B.ib);
+            if (kb) { gl.uniform4fv(u.uBt, G.AdoKrampon.dizi(o.bt)); gl.bindVertexArray(kb.vao); gl.drawElements(gl.TRIANGLES, kb.n, gl.UNSIGNED_SHORT, 0); } gl.bindVertexArray(null); return true;
+        }
+        return { hazir: hazir, isik: isik, ciz: ciz, klip: function (n) { var c = mcClip(n); return c ? c.len : 0; } };
+    }
+    G.Ado3D = { figur: figur, _mcProbe: mcProbe, _mcList: function () { return Object.keys(ADO_MOCAP).map(function (k) { var c = mcClip(k); return [k, c ? +c.len.toFixed(2) : 0]; }); }, supported: supported, hw: function () { supported(); return !!supported._hw; }, create: create, SKIN: SKIN, HAIR: HAIR, gkPredict: gkPredict, ballPhys: ballPhys, _m: { proceduralBall: proceduralBall, m4: m4, mmul: mmul, mlook: mlook, mpersp: mpersp, mtrs: mtrs, parseGLB: parseGLB, fitEllipseR: fitEllipseR, ringsFromMesh: ringsFromMesh, revolvePart: revolvePart, upgradePlayerMeshes: upgradePlayerMeshes, PLAYER_HD_SEGS: PLAYER_HD_SEGS, JOINT_MARGIN: JOINT_MARGIN }, _body: { buildBody: buildBody, bodyDQ: bodyDQ, dqsPoint: dqsPoint, BONES: BODY_BONES, BIND: BODY_BIND, SLOT_N: SLOT_N, HAIR_STYLES: HAIR_STYLES, headPoint: headPoint } };
 })();
 

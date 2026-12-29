@@ -40,6 +40,7 @@ simMatch=(old=>function(cfg){if(!isPl()||!cfg||!cfg.opp||typeof cfg.onEnd!=='fun
   if(cfg.injMin&&cfg.injMin>=start){inj=true;out=cfg.injMin;}
   const mins=Math.max(1,out-start),win=R.gu>R.go,draw=R.gu===R.go;
   const rating=Math.round(clamp(6.3+(win?0.35:draw?0.05:-0.25)+R.adj+gauss()*0.25,3,10)*10)/10,cond=clamp(p.energy-mins*0.42*(1.25-p.a.fiz/200),0,100);
+  try{krAsin(mins);}catch(e){}/* v196: krampon burada da eskir */
   cfg.onEnd({us:R.gu,opp:R.go,played:true,rating,goals:R.goals,assists:R.assists,yc:0,rc:0,injured:inj,injKind:'darbe',mins,tackles:R.tackles,cond,sim:true});})(simMatch);
 /* penaltı: maç başına daha seyrek; pozisyon modunda santrfora tam maçta 6–8 hücum anı */
 const v154Def=t=>t==='savunma'||t==='dkorner';

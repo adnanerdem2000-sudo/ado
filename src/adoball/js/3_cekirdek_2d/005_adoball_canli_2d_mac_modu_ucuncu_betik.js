@@ -2493,7 +2493,7 @@
         return sim.players.map(function (q) {
             // q.db: gerçek playerDatabase kaydı (id/pos/str ile) varsa onu kullan; yoksa (dolgu oyuncu) sim rolünden hafif bir yedek üret
             var apr = DB2D.getAppearance(q.db || { id: null, name: q.name, pos: q.role, str: q.a && q.a.str });
-            return { team: q.team, role: q.role, name: q.name, h: apr && apr.h, w: apr && apr.w, sk: apr && apr.sk, skc: apr && apr.skc, hcc: apr && apr.hcc, hs: apr && apr.hs, hc: apr && apr.hc, bd: apr && apr.bd, ft: q.ft || (apr && apr.ft) };
+            return { team: q.team, role: q.role, name: q.name, h: apr && apr.h, w: apr && apr.w, sk: apr && apr.sk, skc: apr && apr.skc, hcc: apr && apr.hcc, hs: apr && apr.hs, hc: apr && apr.hc, bd: apr && apr.bd, bt: apr && apr.bt, ft: q.ft || (apr && apr.ft) };
         });
     }
     /* [opt] 3B sahne durum havuzu: halkalar, kamera/duran top/top sürme nesneleri, gol sevinci listesi, izdüşüm çıktısı - karede yeniden kullanılır */
