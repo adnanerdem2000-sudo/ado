@@ -33,3 +33,5 @@ function afCiz(S,c){if(!afAcik())return false;
 function afHiz(){const n=performance.now(),d=n-AF.son;AF.son=n;if(d>250||!AF.dpr)return;AF.yav+=(d-AF.yav)*0.04;if(++AF.n>70&&AF.yav>27&&AF.dpr>1){AF.dpr=Math.max(1,AF.dpr-0.35);AF.n=0;}}
 /* 2B'ye dönünce 3B tuval gizlenir */
 mgSetup=(old=>function(){const r=old.apply(this,arguments);try{const a=afAcik();if(AF.cv)AF.cv.hidden=!a;if(a){MG.f0=MG.f=MG.f*AF_K.f;}}catch(e){}return r;})(mgSetup);
+/* duran topta vuran oyuncu dar ekranda kadrajın dışında kalmasın: kamera, yakın olan (oyuncu) sığana kadar yana kayar; kale uzakta olduğu için görünmeye devam eder */
+camTarget=(old=>function(){const t=old.apply(this,arguments),S=MG.S;try{if(S&&CAMV.s>0&&S.mode==='set'&&!S.kicked&&S.type!=='korner'&&S.hero){const P=proj(S.hero.x,S.hero.y,0);if(P&&P.s>1){const u=Math.max(0.5,(MG.W/2-54)/P.s);t.x=clamp(t.x,S.hero.x-u,S.hero.x+u);}}}catch(e){}return t;})(camTarget);

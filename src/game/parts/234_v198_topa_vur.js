@@ -17,6 +17,7 @@ function tvTop(){const W=MG.W,H=MG.H,sol=ctlCfg().hand==='L',r=W>H?Math.min(58,H
 const tvXY=e=>{const r=$('#mvStage').getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top,t:performance.now()};};
 function tvBas(e){const S=MG.S;if(!S||TV.id!==null)return;e.preventDefault();if(S.phase==='replay'){IN.q.push({b:'a',type:'d'});return;}if(S.phase!=='play'||S.paused)return;
   TV.id=e.pointerId;try{e.currentTarget.setPointerCapture(TV.id);}catch(_){}TV.p=[tvXY(e)];TV.t0=performance.now();TV.ctx=mgCtx();TV.h=TV.plan=null;TV.pres=0;TV.uz=0;TV.hava=0;
+  if(!S._hintOff){S._hintOff=1;const q=$('#mgHint');if(q)q.classList.add('gone');}/* ipucu kaleyi kapatmasın */
   if(S.mode==='air'&&S.ck!=='take'){/* havadaki top: dokunduğun an sıçrar; çizdiğin yön kafanın yönüdür */TV.hava=1;press('a');release('a');}}
 function tvCek(e){if(e.pointerId!==TV.id)return;e.preventDefault();const L=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const q of L.length?L:[e]){const p=tvXY(q),o=TV.p[TV.p.length-1];if(Math.hypot(p.x-o.x,p.y-o.y)>1.5||p.t-o.t>40)TV.p.push(p);}if(TV.p.length>240)TV.p.splice(1,TV.p.length-240);
   const a=TV.p[0],b=TV.p[TV.p.length-1];TV.uz=Math.max(TV.uz,Math.hypot(b.x-a.x,b.y-a.y));if(TV.uz>12&&TV.pres){TV.pres=0;release('d');}}
