@@ -2352,7 +2352,7 @@
            tekrar/replay çerçevesi - st.replay her zaman KENDİ sabit açısını kullanır, style'dan ETKİLENMEZ)
            değişmedi. */
         var TV_H = 21, TV_Z = 57, TV_DOL = .12, TV_ZM = .8;      // TV_ZM: kadraj (yayında topun çevresi ~45–50 m; eski yayın kamerası 60 m — oyuncular çok küçüktü)      // [v186] TV ana kamerası: yükseklik (m), saha ortasından derinlik (m; yan çizginin ~23 m gerisi), topa doğru hafif kayma payı
-        var CAM_STYLE = { std: { wvL: 60, wvP: 44, elev: 27 }, low: { wvL: 40, wvP: 30, elev: 15 }, high: { wvL: 80, wvP: 60, elev: 39 } };  // yayın kamerası açı ön ayarları: std = eski/öntanımlı davranışla SAYISAL OLARAK birebir aynı (geriye dönük uyum)
+        var CAM_STYLE = { std: { wvL: 50, wvP: 36, elev: 23 }, low: { wvL: 40, wvP: 30, elev: 15 }, high: { wvL: 80, wvP: 60, elev: 39 } };  // yayın kamerası açı ön ayarları; [v199] std daha yakın ve alçak (oyuncular okunur), topu enine daha çok izler
         function camGoal(mode, st, bx, bz, cel0, v) {
             var zoom = Math.max(1, st.zoom || 1), tx, tz, dist, elev, az = 0, wv;
             if (mode === 'full') {
@@ -2390,7 +2390,7 @@
                 if (st.replay) { wv = (asp < 1 ? 44 : 60) / zoom; elev = 22 * Math.PI / 180; az = (bx < PW / 2 ? .22 : -.22); }             // tekrar (replay) çerçevesi: DEĞİŞMEDİ, style'dan bağımsız
                 else { var cs = CAM_STYLE[st.style] || CAM_STYLE.std; wv = (asp < 1 ? cs.wvP : cs.wvL) / zoom; elev = cs.elev * Math.PI / 180; }
                 var pf = !st.replay && R.proFocus; if (pf) { bx = bx * .5 + pf.x * .5; bz = bz * .45 + pf.y * .55; wv *= .8; }      /* [port] Pro modu: kamera oyuncunu da kadrajda tutar */
-                tx = clamp(bx, 8, PW - 8); tz = PH / 2 + (bz - PH / 2) * (pf ? .6 : .32); dist = wv / (2 * Math.tan(FOVY / 2) * asp);
+                tx = clamp(bx, 8, PW - 8); tz = PH / 2 + (bz - PH / 2) * (pf || (!st.replay && st.style !== 'high') ? .58 : .32); dist = wv / (2 * Math.tan(FOVY / 2) * asp);
             }
             return { tx: tx, tz: tz, dist: dist, elev: elev, az: az };
         }

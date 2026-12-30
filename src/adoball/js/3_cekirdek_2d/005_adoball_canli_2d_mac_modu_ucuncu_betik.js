@@ -2579,6 +2579,7 @@
         if (S.r3t && !S.r3low) { var dtf = now - S.r3t; if (dtf < 250) { S.r3fs = (S.r3fs || 0) + 1; S.r3fsum = (S.r3fsum || 0) + dtf; if (S.r3fs >= 90) { var avg = S.r3fsum / S.r3fs; if (S.gfx === 'auto' && avg > 19 && effGfx() !== 'low') { S.gfxAuto = effGfx() === 'high' ? 'mid' : 'low'; applyGfx(); syncOptUI(); } else if (avg > 24 && dpr > 1) { S.r3low = true; S.r3size = ''; sync3dSize(); } S.r3fs = 0; S.r3fsum = 0; } } }
         S.r3t = now;
         if (S.r3key !== key) {
+            try { if (R3.setHava && window.parent.ADO_HAVA) R3.setHava(window.parent.ADO_HAVA); } catch (e) { }
             R3.setMatch({ cols: S.cols, players: buildR3Players(), names: S.tnames || [] }); S.r3key = key;
         }
         S.lastV = v; ZC = 1;

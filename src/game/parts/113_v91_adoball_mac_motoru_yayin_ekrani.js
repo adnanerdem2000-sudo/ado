@@ -75,7 +75,7 @@ fxStart=(old=>function(o){if(!abUse(o))return old.apply(this,arguments);
   const S=FX;if(!S)return r;S.ab=1;S.phase='pre';ABM.fx=S;ABM.done=false;ABM.sim=null;ABM.ff=0;ABM.ffDetach=0;ABM.fq=[];ABM.fcur=null;
   const el=abHost();el.hidden=false;$('#tabs').hidden=true;document.documentElement.classList.add('playing');const ld=$('#abLoad');if(ld)ld.hidden=false;
   setTimeout(()=>{if(FX!==S)return;abEnsure(()=>{if(FX===S)abSetup(S);});},0);return r;})(fxStart);
-function abSetup(S){const W=ABM.win;if(!W)return;const H=W.ABH;
+function abSetup(S){const W=ABM.win;if(!W)return;try{window.ADO_HAVA=havaSec(S.U.id,S.O.id,S.wx);}catch(e){}/* v199: maçın saati ve havası */const H=W.ABH;
   const usE=S.o&&(S.o.usHome||S.o.neutral)?0:1;ABM.s0=usE===0?0:1;          /* motor takımı 0 = ev sahibi; s0: motor 0'ın FX tarafı */
   const sides=ABM.s0===0?[S.U,S.O]:[S.O,S.U];
   /* kayıtları kur */

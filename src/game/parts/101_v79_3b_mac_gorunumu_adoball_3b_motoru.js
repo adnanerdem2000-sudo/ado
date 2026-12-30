@@ -23,6 +23,7 @@ function f3Apply(){const on=!!(F3.on&&F3.R),cv=$('#fxCv'),c3=$('#fx3d');if(cv)cv
 function f3Toggle(force){const want=force!=null?force:!F3.on;if(want&&!f3Ensure()){toast(f3Sup()?'3B görünüm başlatılamadı':'Bu cihaz 3B görünümü (WebGL2) desteklemiyor');F3.on=false;f3Apply();return;}F3.on=want;try{localStorage.setItem('fx3d',want?'1':'0');}catch(e){}if(want)f3Size();f3Apply();}
 function f3Build(){const S=FX,all=S.U.P.concat(S.O.P),key=all.map(p=>p.k).join(',')+'|'+S.U.id+'|'+S.O.id;if(key===F3.key&&F3.v)return all;F3.key=key;const n=all.length;
   F3.v={x:new Float32Array(n),y:new Float32Array(n),fx:new Float32Array(n),fy:new Float32Array(n),bx:52.5,by:34,bz:0,owner:-1,rx:52.5,ry:28,rfx:0,rfy:1,ar:null,fo:null};F3.n=n;F3.map=new Map(all.map((p,i)=>[p,i]));
+  try{F3.R.setHava(havaSec(S.U.id,S.O.id,S.wx));}catch(e){}
   try{F3.R.setMatch({cols:f3Cols(),players:all.map(f3Look),names:[S.U.short||S.U.name,S.O.short||S.O.name]});}catch(e){console.warn('3B setMatch',e);}
   F3.ST={now:0,v:F3.v,cam:{mode:'bcast',zoom:1,replay:false,vs:false,dead:null,style:'std'},rings:[],ringN:0,hasGround:false,tscale:1,celeb:null,refPose:null,refCard:null,refCardT:-1,varOn:false,crowdPulse:0,crowdSide:.5,carry:null,clock:null,ready:null,voff:null,hand:-1,noAct:true};return all;}
 function f3Render(){const S=FX;if(!F3.R||F3.R.lost)return false;f3Size();const all=f3Build(),v=F3.v,a=S.phase==='play'&&!S.ff?(typeof fxAlpha==='number'?fxAlpha:1):1,L=(p,q)=>(p==null||isNaN(p))?q:p+(q-p)*a,B=S.ball;

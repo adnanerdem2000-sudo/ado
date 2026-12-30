@@ -9,7 +9,7 @@ const AN3={R:null,cv:null,olu:0,S:null,n:0,clk:0,now:0,st:0,boy:'',key:'',dpr:0,
 function an3Iste(){try{return localStorage.getItem(AN3_LS)!=='duz';}catch(e){return true;}}
 function an3Acik(){return !AN3.olu&&an3Iste()&&!!window.Ado3D&&Ado3D.supported();}
 /* maçın havası ve saati: aynı maç hep aynı ışıkta; futbolcu anı ve 3B yayın aynı işlevi kullanır */
-function havaSec(a,b,wx){if(wx==='yagmur'||wx==='kar')return 'bulut';const g=typeof G!=='undefined'&&G&&G.s?String(G.season||'')+(G.s.day||''):'';return ['altin','gece','gunduz','gece','bulut','altin'][hash(String(a||'')+'|'+String(b||'')+g)%6];}
+function havaSec(a,b,wx){if(/yagmur|saganak|kar/.test(String(wx&&wx.k||wx||'')))return 'bulut';const g=typeof G!=='undefined'&&G&&G.s?String(G.season||'')+(G.s.day||''):'';return ['altin','gece','gunduz','gece','bulut','altin'][hash(String(a||'')+'|'+String(b||'')+g)%6];}
 function an3Kur(){if(AN3.R&&!AN3.R.lost)return true;const p=$('#pitch');if(!p)return false;an3Kapat();
   try{const v=document.createElement('canvas');v.id='an3GL';v.setAttribute('aria-hidden','true');p.parentNode.insertBefore(v,p);AN3.cv=v;
     const hw=Ado3D.hw(),q=hw?(Math.min(window.innerWidth,window.innerHeight)<700?'mid':'high'):'low';
