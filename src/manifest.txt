@@ -246,6 +246,8 @@ game/parts/230_v196_kramponlar.js
 game/parts/231_v196_magaza_3b.js
 game/parts/232_v197_akici_gorunum.js
 game/parts/235_v199_an_sahnesi.js
+game/parts/236_v200_meslek_puani.js
+game/parts/237_v200_canli_siralama.js
 game/parts/234_v198_topa_vur.js
 game/parts/150_takvim_ligin_gercek_takim_sayisina_gore.js
 game/parts/151_yonetim_tesis_stadyum_talepler.js

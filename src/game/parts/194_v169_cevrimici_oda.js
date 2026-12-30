@@ -54,7 +54,7 @@ function mqOpen(c){if(!MP.code||c.dead)return;c.st='bağlanıyor';let ws;try{ws=
 function mqRetry(c){if(c.dead||!MP.code)return;clearTimeout(c.rt);c.n=(c.n||0)+1;const w=Math.min(30000,1500*Math.pow(1.7,Math.min(c.n,8)))*(0.8+Math.random()*0.4);c.rt=setTimeout(()=>mqOpen(c),w);}
 function mqParse(c){let b=c.buf;for(;;){if(b.length<2)break;let m=1,v=0,i=1,k;do{if(i>=b.length)return void(c.buf=b);k=b[i++];v+=(k&127)*m;m*=128;}while(k&128&&i<5);
     if(b.length<i+v)break;const h=b[0],body=b.subarray(i,i+v);b=b.subarray(i+v);mqPacket(c,h,body);}c.buf=b.slice();}
-function mqPacket(c,h,body){const t=h>>4;
+function mqPacket(c,h,body){const t=h>>4;if(c.al)return c.al(c,h,body);
   if(t===2){if(body[1]!==0){c.st='reddetti';try{c.ws.close();}catch(e){}return;}c.st='bağlı';c.n=0;
     const tp=mqStr(MP.base+'/#');try{c.ws.send(mqPkt(0x82,new Uint8Array([0,1,...tp,0])));}catch(e){}
     clearInterval(c.ping);c.ping=setInterval(()=>{try{c.ws&&c.ws.readyState===1&&c.ws.send(new Uint8Array([0xC0,0]));}catch(e){}},20000);

@@ -291,5 +291,5 @@ function mzKare(t){if(!MZ.ac)return;MZ.raf=requestAnimationFrame(mzKare);const g
 
 /* ---------- giriş düğmesi, tuş kilidi ---------- */
 ACTX.mzAc=()=>mzAc();
-viewLife2=(old=>function(){const h=old.apply(this,arguments);try{if(typeof h==='string'&&isPl()&&mzVar()){const i=h.indexOf('</h2>');if(i>0)return h.slice(0,i+5)+`<button class="mgz-gir" data-act="mzAc"><span><b>Krampon Evi</b><small>Mağazaya gir: raflar arasında gez, kramponu eline al, küçük kalede dene.</small></span><em>3B mağazayı gez</em></button>`+h.slice(i+5);}}catch(e){}return h;})(viewLife2);
+viewLife2=(old=>function(){const h=old.apply(this,arguments);try{if(typeof h==='string'&&TAB==='life'&&isPl()&&mzVar()){const i=h.indexOf('</h2>');if(i>0)return h.slice(0,i+5)+`<button class="mgz-gir" data-act="mzAc"><span><b>Krampon Evi</b><small>Mağazaya gir: raflar arasında gez, kramponu eline al, küçük kalede dene.</small></span><em>3B mağazayı gez</em></button>`+h.slice(i+5);}}catch(e){}return h;})(viewLife2);
 kbBusy=(old=>function(){return MZ.ac||old.apply(this,arguments);})(kbBusy);

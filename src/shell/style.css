@@ -3366,3 +3366,24 @@ html.mgz-on .toast{top:calc(60px + env(safe-area-inset-top,0px));bottom:auto}.mg
 .mv-stage.tv .joy-lbl{display:none}
 .ctl-box.tv-on .ctl-wrap~p.muted{display:none}
 body.pro.pv-yesil .ctl-box .chip[aria-pressed="true"],body.pro.pv-lacivert .ctl-box .chip[aria-pressed="true"]{color:#0b1424}
+/* v200: sihirbazda köşe yüzü, meslek puanı, canlı sıralama */
+#wzYuz{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));z-index:40;width:76px;height:88px;border-radius:12px;overflow:hidden;background:var(--panel);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.4);pointer-events:none}
+#wzYuz[hidden]{display:none}#wzYuz svg{width:100%;height:100%;display:block}
+.pn-k{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.pn-k>div{flex:1 1 190px;min-width:0}.pn-k .btn{flex:0 1 auto}.pn-k small{display:block;color:var(--chalk-2)}
+.pn-v{display:block;font-size:28px;line-height:1.15;font-variant-numeric:tabular-nums}
+.lid-a{margin:0 0 10px}.lid-p{margin:0 0 10px}.lid-kt{display:grid;gap:8px}.lid-kt p{margin:0}.lid-kt .field{margin:0}.lid-kt input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:11px 12px;border-radius:9px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--chalk)}.lid-kt .cta,.lid-kt .btn{white-space:nowrap;width:auto}
+.lid-kh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lid-d{display:flex;align-items:center;gap:7px;margin:12px 0 8px;font-size:13px;color:var(--chalk-2)}.lid-on{width:8px;height:8px;border-radius:50%;background:#3ee07f;flex:none}
+.lid-l{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lid-s{display:grid;grid-template-columns:34px 46px minmax(0,1fr) auto;align-items:center;gap:10px;padding:7px 12px 7px 6px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.lid-n{text-align:center;font-size:17px;color:var(--chalk-2);font-variant-numeric:tabular-nums}
+.lid-1 .lid-n{color:#f2c94c}.lid-2 .lid-n{color:#c9d2dc}.lid-3 .lid-n{color:#d69a66}
+.lid-f{width:46px;height:54px;border-radius:7px;overflow:hidden;background:var(--panel-2)}.lid-f svg{width:100%;height:100%;display:block}
+.lid-k{min-width:0}.lid-k>b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lid-k em{font-style:normal;font-size:11px;font-weight:700;padding:1px 6px;border-radius:9px;background:var(--chalk);color:var(--night)}
+.lid-k span{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--chalk-2)}.lid-k small{display:block;font-size:12px;color:var(--chalk-2)}
+.lid-v b{font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lid-s.ben{border-color:var(--chalk-2);background:var(--panel-2)}.lid-ara{text-align:center;color:var(--chalk-3)}.lid-bos{text-align:center}
+@media (max-width:420px){.lid-s{grid-template-columns:28px 42px minmax(0,1fr) auto;gap:8px;padding-right:10px}.lid-f{width:42px;height:50px}.lid-v b{font-size:15px}}
+body.pro.pv-yesil .chip[aria-pressed="true"]:not(.ib-chip),body.pro.pv-lacivert .chip[aria-pressed="true"]:not(.ib-chip){color:#0b1424}
+body.pro.pv-yesil .chip[aria-pressed="true"]:not(.ib-chip) small,body.pro.pv-lacivert .chip[aria-pressed="true"]:not(.ib-chip) small{color:inherit;opacity:.85}

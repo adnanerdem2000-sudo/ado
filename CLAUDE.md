@@ -3,7 +3,7 @@
 Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yorumlar ve commit mesajları da Türkçe.
 
 ## Derle ve test et
-- `bash build.sh` → `dist/futbol-kariyeri.html` (~14,3 milyon bayt, tek dosya; v199). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
+- `bash build.sh` → `dist/futbol-kariyeri.html` (~14,3 milyon bayt, tek dosya; v200). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
 - `node tools/mac_goz.js` ve `node tools/an_goz.js`: 3B görüntünün ölçümü (aşağıda “3B maçta görünen hareket”). `tools/mac3b.js` şu an çalışmıyor (“ABM hazır olmadı”).
 - `node tools/kariyer_sim.js <profil> --sezon 2 --dk 25 [--rapor x.json]` çok sezonluk kariyer simülasyonu (maçlar klasik motorla görüntüsüz); son satır SIM_OK.
 - `node tools/an_test.js [--n 60] [--sc f_ceza,…] [--oz 70] [--sut 0.75] [--file eski.html]` futbolcu anlarını (pozisyon modu) bir bota oynatır: sonuç dağılımı, şut/kurtarış oranları, top ışınlanması; `--fizik` top fiziği sınamaları; `--akis [--hz 90] [--ciz]` ekranda çizilen konumları kare kare ölçer (titreme, iç içe geçme, ani dönüş; `--n 3` ile ~12 sn). Fizik ya da yapay zekâ değişince eski derlemeyle karşılaştır. Son satır ANTEST_OK (~20 sn).
@@ -59,6 +59,12 @@ Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yoru
 - `b.om` yan falso (rad/sn), `b.wx/wy` üst/geri falso; `kick`'in `om` parametresi eski birimdedir (×`FZ.OM`). Topun yönünü/yerini elle değiştiren kod `S.pathAt=-1` yapmalı (öngörü önbelleği).
 - Şut türünü `fzSutTur` belirler (nişan halkası da onu kullanır). Kullanıcı isteği: plase kendiliğinden olmaz, yalnız ŞUT basılıyken joystick bir yandan öbür yana çevrilince olur.
 - Kaleci kurtarışı zar değil temastır (`fzEldiven`, `fzKurtar`); direk oyunu bitirmez (`fzDirek`, `S.dirN`).
+
+## Meslek puanı ve canlı sıralama (v200)
+- `236_v200_meslek_puani.js`: `PN_M` her mesleğin ölçüsü (futbolcu piyasa değeri; TD ve yardımcı resmî maç başına puan; gözlemci keşif değeri; doktor tedavi başarısı; SD ve başkan kazandırılan değer; hakem not ortalaması). Sayaçlar `G.pn`'de, `pnTik` `save` ve `newSeason` öncesi çalışır; sonucu `pnPuan()` verir. Yalnız oyunda oluşan kayıtlardan hesapla. Tabloya giriş: 10 maç/vaka, gözlemcide 1 keşif.
+- `237_v200_canli_siralama.js`: oda sisteminin (194) açık MQTT sunucularında saklanan, cihaz anahtarıyla (ECDSA) imzalı kayıtlar: `adofk1/lider1/<meslek>/<kimlik>`. Oyuncu “Katıl” demeden hiçbir şey gönderme; e-posta gibi kişisel bilgi ekleme. Gelen her alan `lbGecerli`'de denetlenir, ekrana `esc` ile yazılır. Kayıt biçimi değişirse konu adındaki sürümü artır. Puan oyuncunun cihazında hesaplandığı için hile tümüyle önlenemez; bunun için gerçek sunucu gerekir.
+- Stil sınıfları `lid-` ile başlar (`lb-` başka yerde kullanılıyor). Sınama: `node tools/siralama_test.js [resim klasörü]` → SIRATEST_OK.
+- Kariyer sihirbazı her seçimde baştan çizilir; aynı adımda kaydırma konumunu 236'nın başındaki `showStart` sarmalı korur.
 
 ## Görünüm: tek 3B motor (v199)
 - Kullanıcı isteği: elle çizilmiş/afiş görünümü ve heykel modeller beğenilmedi, kaldırıldı; geri getirme. Bütün meslekler ve futbolcu anları aynı motoru (`engine_4.js`, `Ado3D`) kullanır. Benzer oyunlardan ayrışma sürer: dört renkli düğmeli standart düzene dönme.
