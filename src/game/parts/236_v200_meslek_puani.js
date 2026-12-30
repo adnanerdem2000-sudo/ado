@@ -21,8 +21,7 @@ render=(old=>function(){const r=old.apply(this,arguments);const el=$('#wzYuz');i
 const PN_EN=10;
 const pnIsaret=v=>(v<0?'−':v>0?'+':'')+eur(Math.abs(v));
 const PN_M={
-  genel:{l:'Başarı puanı',f:v=>Math.round(v).toLocaleString('tr-TR'),a:'Bütün meslekler bir arada. Kariyer boyunca kazandığın her maç, gol, asist, galibiyet ve kupa puan getirir.',d:'Futbolcu: maç 1, gol 3, asist 2 puan. Teknik direktör: galibiyet 3, beraberlik 1 puan; yardımcı antrenör, sportif direktör ve başkan bunun yarısını alır. Hakem: her maçta notunun 5’i aşan kısmı. Doktor: iyileştirdiği oyuncu başına 2 puan, hata −1. Gözlemci: transfer edilen her keşif 20 puan. Her kupa ve ödül: 40 puan. Hazır başlangıçların verdiği eski maç ve goller sayılmaz.'},
-  oyuncu:{l:'Piyasa değeri',f:v=>eur(v),a:'Futbolcular güncel piyasa değerine (bonservisine) göre sıralanır.'},
+  oyuncu:{l:'Bonservis değeri',f:v=>eur(v),a:'Futbolcular güncel bonservis (piyasa) değerine göre sıralanır.'},
   td:{l:'Maç başına puan',f:v=>dec(v,2),mac:1,a:'Teknik direktörler resmî maç başına puan ortalamasına göre sıralanır: galibiyet 3, beraberlik 1 puan. Lig, kupa, Avrupa ve milli maçlar sayılır.'},
   yrd:{l:'Maç başına puan',f:v=>dec(v,2),mac:1,a:'Yardımcı antrenörler, görevdeyken takımın resmî maç başına aldığı puana göre sıralanır.'},
   scout:{l:'Keşif değeri',f:v=>eur(v),a:'Gözlemciler, raporuyla transfer edilen oyuncuların bugünkü toplam piyasa değerine göre sıralanır.'},
@@ -71,24 +70,21 @@ save=(old=>function(){try{pnTik();}catch(e){console.warn('puan',e);}return old.a
 let PN_ARA=false;
 newSeason=(old=>function(){PN_ARA=true;try{pnTik();}catch(e){}finally{PN_ARA=false;}return old.apply(this,arguments);})(newSeason);
 
+/* hazır kulüple başlamış eski kariyer (Orta/Zirve ya da senaryo): alttan tırmananlarla yarışmaz, tabloya girmez */
+const pnHazir=()=>!!(G.scn||G.v172lv);
 /* güncel puan: {p meslek, v değer, n sayılan maç/vaka/keşif, en gereken, ok tabloya girer mi, x satır bilgisi} */
 function pnPuan(){try{if(!G||!G.s||!G.p||G.phase==='tryout')return null;pnTik(true);const P=pnS(),p=pnProf(),M=PN_M[p];if(!M)return null;const kupa=(G.trophies||[]).filter(t=>!/^Terfi/.test(t.name||'')).length;
   let v=0,n=0,en=PN_EN,x=[0,0,0,kupa];
-  if(p==='oyuncu'){v=G.phase==='retired'?P.mv||0:marketValue();const T=G.totals||{},B=P.b0||[0,0,0];x=[T.apps,T.goals,T.assists].map((q,i)=>Math.max(0,(q||0)-B[i])).concat(kupa);n=x[0];}
+  if(p==='oyuncu'){v=G.phase==='retired'?P.mv||0:marketValue();const T=G.totals||{};x=[T.apps||0,T.goals||0,T.assists||0,kupa];n=x[0];}
   else if(M.mac){const t=pnTop(P,p);n=t[0]+t[1]+t[2];x=[...t,kupa];v=p==='td'||p==='yrd'?(n?(3*t[0]+t[1])/n:0):(((P.yt||{})[p]||0)+(P.yn&&P.yn.p===p?P.yn.son:0));}
   else if(p==='ref'){const R=P.ref||[0,0];n=R[0];v=n?R[1]/n:0;x[0]=n;}
   else if(p==='dr'){const D=P.dr||[0,0];n=D[0]+D[1];v=n?100*D[0]/n:0;x[0]=D[0];x[1]=D[1];}
   else if(p==='scout'){en=1;const K=Object.keys(P.kes||{});for(const k of K){const q=pByKey(k);if(q){n++;v+=pValue(q)||0;}}x[0]=n;}
-  return {p,v:p==='oyuncu'||p==='scout'||p==='sd'||p==='bsk'?Math.round(v):Math.round(v*1000)/1000,n,en,ok:n>=en,x};}catch(e){console.warn('puan',e);return null;}}
-/* başarı puanı: aynı kariyerdeki bütün görevlerin toplamı. b0 = "Orta/Zirve" başlangıcının ve hızlı senaryoların verdiği hazır maç ve goller (sayılmaz) */
-function pnGenel(X){X=X||pnPuan();if(!X)return null;const P=pnS(),T=G.totals||{},B=P.b0||[0,0,0],h=i=>Math.max(0,([T.apps,T.goals,T.assists][i]||0)-B[i]),mc=p=>{const t=pnTop(P,p);return 3*t[0]+t[1];},R=P.ref||[0,0],D=P.dr||[0,0];
-  const v=h(0)+3*h(1)+2*h(2)+mc('td')+(mc('yrd')+mc('sd')+mc('bsk'))/2+Math.max(0,R[1]-5*R[0])+Math.max(0,2*D[0]-D[1])+20*Object.keys(P.kes||{}).length+40*X.x[3];
-  return {p:'genel',g:X.p,v:Math.round(v),n:X.n,en:1,ok:v>=1,x:X.x};}
-wizGo=(old=>function(){const r=old.apply(this,arguments);try{if(G&&G.p&&G.totals&&!pnS().b0){const T=G.totals;G.pn.b0=[T.apps||0,T.goals||0,T.assists||0];}}catch(e){}return r;})(wizGo);
+  const hz=pnHazir();return {p,hz,v:p==='oyuncu'||p==='scout'||p==='sd'||p==='bsk'?Math.round(v):Math.round(v*1000)/1000,n,en,ok:n>=en&&!hz,x};}catch(e){console.warn('puan',e);return null;}}
 function pnAlt(p,x){return p==='oyuncu'?`${x[0]} maç · ${x[1]} gol · ${x[2]} asist`:PN_M[p].mac?`${x[0]+x[1]+x[2]} maç · ${x[0]}G ${x[1]}B ${x[2]}M`:p==='ref'?`${x[0]} maç yönetti`:p==='dr'?`${x[0]} başarılı · ${x[1]} başarısız`:`${x[0]} keşif`;}
 const pnBirim=p=>p==='dr'?'vaka':p==='scout'?'keşif':'resmî maç';
 /* Kariyerim sayfasının başında */
-function pnKart(){const S=pnPuan();if(!S)return '';const M=PN_M[S.p],N=pnGenel(S);let sira='';try{sira=lbSiram('genel');}catch(e){}
-  return `<section class="panel pn-k"><div><p class="kicker">Meslek puanın · ${esc(M.l)}</p><b class="pn-v">${S.n||S.p==='oyuncu'?M.f(S.v):'—'}</b><small>${pnAlt(S.p,S.x)}${S.ok?'':` · tabloya girmek için ${S.en-S.n} ${pnBirim(S.p)} daha`}</small></div>${N?`<div><p class="kicker">Başarı puanı</p><b class="pn-v">${PN_M.genel.f(N.v)}</b><small>Kupa ve ödül: ${S.x[3]}</small></div>`:''}
+function pnKart(){const S=pnPuan();if(!S)return '';const M=PN_M[S.p];let sira='';try{sira=lbSiram(S.p);}catch(e){}
+  return `<section class="panel pn-k"><div><p class="kicker">Meslek puanın · ${esc(M.l)}</p><b class="pn-v">${S.n||S.p==='oyuncu'?M.f(S.v):'—'}</b><small>${pnAlt(S.p,S.x)}${S.ok||S.hz?'':` · tabloya girmek için ${S.en-S.n} ${pnBirim(S.p)} daha`}</small></div>
     <button class="btn" data-act="tab" data-tab="lider">${sira?`Canlı sıralama · ${sira}.`:'Canlı sıralama'}</button></section>`;}
 viewCareer=(old=>function(){const h=old.apply(this,arguments);try{return pnKart()+h;}catch(e){return h;}})(viewCareer);

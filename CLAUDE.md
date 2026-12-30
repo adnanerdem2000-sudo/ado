@@ -3,7 +3,7 @@
 Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yorumlar ve commit mesajları da Türkçe.
 
 ## Derle ve test et
-- `bash build.sh` → `dist/futbol-kariyeri.html` (~14,3 milyon bayt, tek dosya; v201). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
+- `bash build.sh` → `dist/futbol-kariyeri.html` (~14,3 milyon bayt, tek dosya; v202). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
 - `node tools/mac_goz.js` ve `node tools/an_goz.js`: 3B görüntünün ölçümü (aşağıda “3B maçta görünen hareket”). `tools/mac3b.js` şu an çalışmıyor (“ABM hazır olmadı”).
 - `node tools/kariyer_sim.js <profil> --sezon 2 --dk 25 [--rapor x.json]` çok sezonluk kariyer simülasyonu (maçlar klasik motorla görüntüsüz); son satır SIM_OK.
 - `node tools/an_test.js [--n 60] [--sc f_ceza,…] [--oz 70] [--sut 0.75] [--file eski.html]` futbolcu anlarını (pozisyon modu) bir bota oynatır: sonuç dağılımı, şut/kurtarış oranları, top ışınlanması; `--fizik` top fiziği sınamaları; `--akis [--hz 90] [--ciz]` ekranda çizilen konumları kare kare ölçer (titreme, iç içe geçme, ani dönüş; `--n 3` ile ~12 sn). Fizik ya da yapay zekâ değişince eski derlemeyle karşılaştır. Son satır ANTEST_OK (~20 sn).
@@ -72,8 +72,14 @@ Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yoru
 - Sunucuyu kurmak (kullanıcı yapar): Firebase projesi → Authentication'da Google ve Anonim açık, yetkili alan adı `adnanerdem2000-sudo.github.io` → Realtime Database → kurallar `tools/firebase_kurallari.json` → web uygulaması ayarı (apiKey, authDomain, databaseURL, projectId) `HS_AYAR` satırına. Bu değerler gizli değildir; hizmet hesabı anahtarı depoya konmaz. Kayıt alanı eklenirse kuralları da güncelle.
 - `239_v201_bulut_kayit.js`: Google hesabında kariyerler `bilgi/` (özet+sürüm) ve `kayit/` altında. Sürüm kuralı sunucudadır; iki cihaz ayrı ilerlediyse `hbSor` sorar, hiçbir kayıt sormadan ezilmez.
 - Android'de Google girişi tarayıcıda `pages/giris.html` ile yapılır, sonuç uygulamanın geçici anahtarıyla şifreli `futbolkariyeri://giris` adresiyle döner (`FKNative.girisAc/girisAl`); bunun için v201 ya da sonrası APK gerekir. `pages_yayinla.sh` ayarı sayfaya kopyalar.
-- “Genel” tablo başarı puanıdır (`pnGenel`, 236); hazır başlangıçların verdiği maç/goller `G.pn.b0` ile düşülür.
 - Sınama: `node tools/hesap_test.js` → HESAPTEST_OK (önce Firebase öykünücüsü; komut dosyanın başında).
+
+## Alttan başlama ve tırmanış (v202)
+- Kullanıcı isteği: her kariyer alttan başlar. `HAZIR_BASLANGIC=false` (083) senaryoları ve Orta/Zirve seviyesini arayüzden kaldırır; kod eski kayıtlar ve sınamalar (`W.lvl='orta'`) için durur. Hazır kulüple başlama yolu ekleme.
+- Canlı sıralamada ortak “başarı puanı” yok (kullanıcı istemedi): futbolcu bonservis değerine, öbür meslekler kendi ölçüsüne göre sıralanır. Hazır başlamış eski kariyer (`pnHazir`: `G.scn` ya da `G.v172lv`) tabloya girmez.
+- `240_v202_tirmanis.js`: `G.tir` = {lig düzeyi: [kulüp, sezon, yaş, lig]}; Kariyerim'de “Tırmanış”, yeni basamakta gelen kutusu haberi.
+- Aynı parçada: iş değiştirince yaş ilerler (`mgrSign`/`staffSign`), lisans kursu açılınca haber gelir, futbolcu sezon içinde en çok bir kez kulüp değiştirir (`G.tasY`).
+- `smoke.js` ve `kariyer_sim.js` artık alttan başlar; `--ust` Süper Lig başlangıcını sınar.
 
 ## Görünüm: tek 3B motor (v199)
 - Kullanıcı isteği: elle çizilmiş/afiş görünümü ve heykel modeller beğenilmedi, kaldırıldı; geri getirme. Bütün meslekler ve futbolcu anları aynı motoru (`engine_4.js`, `Ado3D`) kullanır. Benzer oyunlardan ayrışma sürer: dört renkli düğmeli standart düzene dönme.

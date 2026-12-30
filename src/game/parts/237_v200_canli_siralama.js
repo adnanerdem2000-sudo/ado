@@ -6,8 +6,8 @@
    238'deki ortak sunucu ayarı doluysa MQTT hiç kullanılmaz (ft… işlevleri).
    Bağlantı yalnız sayfa açıkken ya da kayıt gönderilirken açılır. Meslek başına bir kayıt: o meslekteki en iyi kariyer. */
 const LB_K='fk_lider_v1',LB_T='adofk1/lider1/',LB_GUN=864e5,LB_OMUR=90*LB_GUN;
-const LB_AD=k=>k==='genel'?'Genel':PROF[k].n;
-const LB_SIRA=['genel','oyuncu','td','bsk','sd','yrd','scout','dr','ref'].filter(k=>(PROF[k]||k==='genel')&&PN_M[k]);
+const LB_AD=k=>PROF[k].n;
+const LB_SIRA=['oyuncu','td','bsk','sd','yrd','scout','dr','ref'].filter(k=>PROF[k]&&PN_M[k]);
 const LB={cons:[],prof:null,tab:{},yuz:{},bek:null,son:0,ciz:0,bak:0,acAt:0,anahtar:null,duzen:false};
 function lbS(){try{return JSON.parse(localStorage.getItem(LB_K)||'{}')||{};}catch(e){return {};}}
 function lbYaz(S){try{localStorage.setItem(LB_K,JSON.stringify(S));}catch(e){}}
@@ -23,9 +23,9 @@ async function lbImza(o){const A=await lbAnahtar(),b=JSON.stringify(o),g=await c
 /* ---------- gelen kaydı doğrula ---------- */
 const lbAd=s=>String(s==null?'':s).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>&"'`]/g,'').replace(/\s+/g,' ').trim().slice(0,24);
 const lbVar=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
-const LB_SINIR={genel:[0,1e6],oyuncu:[0,4e8],td:[0,3],yrd:[0,3],scout:[0,2e10],dr:[0,100],ref:[0,10],sd:[-5e9,5e9],bsk:[-5e9,5e9]};
+const LB_SINIR={oyuncu:[0,4e8],td:[0,3],yrd:[0,3],scout:[0,2e10],dr:[0,100],ref:[0,10],sd:[-5e9,5e9],bsk:[-5e9,5e9]};
 function lbGecerli(o,p){if(!o||o.v!==1||o.p!==p||typeof o.t!=='number'||o.t>Date.now()+LB_GUN||(!hsVar()&&o.t<Date.now()-LB_OMUR))return null;if(o.d)return {d:1,t:o.t,p};
-  const S=LB_SINIR[p],n=lbAd(o.n),g=p==='genel'?o.g:p;if(!lbVar(PN_M,g)||g==='genel')return null;if(n.length<2||typeof o.s!=='number'||!(o.s>=S[0]&&o.s<=S[1]))return null;
+  const S=LB_SINIR[p],n=lbAd(o.n),g=p;if(n.length<2||typeof o.s!=='number'||!(o.s>=S[0]&&o.s<=S[1]))return null;
   if(!Array.isArray(o.x)||o.x.length!==4||!o.x.every(v=>Number.isInteger(v)&&v>=0&&v<1e5))return null;
   const L=o.l||{},rk=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:null;
   return {p,g,k:lbAd(o.k),t:o.t,n,s:o.s,x:o.x,c:typeof o.c==='string'&&lbVar(CLUBS,o.c)?o.c:'',a:clamp(o.a|0,10,90),m:/^[A-ZÇĞİÖŞÜ]{2,4}$/.test(o.m||'')?o.m:'',e:o.e?1:0,
@@ -84,13 +84,12 @@ function lbKapat(){clearInterval(LB.bak);ftBirak();for(const c of LB.cons){c.dea
 function lbBekci(){if($('#lbKok')){LB.acAt=Date.now();LB.cons.forEach(lbTamamla);return;}LB.prof=null;const s=Date.now()-LB.acAt,b=Object.values(LB.bek||{});if(s>25000||(s>8000&&b.every(x=>x.ok))){if(b.some(x=>x.ok))LB.bek=null;lbKapat();}}
 
 /* ---------- kendi kaydın ---------- */
-function lbGovde(S,X){const p=G.p,L=PL();return {v:1,p:X.p,g:X.g||X.p,t:Date.now(),n:lbAd(p.name)||lbAd(S.ad),k:lbAd(S.ad),s:X.v,x:X.x,c:G.staff==='ref'?'':G.club||'',a:p.age|0,m:(X.g||X.p)==='oyuncu'?(meTag(p)||''):'',e:G.phase==='retired'?1:0,l:{sk:L.sk,hc:L.hc,hs:L.hs,bd:p.age<18?null:L.bd||null}};}
+function lbGovde(S,X){const p=G.p,L=PL();return {v:1,p:X.p,t:Date.now(),n:lbAd(p.name)||lbAd(S.ad),k:lbAd(S.ad),s:X.v,x:X.x,c:G.staff==='ref'?'':G.club||'',a:p.age|0,m:X.p==='oyuncu'?(meTag(p)||''):'',e:G.phase==='retired'?1:0,l:{sk:L.sk,hc:L.hc,hs:L.hs,bd:p.age<18?null:L.bd||null}};}
 async function lbGonder(p,o){if(hsVar())return ftYaz(p,o);const u8=await lbImza(o),A=LB.anahtar;(LB.bek=LB.bek||{})[p+'/'+A.id]={u8,t:o.t};
   const g=lbGecerli(o,p);if(g){g.id=A.id;g.ham=u8;(LB.tab[p]=LB.tab[p]||new Map()).set(A.id,g);}lbBasla();lbCizPlan();}
 let LB_IS=false;
-/* her kayıtta iki satır tazelenir: kariyerin mesleği ve genel başarı tablosu */
-async function lbYayin(zorla){if(LB_IS||!lbKripto()||!G||!lbS().on)return;if(!zorla&&Date.now()-LB.son<LB_ARA)return;const X=pnPuan(),N=pnGenel(X);if(!X)return;LB_IS=true;LB.son=Date.now();
-  try{for(const Y of [X,N])if(Y&&Y.ok)await lbYayin1(Y,zorla);}finally{LB_IS=false;}}
+async function lbYayin(zorla){if(LB_IS||!lbKripto()||!G||!lbS().on)return;if(!zorla&&Date.now()-LB.son<LB_ARA)return;const X=pnPuan();if(!X||!X.ok)return;LB_IS=true;LB.son=Date.now();
+  try{await lbYayin1(X,zorla);}finally{LB_IS=false;}}
 async function lbYayin1(X,zorla){const S=lbS();if(!S.on)return;
   const son=(S.son=S.son||{})[X.p],id=pnS().id;let o=lbGovde(S,X);if(o.n.length<2)return;
   if(son&&son.id!==id&&son.b&&!son.b.d&&X.v<=son.b.s){if(!zorla&&Date.now()-son.b.t<20*36e5)return;o=Object.assign({},son.b,{t:Date.now(),k:lbAd(S.ad)});}/* bu meslekte daha iyi bir kariyerin tabloda: o kalır, yalnız tazelenir */
@@ -102,25 +101,24 @@ save=(old=>function(){const r=old.apply(this,arguments);try{if(!LB_PL&&G&&localS
 
 /* ---------- sayfa ---------- */
 function lbYuz(e){const k=e.id+e.t;if(LB.yuz[k])return LB.yuz[k];const c=CLUBS[e.c]||{c1:'#2a8c4a',c2:'#fff'};let s='';try{s=faceSVG(e.l,e.g==='oyuncu'?{c1:c.c1,c2:c.c2,age:e.a}:{coach:true,c1:c.c1,age:e.a});}catch(x){}return LB.yuz[k]=s;}
-function lbSatir(e,i,ben){const c=CLUBS[e.c],ek=[e.p==='genel'&&!e.m?LB_AD(e.g):e.m,e.a+' yaş',c?c.short||c.name:'',e.e?'Emekli':''].filter(Boolean);
+function lbSatir(e,i,ben){const c=CLUBS[e.c],ek=[e.m,e.a+' yaş',c?c.short||c.name:'',e.e?'Emekli':''].filter(Boolean);
   return `<li class="lid-s${i<3?' lid-'+(i+1):''}${ben?' ben':''}"><b class="lid-n">${hsVar()&&i>=FT_EN?FT_EN+'+':i+1}</b><div class="lid-f">${i<60||ben?lbYuz(e):''}</div><div class="lid-k"><b>${esc(e.n)}${ben?' <em>sen</em>':''}</b>${e.k&&e.k!==e.n?`<i>${esc(e.k)}</i>`:''}<span>${c?crestSVG(c,15):''}${esc(ek.join(' · '))}</span><small>${pnAlt(e.g,e.x)}${e.x[3]?` · ${e.x[3]} kupa/ödül`:''}</small></div><div class="lid-v"><b>${PN_M[e.p].f(e.s)}</b></div></li>`;}
 function lbGovdeHTML(){const p=LB.gor,L=lbListe(p),S=lbS(),id=lbBenId(),bi=id?L.findIndex(x=>x.id===id):-1,n=lbBagli();
-  const du=!lbKripto()?'Bu tarayıcı canlı tabloyu desteklemiyor.':n?`<i class="lid-on"></i>Canlı · ${L.length} ${({genel:'kariyer',oyuncu:'futbolcu',td:'teknik direktör',bsk:'başkan',sd:'sportif direktör',yrd:'yardımcı antrenör',scout:'gözlemci',dr:'doktor',ref:'hakem'})[p]}`:(hsVar()?FT.n<2:LB.cons.some(c=>(c.n||0)<2))?'Bağlanıyor…':'Bağlantı kurulamadı. İnternetini denetle; sayfa açık kaldıkça yeniden denenir.';
+  const du=!lbKripto()?'Bu tarayıcı canlı tabloyu desteklemiyor.':n?`<i class="lid-on"></i>Canlı · ${L.length} ${({oyuncu:'futbolcu',td:'teknik direktör',bsk:'başkan',sd:'sportif direktör',yrd:'yardımcı antrenör',scout:'gözlemci',dr:'doktor',ref:'hakem'})[p]}`:(hsVar()?FT.n<2:LB.cons.some(c=>(c.n||0)<2))?'Bağlanıyor…':'Bağlantı kurulamadı. İnternetini denetle; sayfa açık kaldıkça yeniden denenir.';
   let h=`<p class="lid-d" role="status">${du}</p>`;
   if(L.length)h+=`<ol class="lid-l">${L.slice(0,100).map((e,i)=>lbSatir(e,i,i===bi)).join('')}${bi>=100?`<li class="lid-ara">…</li>${lbSatir(L[bi],bi,true)}`:''}</ol>`;
   else if(n&&Date.now()-LB.acAt0>2500)h+=`<section class="panel lid-bos"><b>Bu tabloda henüz kimse yok</b><p class="muted">İlk sırayı sen alabilirsin.</p></section>`;return h;}
 function lbKatil(){if(!lbKripto())return '';if(!G||G.phase==='tryout')return `<section class="panel lid-kt"><p class="muted">Tabloya girmek için bir kariyer aç, oynadıkça kendiliğinden tabloya girersin.</p></section>`;
-  const S=lbS(),X=LB.gor==='genel'?pnGenel():pnPuan();if(!X)return '';const M=PN_M[X.p];
+  const S=lbS(),X=pnPuan();if(!X)return '';const M=PN_M[X.p];
   if(S.on){const o=(S.son||{})[X.p],bas=o&&o.id!==pnS().id&&o.b&&X.ok&&X.v<=o.b.s;
-    return `<section class="panel lid-kt"><div class="lid-kh"><div><p class="kicker">${esc(M.l)}</p><b class="pn-v">${X.n||X.p==='oyuncu'||X.p==='genel'?M.f(X.v):'—'}</b></div><button class="btn sm" data-act="hsHesap">Hesap</button></div>
-      <p class="muted">${!X.ok?X.p==='genel'?'İlk maçından sonra tabloya girersin.':`Tabloya girmek için ${X.en-X.n} ${pnBirim(X.p)} daha gerekiyor.`:bas?`Tabloda bu meslekteki daha iyi kariyerin duruyor (${esc(o.b.n)}, ${M.f(o.b.s)}). Bu kariyer onu geçince yerini alır.`:'Puanın oynadıkça kendiliğinden güncellenir.'}</p></section>`;}
+    return `<section class="panel lid-kt"><div class="lid-kh"><div><p class="kicker">${esc(M.l)}</p><b class="pn-v">${X.n||X.p==='oyuncu'?M.f(X.v):'—'}</b></div><button class="btn sm" data-act="hsHesap">Hesap</button></div>
+      <p class="muted">${X.hz?'Bu kariyer hazır bir kulüple başladı, bu yüzden tabloya girmez. Tabloda yalnız alttan başlayan kariyerler yarışır.':!X.ok?`Tabloya girmek için ${X.en-X.n} ${pnBirim(X.p)} daha gerekiyor.`:bas?`Tabloda bu meslekteki daha iyi kariyerin duruyor (${esc(o.b.n)}, ${M.f(o.b.s)}). Bu kariyer onu geçince yerini alır.`:'Puanın oynadıkça kendiliğinden güncellenir.'}</p></section>`;}
   return `<section class="panel lid-kt"><b>Tabloda görünmüyorsun</b><p class="muted">Katılırsan takma adın, kariyerindeki isim, yüzün, kulübün, yaşın ve istatistiklerin herkese görünür.</p><div class="offer-btns"><button class="cta sm" data-act="lbKat">Tabloya katıl</button></div></section>`;}
-function lbSayfa(){if(!LB.gor||!PN_M[LB.gor])LB.gor='genel';
+function lbSayfa(){if(!LB.gor||!PN_M[LB.gor])LB.gor=(pnPuan()||{}).p||'oyuncu';
   setTimeout(()=>{if($('#lbKok')&&lbKripto()){if(LB.prof!==LB.gor){LB.prof=LB.gor;LB.acAt0=Date.now();setTimeout(lbCizPlan,2700);}lbBasla();}},0);
   return `<div id="lbKok"><h2 class="h">Canlı sıralama</h2><p class="muted lid-a">Oyunu oynayan herkes, meslek meslek.</p>
     <div class="chips lid-p" role="tablist">${LB_SIRA.map(k=>`<button class="chip" role="tab" data-act="lbMes" data-k="${k}" aria-pressed="${k===LB.gor}">${esc(LB_AD(k))}</button>`).join('')}</div>
-    <p class="muted lid-a">${esc(PN_M[LB.gor].a)}${LB.gor==='genel'?'':` Tabloya girmek için en az ${LB.gor==='scout'?'1 keşif':PN_EN+' '+(LB.gor==='dr'?'vaka':'resmî maç')} gerekir.`}</p>
-    ${PN_M[LB.gor].d?`<details class="lid-h"><summary>Puan nasıl hesaplanır?</summary><p>${PN_M[LB.gor].d}</p></details>`:''}
+    <p class="muted lid-a">${esc(PN_M[LB.gor].a)} Tabloya girmek için en az ${LB.gor==='scout'?'1 keşif':PN_EN+' '+(LB.gor==='dr'?'vaka':'resmî maç')} gerekir.</p>
     <div id="lbKat">${lbKatil()}</div><div id="lbGv">${lbGovdeHTML()}</div></div>`;}
 function lbCizPlan(){if(LB.ciz)return;LB.ciz=setTimeout(()=>{LB.ciz=0;const el=$('#lbGv');if(el){const h=lbGovdeHTML();if(LB.sonH!==h||!el.firstChild){LB.sonH=h;el.innerHTML=h;}}},400);}
 function lbKatYenile(){const el=$('#lbKat');if(el)el.innerHTML=lbKatil();}

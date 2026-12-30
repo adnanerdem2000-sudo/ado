@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Uzun kariyer simülasyonu: seçilen meslekte kariyer başlatır, "Devam" ile günleri ilerletir, maçları görüntüsüz sonuçlandırır (fxToEnd),
    açılan pencereleri varsayılan seçimle kapatır; hataları, takılmaları ve ilerlemeyi raporlar.
-   Kullanım: node tools/kariyer_sim.js <profil> [--sezon 2] [--dk 15] [--rapor rapor.json]
+   Kullanım: node tools/kariyer_sim.js <profil> [--sezon 2] [--dk 15] [--rapor rapor.json] [--ust]
    Profiller: td oyuncu yrd scout dr sd bsk ref (tools/smoke.js ile aynı başlangıçlar). Son satır SIM_OK ya da SIM_FAIL. */
 'use strict';
 const path = require('path'), fs = require('fs');
@@ -13,6 +13,7 @@ const PROFILES = {
   yrd: { prof: 'yrd', age: 32, lvl: 'orta' }, scout: { prof: 'scout', age: 30, lvl: 'orta' }, dr: { prof: 'dr', age: 34, lvl: 'orta' },
   sd: { prof: 'sd', age: 45, lvl: 'orta' }, bsk: { prof: 'bsk', age: 55, lvl: 'orta' }, ref: { prof: 'ref', age: 30, lvl: 'orta' },
 };
+if (!A.includes('--ust')) for (const k in PROFILES) PROFILES[k].lvl = 'sifir'; /* oyunda her kariyer alttan başlar */
 (async () => {
   const P = PROFILES[PROF]; if (!P) { console.log('bilinmeyen profil', PROF); process.exit(2); }
   const b = await pw.chromium.launch(), ctx = await b.newContext({ viewport: { width: 412, height: 860 } });
@@ -23,7 +24,7 @@ const PROFILES = {
   p.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|permissions policy|Failed to load resource/.test(m.text())) addErr('konsol: ' + m.text().slice(0, 300)); });
   await p.goto('file://' + path.resolve(__dirname, '../dist/futbol-kariyeri.html'));
   await p.waitForTimeout(2000);
-  await p.evaluate(P => { localStorage.setItem('fx3d', '0'); localStorage.setItem('abeng', '0'); localStorage.setItem('pl3d', '0'); localStorage.setItem('plmode', 'classic'); G = null; Object.assign(W, { fn: 'Deneme', ln: 'Simülasyon' }, P); wizGo(); }, P);
+  await p.evaluate(P => { localStorage.setItem('fx3d', '0'); localStorage.setItem('abeng', '0'); localStorage.setItem('pl3d', '0'); localStorage.setItem('plmode', 'classic'); G = null; Object.assign(W, { fn: 'Deneme', ln: 'Simülasyon' }, P); wizGo(); { const o = (G.mode === 'mgr' ? G.m && G.m.offers : G.job && G.job.offers) || []; if (P.lvl === 'sifir' && P.prof !== 'oyuncu' && o.length) { const id = o[0].club || o[0]; G.mode === 'mgr' ? mgrSign(id) : staffSign(id); } } }, P);
   const t0 = Date.now(), log = []; let last = '', same = 0, it = 0, stalls = 0, matches = 0, scenes = 0, y0 = null;
   while (Date.now() - t0 < MINS * 60000) {
     it++;

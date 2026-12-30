@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Duman testi: derlenmiş oyunu headless Chromium'da açar, her meslekte kariyer başlatır, "Devam" (fmCont) ile günleri ilerletir,
    sayfa hatalarını toplar. Dış ağ (Google Fonts) engellenir.
-   Kullanım: node tools/smoke.js [--file dist/futbol-kariyeri.html] [--steps 12] [profil ...]
+   Kullanım: node tools/smoke.js [--file dist/futbol-kariyeri.html] [--steps 12] [--ust] [profil ...]
    Profiller: td oyuncu yrd scout dr sd bsk ref (varsayılan: hepsi). Hata yoksa son satır SMOKE_OK olur. */
 'use strict';
 const path = require('path'), fs = require('fs');
@@ -12,6 +12,7 @@ function loadPlaywright() {
 }
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); if (i < 0) return d; const v = args[i + 1]; args.splice(i, 2); return v; };
 const FILE = path.resolve(__dirname, '..', opt('--file', 'dist/futbol-kariyeri.html'));
+const UST = args.includes('--ust'); if (UST) args.splice(args.indexOf('--ust'), 1);
 const STEPS = +opt('--steps', 12);
 const PROFILES = {
   td: { prof: 'td', fn: 'Test', ln: 'Hoca', age: 40, lvl: 'orta', lg: 'sl', club: 'samsunspor' },
@@ -23,6 +24,8 @@ const PROFILES = {
   bsk: { prof: 'bsk', fn: 'Test', ln: 'Başkan', age: 55, lvl: 'orta' },
   ref: { prof: 'ref', fn: 'Test', ln: 'Hakem', age: 30, lvl: 'orta' },
 };
+/* Oyunda her kariyer alttan başlar; --ust eski Süper Lig başlangıcını sınar */
+if (!UST) for (const k in PROFILES) PROFILES[k].lvl = 'sifir';
 const list = args.length ? args : Object.keys(PROFILES);
 if (!fs.existsSync(FILE)) { console.error('Dosya yok: ' + FILE + ' (önce bash build.sh)'); process.exit(2); }
 
@@ -42,7 +45,7 @@ if (!fs.existsSync(FILE)) { console.error('Dosya yok: ' + FILE + ' (önce bash b
     await page.waitForTimeout(2500);
     let info = null;
     try {
-      await page.evaluate(P => { G = null; Object.assign(W, P); wizGo(); }, P);
+      await page.evaluate(P => { G = null; Object.assign(W, P); wizGo(); { const o = (G.mode === 'mgr' ? G.m && G.m.offers : G.job && G.job.offers) || []; if (P.lvl === 'sifir' && P.prof !== 'oyuncu' && o.length) { const id = o[0].club || o[0]; G.mode === 'mgr' ? mgrSign(id) : staffSign(id); } } }, P);
       await page.waitForTimeout(400);
       for (let i = 0; i < STEPS; i++) {
         await page.evaluate(() => { try { if (!document.querySelector('#modal').hidden) closeModal(); } catch (e) { } fmCont(); });

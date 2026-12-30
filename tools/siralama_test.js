@@ -17,19 +17,19 @@ const P={oyuncu:{prof:'oyuncu',age:24,lvl:'orta',lg:'sl',club:'galatasaray'},td:
 (async()=>{const b=await chromium.launch();const errs=[];
 const ac=async(vp,br)=>{const c=await b.newContext({viewport:vp,deviceScaleFactor:2});await c.route(u=>!/^(file|data|blob|about):/.test(u.protocol),r=>r.abort());const p=await c.newPage();p.on('pageerror',e=>errs.push(e.stack.slice(0,300)));p.on('console',m=>{if(m.type()==='warning'&&/sıralama|puan|sihirbaz/.test(m.text()))errs.push(m.text())});
  await p.goto('file://'+path.resolve(__dirname,'../dist/futbol-kariyeri.html'));await p.waitForTimeout(900);await p.evaluate(br=>{HS.a.apiKey='';hsEk({tur:'misafir',tamam:1});W.step='list';showStart();MQB.length=0;for(const u of br)MQB.push({n:u,u})},br);return p};
-const kar=(p,w,fn,ln,look)=>p.evaluate(([w,fn,ln,look])=>{G=null;Object.assign(W,{fn,ln},w);Object.assign(W.look,look||{});wizGo();closeModal();},[w,fn,ln,look]);
+const kar=(p,w,fn,ln,look)=>p.evaluate(([w,fn,ln,look])=>{G=null;Object.assign(W,{fn,ln},w);Object.assign(W.look,look||{});wizGo();closeModal();delete G.v172lv;},[w,fn,ln,look]);
 /* 1) kaydırma */
 const p=await ac({width:390,height:844},['ws://127.0.0.1:9701','ws://127.0.0.1:9702']);
 await p.evaluate(()=>{W.prof='oyuncu';W.mv='ST';W.step='kim';showStart();});
 await p.evaluate(()=>{document.querySelector('[data-act=wzL][data-f=hs][data-v=afro]').scrollIntoView({block:'center'})});await p.waitForTimeout(200);
-for(const s of ['[data-f=hs][data-v=afro]','[data-f=bd][data-v=full]','[data-act=selfoot][data-v="Sol"]','[data-act=wzLvl]:nth-child(2)']){const y0=await p.evaluate(s=>{const e=document.querySelector('#start '+s);if(!e)return null;e.scrollIntoView({block:'center'});return scrollY},s);if(y0==null){console.log('yok',s);continue}await p.waitForTimeout(80);await p.click('#start '+s);await p.waitForTimeout(80);console.log('kaydırma',s,y0,'→',await p.evaluate(()=>scrollY))}
+for(const s of ['[data-f=hs][data-v=afro]','[data-f=bd][data-v=full]','[data-act=selfoot][data-v="Sol"]']){const y0=await p.evaluate(s=>{const e=document.querySelector('#start '+s);if(!e)return null;e.scrollIntoView({block:'center'});return scrollY},s);if(y0==null){console.log('yok',s);continue}await p.waitForTimeout(80);await p.click('#start '+s);await p.waitForTimeout(80);console.log('kaydırma',s,y0,'→',await p.evaluate(()=>scrollY))}
 await p.screenshot({path:S+'/l1.png'});
 await p.evaluate(()=>{ACTX.wz?0:0;W.step='prof';showStart()});console.log('adım değişince',await p.evaluate(()=>[scrollY,document.querySelector('#wzYuz').hidden]));
 await p.evaluate(()=>{W.step='list';showStart()});console.log('girişte düğme',await p.evaluate(()=>!!document.querySelector('#start [data-k=lider]')));
 /* 2) katılım */
 await kar(p,P.oyuncu,'Deneme','Bir');console.log('katılmadan ileti',A.R.size);
 await p.evaluate(()=>{TAB='lider';render()});await p.waitForTimeout(3200);await p.screenshot({path:S+'/l2.png'});
-await p.evaluate(()=>{G.pn.b0=[0,0,0];G.totals.apps=12;G.totals.goals=7;LB.gor="oyuncu";render()});await p.click("[data-act=lbKat]");await p.waitForTimeout(1500);console.log('A',A.R.size,'B',B.R.size,[...A.R.values()].map(x=>x.length+' bayt'),[...A.R.keys()]);
+await p.evaluate(()=>{G.totals.apps=12;G.totals.goals=7;LB.gor="oyuncu";render()});await p.click("[data-act=lbKat]");await p.waitForTimeout(1500);console.log('A',A.R.size,'B',B.R.size,[...A.R.values()].map(x=>x.length+' bayt'),[...A.R.keys()]);
 /* sahte tablo: başka oyuncular */
 const L=[['Onur K.','fenerbahce',29,41e6,[212,96,40,3]],['kartal07','besiktas',22,18.5e6,[90,41,12,1]],['Mert A.','trabzonspor',19,2.4e6,[31,9,4,0]],['uzunbirtakmaadyazdim24','konyaspor',33,9e5,[301,55,80,2]]];
 for(let i=0;i<L.length;i++){const q=await ac({width:390,height:844},['ws://127.0.0.1:9701']);await kar(q,P.oyuncu,'X','Yy',{sk:['#f6d6bd','#8c5a39','#e2b088','#c08559'][i],hs:['side','fade','curly','buzz'][i],bd:[null,'full',null,'stub'][i]});

@@ -16,7 +16,7 @@ function lvlSummary(){const z=W.lvl==='zirve',c=CLUBS[W.club];const p=W.prof;
 function lvlPlOvr(c){const s=c?c.str||65:65;return W.lvl==='zirve'?clamp(Math.round(s+4),78,88):clamp(Math.round(s-1),60,78);}
 ACTX.wzLvl=el=>{W.lvl=el.dataset.v;if(W.lvl!=='sifir')lvlDefaults();showStart();};
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.id)return;if(t.id==='wzLg'){W.lg=t.value;W.club=null;lvlDefaults();showStart();}else if(t.id==='wzCl'){W.club=t.value;showStart();}});
-showStart=(old=>function(){old.apply(this,arguments);try{if(W.step!=='kim')return;const b=document.querySelector('#start [data-act=wzGo]');if(!b||document.querySelector('#start .wz-lvl'))return;b.insertAdjacentHTML('beforebegin',lvlField());
+showStart=(old=>function(){old.apply(this,arguments);try{if(!HAZIR_BASLANGIC||W.step!=='kim')return;const b=document.querySelector('#start [data-act=wzGo]');if(!b||document.querySelector('#start .wz-lvl'))return;b.insertAdjacentHTML('beforebegin',lvlField());
     if(W.lvl!=='sifir'){const c=CLUBS[W.club],sp=b.querySelector('span'),sm=b.querySelector('small');if(sp)sp.textContent=W.prof==='ref'?'Kariyere başla':'Kariyere başla';if(sm&&c)sm.textContent=W.prof==='ref'?`${LEAGUES[W.lg].name} hakemi olarak`:`${c.name} · ${LVL_TXT[W.lvl][0]}`;}}catch(e){console.warn('seviye',e);}})(showStart);
 /* ---------- başlat ---------- */
 wizGo=(old=>function(){if(!W.lvl||W.lvl==='sifir')return old.apply(this,arguments);lvlDefaults();const z=W.lvl==='zirve',p=W.prof;let cid=W.club;

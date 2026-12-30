@@ -1,4 +1,6 @@
 /* ================= v60: Hızlı başlangıç senaryoları ================= */
+/* v202: hazır kulüple başlama kapalı (senaryolar ve Orta/Zirve seviyesi); her kariyer alttan başlar. Kod, eski kayıtlar ve sınamalar için durur. */
+const HAZIR_BASLANGIC=false;
 const SCN=[
  {id:'kurtarici',m:'td',club:'eyupspor',t:'Kurtarıcı',d:'Takım 9 haftada sadece 2 puan topladı, küme düşme hattında. Yönetim sana son bir şans veriyor.',goal:'Sezonu küme düşme hattının üstünde bitir',dif:3,ic:'🛟',
   setup(){scnBadStart(9);G.m.conf=32;},ok:()=>tablePos()<=table().length-4,prog:()=>`${tablePos()}. sıra · güvenli bölge ${table().length-4}. sıra`},
@@ -43,7 +45,7 @@ function scnStart(id){const sc=scnById(id);if(!sc)return;G=null;
   msg('board',`Senaryo: ${sc.t}`,`${sc.d} Hedef: ${sc.goal}. Sezon sonunda değerlendirileceksin.`);W.step='list';save();TAB='hub';render();window.scrollTo(0,0);toast(`Senaryo başladı: ${sc.t}`);}
 ACTX.scnGo=el=>scnStart(el.dataset.k);
 /* başlangıç ekranı */
-showStart=(old=>function(){if(W.step!=='scn'){old.apply(this,arguments);try{if(W.step==='list'){const b=document.querySelector('#start [data-act=startGame]');if(b&&!document.querySelector('#start [data-k=scn]'))b.insertAdjacentHTML('beforebegin',`<button class="btn scn-btn" data-act="wz" data-k="scn"><span>🎬 Hızlı başlangıç senaryoları</span><small>${SCN.length} hazır hikâye: kurtarıcı, şampiyonluk, son dans, Altın Top yolu…</small></button>`);}}catch(e){}return;}
+showStart=(old=>function(){if(W.step!=='scn'){old.apply(this,arguments);try{if(HAZIR_BASLANGIC&&W.step==='list'){const b=document.querySelector('#start [data-act=startGame]');if(b&&!document.querySelector('#start [data-k=scn]'))b.insertAdjacentHTML('beforebegin',`<button class="btn scn-btn" data-act="wz" data-k="scn"><span>🎬 Hızlı başlangıç senaryoları</span><small>${SCN.length} hazır hikâye: kurtarıcı, şampiyonluk, son dans, Altın Top yolu…</small></button>`);}}catch(e){}return;}
   $('#app').hidden=true;$('#tabs').hidden=true;const st=$('#start');st.hidden=false;const win=scnWins();
   const card=s=>{const c=CLUBS[s.club];return `<button class="scn-card" data-act="scnGo" data-k="${s.id}"><div class="scn-top"><span class="scn-ic">${s.ic}</span>${c?crestSVG(c,34):''}<div><b>${esc(s.t)}</b><small>${c?esc(c.name):''} · ${s.m==='td'?'Teknik direktör':`Futbolcu · ${s.age} yaş`}</small></div>${win[s.id]?'<em class="scn-ok">✓</em>':''}</div><p>${esc(s.d)}</p><div class="scn-goal">🎯 ${esc(s.goal)}<span>${'★'.repeat(s.dif)}${'☆'.repeat(3-s.dif)}</span></div></button>`;};
   st.innerHTML=`<button class="btn ghost sm wz-back" data-act="wz" data-k="list">‹ Geri</button><h2 class="h">Hızlı başlangıç senaryoları</h2><p class="muted">Hazır bir hikâyeyle hemen başla. Sezon sonunda hedefine ulaşıp ulaşmadığın değerlendirilir; başardığın senaryolar ✓ ile işaretlenir.</p>
