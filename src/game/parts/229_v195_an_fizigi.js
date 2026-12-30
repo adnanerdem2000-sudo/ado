@@ -69,11 +69,12 @@ function ballStep(dt){const S=MG.S,b=S.ball;
   b.rot+=(b.z>0.05?Math.max(Math.hypot(b.wx||0,b.wy||0,b.om||0),4):sp/FZ.R)*dt;}
 
 /* kale: direkler (dik silindir), üst direk (yatay silindir) ve ağ. Direkten dönen top oyunda kalır; içeri de girebilir. */
+const fzAgY=z=>1.2+(2.34-clamp(z+FZ.R,0.03,2.34))/2.31*0.95-FZ.R;/* arka ağın çizgiden uzaklığı (engine_4 netBack ile aynı), topun merkezine göre */
 function fzKale(S,b,dt){const cz=b.z+FZ.R;
   if(b.y>-0.3){if(cz<GH+0.12)for(const gx of [GL,GR]){const dx=b.x-gx,d=Math.hypot(dx,b.y);if(d<FZ.POST&&d>0){const nx=dx/d,ny=b.y/d;if(fzSek(b,nx,ny,0.66,0.94)){b.x=gx+nx*FZ.POST;b.y=ny*FZ.POST;fzDirek(S,b);}}}
     if(b.x>GL&&b.x<GR){const dz=cz-GH,d=Math.hypot(b.y,dz);if(d<FZ.POST&&d>0){const ny=b.y/d,nz=dz/d,vn=b.vy*ny+b.vz*nz;if(vn<0){b.vy-=1.66*vn*ny;b.vz-=1.66*vn*nz;b.vx*=0.94;b.om*=0.3;b.wx*=0.3;b.wy*=0.3;b.kn=null;b.y=ny*FZ.POST;b.z=GH+nz*FZ.POST-FZ.R;b.colN=(b.colN||0)+1;S.pathAt=-1;fzDirek(S,b);}}}}
   if(S.inNet){/* ağ: yaylanıp topu söndürür */
-    const p=-1.85-b.y;/* v198: ağ 2 m derinde, topla birlikte ~70 cm esner; görüntüsü AdoAfis'teki kumaş */if(p>0){if(!S.agT){S.agT=1;const v=Math.hypot(b.vx,b.vy);if(S.net)S.net={x:b.x,z:b.z,a:clamp(v/19,0.35,1.35)};}b.vy+=(95*p-7*b.vy)*dt;const k=Math.exp(-6*dt);b.vx*=k;b.vz*=k;if(b.y<-2.75){b.y=-2.75;b.vy=Math.max(0,b.vy);}}
+    const ag=-fzAgY(b.z),p=ag-b.y;/* v199: ağ 3B motordakiyle aynı eğik düzlemdedir (yerde 2,1 m, üstte 1,2 m); en çok 45 cm esner */if(p>0){if(!S.agT){S.agT=1;const v=Math.hypot(b.vx,b.vy);if(S.net)S.net={x:b.x,z:b.z,a:clamp(v/19,0.35,1.35)};}b.vy+=(170*p-9*b.vy)*dt;const k=Math.exp(-6*dt);b.vx*=k;b.vz*=k;if(p>0.45){b.y=ag-0.45;b.vy=Math.max(0,b.vy);}}
     else if(S.agT&&b.vy>1.2)b.vy=1.2;
     if(b.y<-0.2){if(b.z>2.05){b.z=2.05;b.vz=-Math.abs(b.vz)*0.2;b.vy*=0.6;}if(b.x<GL+0.16){b.x=GL+0.16;b.vx=Math.abs(b.vx)*0.2;b.vy*=0.6;}if(b.x>GR-0.16){b.x=GR-0.16;b.vx=-Math.abs(b.vx)*0.2;b.vy*=0.6;}}}
   else if(b.y<-0.2&&b.y>-2.1&&b.z<2.2){/* yan ağın dışı */if(b.x>GL-0.14&&b.x<GL+0.4&&b.vx>0){b.x=GL-0.14;b.vx*=-0.15;b.vy*=0.5;b.colN++;}else if(b.x<GR+0.14&&b.x>GR-0.4&&b.vx<0){b.x=GR+0.14;b.vx*=-0.15;b.vy*=0.5;b.colN++;}}}
