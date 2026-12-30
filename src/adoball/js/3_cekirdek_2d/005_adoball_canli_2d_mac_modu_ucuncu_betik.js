@@ -2638,7 +2638,9 @@
             if (cutOn) { var aa = S.ar[arc.i], sgo = aa.ly < 0 ? 1 : -1, alo = aa.x < PW / 2 ? 1 : -1; S.r3.cutCam = { eye: [aa.x + alo * 3.2, 1.55, aa.y + sgo * 5.6], at: [aa.x, 1.3, aa.y], fov: 32 }; }
             else if (S.r3.cutCam) S.r3.cutCam = null;
             if (arc && (now - arc.t0 > 2700 || (arc.e && now - arc.e > 500))) S.arCut = null;
-        } if (S.r3 && live && !vs && !S.rp) try { sqCam(v, now); } catch (e) { } if (S.r3 && V7.on) try { v7Cam(v, now, live); } catch (e) { } ST3.varOn = !!vs; ST3.crowdPulse = crowdPulse; ST3.crowdSide = crowdSide; ST3.carry = carry;
+        } if (S.r3 && live && !vs && !S.rp) try { sqCam(v, now); } catch (e) { } if (S.r3 && V7.on) try { v7Cam(v, now, live); } catch (e) { }
+        if (S.r3 && S.r3.cutCam && live && !vs && !S.rp && !V7.sub && !V7.half && (DL.on ? !(DLV && DLV.dead) : sim.mode === 'live')) { S.r3.cutCam = null; S.r3.sqCut = 0; S.r3.v7Cut = 0; V7.fcam = null; }      /* [v199] oyun görüntüde başladıysa yakın plan biter: kamera topa döner (kart/faul planı canlı oyunda topu kadrajdan çıkarıyordu) */
+        ST3.varOn = !!vs; ST3.crowdPulse = crowdPulse; ST3.crowdSide = crowdSide; ST3.carry = carry;
         ST3.trail = RG.trail; ST3.trailLive = RG.trailLive; ST3.trailW = RG.trailW;
         ST3.clock = G3 ? (live ? S.viewT + (DL.on ? offAt(S.viewT) : S.clkOff || 0) : S.viewT + (fmr && fmr.off || 0)) : null; ST3.ready = G3 ? G3.ready : null; ST3.voff = G3 ? G3.voff : null; ST3.hand = gkHand; ST3.noAct = noAct;
         R3._dl = DL.on ? 1 : 0;      // [v135]

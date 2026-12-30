@@ -3240,7 +3240,11 @@
             if (!CLKOK) { GB.x = bx; GB.y = by; GB.z = bz; GB.rel = 0; GB.lh = -1; return; }
             for (i = 0; i < S.n; i++) {
                 ac = S.st[i].ac; if (!ac || ac.k !== 1 || !ac.init || !ac.path || ac.d[10] || (ac.out !== 1 && ac.out !== 2)) continue;
-                if (CLK < ac.tc) { if (ac.fix8 && R._dl) { GB.x = bx; GB.y = by; GB.z = bz; } else { gkPathAt(ac, CLK, gkP); GB.x = gkP[0]; GB.y = gkP[1]; GB.z = gkP[2]; } if (CT2_ON && CLK > ac.tc - .1) ctGkPalm(S.st[i], ac); return; }      // [v188] düzeltilmiş kurtarışta top motorun yolunda
+                if (CLK < ac.tc) { if (ac.fix8 && R._dl) { GB.x = bx; GB.y = by; GB.z = bz; } else {      /* [v199] geç kurulan kurtarış: görünen top kestirilen yola tek karede sıçramaz, aradaki fark temasa dek söner; yetişecek süre yoksa motor topunda kalır */
+                    gkPathAt(ac, CLK, gkP);
+                    if (ac.g9 == null) { ac.g9 = CLK; ac.gx9 = gcj ? 0 : GB.x - gkP[0]; ac.gy9 = gcj ? 0 : GB.y - gkP[1]; ac.gz9 = gcj ? 0 : GB.z - gkP[2]; var g9l = Math.hypot(ac.gx9, ac.gz9); ac.gs9 = g9l > .6 && g9l > (ac.tc - CLK) * 14 ? 1 : 0; if (g9l < .15) ac.gx9 = ac.gy9 = ac.gz9 = 0; }
+                    if (ac.gs9) { GB.x = bx; GB.y = by; GB.z = bz; ac.rel = true; return; }
+                    var g9k = 1 - sm(rmp(CLK, ac.g9, ac.tc)); GB.x = gkP[0] + ac.gx9 * g9k; GB.y = gkP[1] + ac.gy9 * g9k; GB.z = gkP[2] + ac.gz9 * g9k; } if (CT2_ON && CLK > ac.tc - .1) ctGkPalm(S.st[i], ac); return; }      // [v188] düzeltilmiş kurtarışta top motorun yolunda
                 if (ac.out === 2 && !ac.rel) { ac.rel = true; gkPathAt(ac, ac.tc, gkP); if (CT2_ON && ac.ctp) { gkP[0] = ac.ctp[0]; gkP[1] = ac.ctp[1]; gkP[2] = ac.ctp[2]; } if (Math.abs(gkP[0] - bx) + Math.abs(gkP[2] - bz) < 9) gkRelSet(gkP[0] - bx, gkP[1] - by, gkP[2] - bz, CLK, .12, 0, 0, 0); }
             }
             var h = GB_HOLD;
@@ -3248,7 +3252,7 @@
             a = h >= 0 ? S.st[h] : null;
             if (a && a.hR) {
                 ac = a.ac; var x, y, z;
-                if (ac && ac.init && (ac.k === 4 || ac.k === 5) && CLK >= ac.t0 + .06) { var hp = ac.hand > 0 ? a.hR : a.hL; x = hp[0]; y = hp[1]; z = hp[2]; if (CT3_ON && a.dqc && a.rM) { var hfb = ac.hand > 0 ? BB.ForeL : BB.ForeR, hfe = BODY_BIND[hfb]; dqsPt(a.dqc, hfb, hfe[0], hfe[1], hfe[2], CT_Q); xform(a.rM, CT_Q, CT_W); var hdx = x - CT_W[0], hdy = y - CT_W[1], hdz = z - CT_W[2], hdl = Math.sqrt(hdx * hdx + hdy * hdy + hdz * hdz) || 1, hR0 = .85 * .11 * BSC; x += hdx / hdl * hR0; y += hdy / hdl * hR0; z += hdz / hdl * hR0; } }      /* [temas] top avucun ilerisinde */
+                if (ac && ac.init && (ac.k === 4 || ac.k === 5) && CLK >= ac.t0 + .06) { var hp = ac.hand > 0 ? a.hR : a.hL; x = hp[0]; y = hp[1]; z = hp[2]; if (CT3_ON && a.dqc && a.rM) { var hfb = ac.hand > 0 ? BB.ForeL : BB.ForeR, hfe = BODY_BIND[hfb]; dqsPt(a.dqc, hfb, hfe[0], hfe[1], hfe[2], CT_Q); xform(a.rM, CT_Q, CT_W); var hdx = x - CT_W[0], hdy = y - CT_W[1], hdz = z - CT_W[2], hdl = Math.sqrt(hdx * hdx + hdy * hdy + hdz * hdz) || 1, hR0 = .85 * .11 * BSC; x += hdx / hdl * hR0; y += hdy / hdl * hR0; z += hdz / hdl * hR0; } var tk5 = sm(rmp(CLK, ac.t0 + .06, ac.t0 + .22)); if (tk5 < 1) { x += ((a.hR[0] + a.hL[0]) * .5 + Math.sin(a.dYaw) * .05 - x) * (1 - tk5); y += ((a.hR[1] + a.hL[1]) * .5 - y) * (1 - tk5); z += ((a.hR[2] + a.hL[2]) * .5 + Math.cos(a.dYaw) * .05 - z) * (1 - tk5); } }      /* [temas] top avucun ilerisinde; [v199] iki elden tek ele yumuşak geçer */
                 else if (ac && ac.init && ac.k === 6 && CLK >= ac.tc - .38) {
                     if (ac.dy0 == null) { ac.dx0 = GB.x; ac.dy0 = GB.y; ac.dz0 = GB.z; }
                     var tf = CLK - (ac.tc - .38); x = ac.dx0 + Math.sin(ac.yaw) * .8 * tf; z = ac.dz0 + Math.cos(ac.yaw) * .8 * tf; y = Math.max(.3, ac.dy0 - 4.905 * tf * tf);
@@ -3764,12 +3768,23 @@
             if (mL > .002) fkLeg(0, BB.LegL, BB.ShinL, BB.FootL, Wh, [AL[0] - sx[0] * mL, AL[1], AL[2] - sx[2] * mL], mFL);
             if (mR > .002) fkLeg(1, BB.LegR, BB.ShinR, BB.FootR, Wh, [AR[0] + sx[0] * mR, AR[1], AR[2] + sx[2] * mR], mFR);
         }
+        /* [v199] ayakta yapılan bütün aksiyonlarda (duran top koşusu, taç, baraj, kafaya giriş/iniş, ayakta müdahale, sendeleme, göğüs/uyluk kontrolü,
+           faul sonrası) basan ayak yerde kilitlenir; gövde ilerledikçe kayarak değil adımla yer değiştirir. Yerde kayan, düşmüş ya da uçan gövde hariç. */
+        function fkAk(a, root) {
+            var ac = a.ac, k = ac.k; if (k < 8 || (k === 12 && ac.mode === 3)) return false;
+            return root[13] + root[5] * _bw[0][13] > .62;
+        }
+        function fkTop(a, sd) {      /* topa uzanan ayak (müdahale / blok) kilitlenmez */
+            var ac = a.ac; if (ac && ac.init && ac.k === 8) return (ac.foot > 0) === (sd === 0) && CLK > ac.tc - .3 && CLK < ac.tc + .3;      // duran topta vuran ayak
+            if (!ac || !ac.init || (ac.k !== 12 && ac.k !== 17 && ac.k !== 15)) return false;
+            return (ac.side > 0) === (sd === 1) && CLK > ac.tc - .22 && CLK < ac.tc + .16;
+        }
         function footIK(a, root) {
             var dt = Math.max(1e-3, FRM[5] || FRM[2]), sd, q;      // [v133] kilit esikleri sim saatiyle (hizli oynatmada da ayak kayamaz)
             if (!a.fk) a.fk = [{ lk: 0, w: 0, t: 0 }, { lk: 0, w: 0, t: 0 }];
-            var ack = a.ac && a.ac.init ? a.ac.k : 0, act = (!(a.acW < .3) && !(V8.fl && CLKOK && a.ac && a.ac.init && CLK > a.ac.te - .04 && a.acW < .7) && !((ack === 16 && a.ac.mode === 3 && !OA3_FULL) || ack === 18 || (V8.fl && ack === 20 && [3, 13, 14, 15].indexOf(a.ac.mode) < 0))) || (a.rY || 0) > .05;      // [v188] jestte ayak kilidi sürer      // tek bacakli karsilama (16 mod 3) ve vurusta destek ayagi kilitlenir
             if (!FK_DQ) FK_DQ = new Float32Array(BODY_BONES.length * 8);
             bodyDQ(pose, FK_DQ);
+            var ack = a.ac && a.ac.init ? a.ac.k : 0, act = (!(a.acW < .3) && !(V8.fl && CLKOK && a.ac && a.ac.init && CLK > a.ac.te - .04 && a.acW < .7) && !((ack === 16 && a.ac.mode === 3 && !OA3_FULL) || ack === 18 || (V8.fl && ack === 20 && [3, 13, 14, 15].indexOf(a.ac.mode) < 0) || (V8.fl && fkAk(a, root)))) || (a.rY || 0) > .05;      // [v188] jestte ayak kilidi sürer      // tek bacakli karsilama (16 mod 3) ve vurusta destek ayagi kilitlenir
             var Wh = fkR(_bw[0]), any = false;
             if (V8.fl) for (sd = 0; sd < 2; sd++) {      /* [v188] her ayağın en alçak noktası (parmak ucu / topuk, dünya) - basan ayak seçimi */
                 var mF8 = _bw[sd ? BB.FootR : BB.FootL];
@@ -3780,7 +3795,7 @@
                 var A = fkT(mF), toe = [mF[12] + mF[4] * -.04 + mF[8] * .16, mF[13] + mF[5] * -.04 + mF[9] * .16, mF[14] + mF[6] * -.04 + mF[10] * .16];
                 xform(root, A, FK_M); var Aw = [FK_M[0], FK_M[1], FK_M[2]]; xform(root, toe, FK_M); var tY = FK_M[1];
                 var pAp = st.pA, v = st.pA ? Math.hypot(Aw[0] - st.pA[0], Aw[2] - st.pA[2]) / dt : 9; st.pA = Aw;
-                if (act || (V8.fl && touch8(a) === sd)) { st.lk = 0; st.w = 0; st.sw = 0; st.nl = 1; continue; }      // [v188] dokunuş yapan ayak dokunuştan önce/sonra kilitsiz
+                if (act || (V8.fl && (touch8(a) === sd || fkTop(a, sd)))) { st.lk = 0; st.w = 0; st.sw = 0; st.nl = 1; continue; }      // [v188] dokunuş yapan ayak dokunuştan önce/sonra kilitsiz
                 var acR = a.ac && a.ac.init && a.ac.k === 16 && a.ac.mode === 3 && !OA3_FULL ? a.ac : null;      // [karsila] karsilayan ayak topa uzanir
                 if (acR && (acR.side > 0) === (sd === 0) && GB.ok !== false) {
                     var cR = CLK, eR = sm(rmp(cR, acR.tc - .16, acR.tc - .03)) * (1 - sm(rmp(cR, acR.tc + .05, acR.tc + .2)));
@@ -4068,7 +4083,11 @@
             var hc0 = OAB.hc === ac, et0 = Math.max(0, CLK - OAB.ht), e0 = hc0 ? Math.exp(-et0 / OAB.etau) : 0, ey0 = hc0 ? oaEy(et0) : 0;      // [fiz] kalan giris ofseti
             if (OAB.hc === ac) OAB.hc = null;
             var tl = ac.d[11] > 0 ? ac.d[11] : R._dl ? ac.tc : ac.t0 + .03, L = clamp(CLK - tl, 0, .35);      // [v135] gecikmede motor topu temas aninda ayrilir: gecikmesiz birakis
-            if (V8.kk && R._dl && L < .2) L = 0;      // [v188] gecikmeli gösterimde zaman kaydırma yok: motor topu tc'de ayrıldı, top temas karesinden itibaren onun yolunda (eskiden L kadar geride kalıp sonra yetişiyordu)
+            if (V8.kk && R._dl && L < .2 && !(ac.d[11] > 0)) {      // [v199] motor topu temastan 1-4 kare önce yola çıkmış olabilir: çıkış anı motor topunun yolundan bulunur, görünen top o yolu bu kadar geriden izleyip yumuşakça yetişir (eskiden aradaki .5-1 m tek karede kapanıyordu)
+                var lx0 = 0, lz0 = 0, vq0 = 0, ts0; L = 0;
+                if (bhAt(CLK, TSP)) { lx0 = TSP[0]; lz0 = TSP[2]; if (bhAt(CLK - .017, TSP)) { vq0 = Math.hypot(lx0 - TSP[0], lz0 - TSP[2]); if (vq0 > .05) for (ts0 = .017; ts0 < .15; ts0 += .0085) { bhAt(CLK - ts0, TSP); lx0 = TSP[0]; lz0 = TSP[2]; bhAt(CLK - ts0 - .017, TSP); if (Math.hypot(lx0 - TSP[0], lz0 - TSP[2]) < vq0 * .35) break; L = ts0; } } }
+                tl = CLK - L; }
+                 // [v188] gecikmeli gösterimde zaman kaydırma yok: motor topu tc'de ayrıldı, top temas karesinden itibaren onun yolunda (eskiden L kadar geride kalıp sonra yetişiyordu)
             if (L < .015 || !bhAt(tl, TSP)) { oaRelE(ac, CLK, ac.tau, ac.drop, ac.vz0); return; }
             OAB.on = 0;
             OAB.ts = { rt: CLK, L: L, T: Math.max(.4, L * 5), rx: ac.hx + OAB.ex * e0 - TSP[0], ry: ac.hy + ey0 - TSP[1], rz: ac.hz + OAB.ez * e0 - TSP[2] };
@@ -4487,6 +4506,9 @@
             for (i = 0; i < S.n; i++) {
                 ac = S.st[i].ac; if (!ac || !ac.init || ac.k < 11) continue;
                 if (ac.k === 11 && ac.mode !== 3 && ac.out !== 1) {             // kafa: kazanan belli olana dek (motor inişte çözer) en erken temasta geçici tutuş
+                    if (!ac.out) {      /* [v199] motor topu başın yanından geçip uzaklaşıyorsa kafa boşa gitmiştir: top alnında beklemez */
+                        var gp11 = Math.hypot(GB.x - ac.hx, GB.z - ac.hz); if (CLK > ac.tc - .06 && gp11 > .95 && ac.gp11 != null && gp11 > ac.gp11) ac.out = 3; ac.gp11 = gp11;
+                    }
                     if (!ac.out && CLK >= Math.min(ac.tc, ac.tc + ac.d[8] - .04) && CLK < ac.tc + .3) { if (!pv || ac.tc < pv.tc) pv = ac; }
                     else if (ac.prov && !ac.rel) { ac.rel = true; oaRelE(ac, CLK, .1, 1, 0); }
                     continue;
@@ -5125,6 +5147,7 @@
                     if (sl < 8.9) {
                         var key = (inAc ? 'a' : Math.abs(a.yawR || 0) > 1.5 ? 't' : (a.gaW || 0) > .5 ? 'g' : (a.carryK || 0) > .5 ? 'c' : 'k') + bn, q8 = OT.fs[key] || (OT.fs[key] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
                         var lk8 = a.fk && a.fk[fi] && a.fk[fi].lk && a.fk[fi].w > .8 ? 1 : 0, spo = Math.hypot(a.spX || 0, a.spZ || 0) > .05 ? 1 : 0;
+                        if (inAc) { var kA9 = 'A' + a.ac.k + (a.ac.k > 10 && a.ac.k !== 18 ? 'm' + (a.ac.mode || 0) : '') + (CLK < a.ac.tc ? '<' : '>'), qA9 = OT.fs[kA9] || (OT.fs[kA9] = [0, 0, 0, 0, 0]); qA9[0]++; qA9[1] += sl; if (sl > .3) qA9[2]++; if (sl > 1) qA9[3]++; if (sl > 2.5) qA9[4]++; }      // [v199] kayma aksiyon türüne göre
                         q8[0]++; q8[1] += sl; if (sl > .3) { q8[2]++; if (!lk8 && a.fk && a.fk[fi]) { var qu = OT.fs['u' + (a.fk[fi].lk ? 9 : a.fk[fi].ur || 0)] || (OT.fs['u' + (a.fk[fi].lk ? 9 : a.fk[fi].ur || 0)] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]); qu[0]++; qu[1] += sl; var qn = OT.fs['n' + (a.fk[fi].nl || 0)] || (OT.fs['n' + (a.fk[fi].nl || 0)] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]); qn[0]++; qn[1] += sl; } if (lk8) { q8[5]++; var fst = a.fk[fi]; dqsPt(a.dqc, bn8, Bf[0], Bf[1], Bf[2], CP_T); xform(a.rM, CP_T, OT_C); if (Math.hypot(OT_C[0] - fst.x, OT_C[2] - fst.z) > .03) q8[8]++; else q8[9]++; if (OT.dbg.length < 400) OT.dbg.push([+CLK.toFixed(3), i, fi, +sl.toFixed(2), +Math.hypot(OT_C[0] - fst.x, OT_C[2] - fst.z).toFixed(3), +((fst.yw || 0) - a.dYaw).toFixed(3), +fst.t.toFixed(2), +a.spd.toFixed(2), +(a.yawR || 0).toFixed(2), +OT_C[1].toFixed(3), +OT_A[1].toFixed(3), +OT_B[1].toFixed(3), tLow ? 1 : 0, hLow ? 1 : 0, +OT_A[0].toFixed(3), +OT_A[2].toFixed(3), +a.otG[o6].toFixed(3), +a.otG[o6 + 2].toFixed(3), fst.nl0 || 0]); } if (spo) q8[6]++; } if (sl > 1) q8[3]++; if (sl > 2.5) q8[4]++; if (lk8) q8[7]++;
                     }
                     a.otG[o6] = OT_A[0]; a.otG[o6 + 1] = OT_A[1]; a.otG[o6 + 2] = OT_A[2]; a.otG[o6 + 3] = OT_B[0]; a.otG[o6 + 4] = OT_B[1]; a.otG[o6 + 5] = OT_B[2];
@@ -5520,7 +5543,12 @@
                     var stT9 = 0; if (V8.gx && st.gkIds && st.gkIds.indexOf(i) >= 0) { var tc9 = SH9[i < 11 ? 1 : 0]; if (tc9 > -1e8) stT9 = sm(rmp(CLK, tc9 - .5, tc9 - .2)) * (1 - sm(rmp(CLK, tc9 + .06, tc9 + .3))); }
                     a.set9 = (a.set9 || 0) + (stT9 - (a.set9 || 0)) * (1 - Math.exp(-dts9 / .06));
                 }
-                gkUpdate(a, i); a.uX = a.dX; a.uZ = a.dZ; a.uOk = 1; if (SP_ON) { a.dX += a.spX || 0; a.dZ += a.spZ || 0; }      /* [govde] ayirma son cizim konumunda */                                    // [gk] hazır duruş / elde tutuş / aksiyon kökü → a.dX, a.dZ, a.dYaw, a.rY
+                gkUpdate(a, i);
+                {      /* [v199] gövde bir karede dönemez: görünen yön en çok 13 rad/sn (~750°/sn) döner */
+                    var dY9 = CLK - (a.lY9t || -9), y9 = a.dYaw; if (a.lY9 != null && dY9 > 0 && dY9 < .12 && !(a.cutN > 0) && !(a.ac && a.ac.init && a.ac.k < 4)) { var q9 = Math.atan2(Math.sin(y9 - a.lY9), Math.cos(y9 - a.lY9)), m9 = 13 * dY9; if (q9 > m9) a.dYaw = a.lY9 + m9; else if (q9 < -m9) a.dYaw = a.lY9 - m9; }
+                    a.lY9 = a.dYaw; a.lY9t = CLK;
+                }
+                a.uX = a.dX; a.uZ = a.dZ; a.uOk = 1; if (SP_ON) { a.dX += a.spX || 0; a.dZ += a.spZ || 0; }      /* [govde] ayirma son cizim konumunda */                                    // [gk] hazır duruş / elde tutuş / aksiyon kökü → a.dX, a.dZ, a.dYaw, a.rY
                 spGait(a);                                                   // [sp] kök kendi yolunda yürüyor/koşuyorsa adım evresi ve hız ondan
                 var kq = ((a.kickC && CLKOK ? CLK : t) - a.kickT) / (a.kickDur || .42)      // [v133] yedek vurus sim saatiyle
                    , mk = kq >= 0 && kq < 1 ? kq : 0, mc = !!(cel && cel.indexOf(i) >= 0) && !(V7_ON && a.ac && a.ac.k === 20 && CLKOK && CLK >= a.ac.t0 - .3 && CLK < a.ac.te);      // [v187] sevinç jesti sürüyorsa kollar jestte
