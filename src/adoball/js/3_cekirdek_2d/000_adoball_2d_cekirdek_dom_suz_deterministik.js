@@ -1338,6 +1338,15 @@
            kaldırma ½ρCLA|v|²/m hıza dik ve düşey düzlemde yukarı (ters dönüş) - yanal sapma yok, top hedef doğrusunda kalır. BL_AERO=0: eski adım. */
         var AE_K = .5 * 1.2 * Math.PI * .11 * .11 / .43, AE_Q = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 };
         function aeCd(v) { if (v <= 10) return .45; if (v >= 14) return .25; var u = (v - 10) / 4; u = u * u * (3 - 2 * u); return .45 - .2 * u; }
+        /* [v199] sekme: dik hız çimin esnekliğiyle döner (sert düşüşte esneklik azalır); yatay hız temas sürtünmesiyle ve topun dönüşüyle değişir (içi boş küre).
+           Dik düşen top durur gibi seker, yatık gelen top hızını koruyarak kayar; ilk sekmeden sonra top öne döner ve az yavaşlar. Eskiden her sekmede hız aynı oranda
+           (BL_HRET) düşüyordu. Sürtünme kuru/ıslak/ağır zeminde BL_HRET'ten türetilir. bs: geri dönüş (rad/sn, + geri). Rastgelelik yok; öngörüler de bunu kullanır. */
+        var BKQ = { k: 1, vz: 0, bs: 0 };
+        function blSek(vh, vn, bs) {
+            if (bs == null) bs = B.shotFlag ? 0 : 8;
+            var e = clamp(BL_E + .014 * (7 - vn), .3, .72), u = vh + .11 * bs, mu = 1.4 * (1 - BL_HRET), j = Math.min(mu * (1 + e) * vn, .4 * Math.abs(u)) * (u < 0 ? -1 : 1);
+            BKQ.vz = e * vn; BKQ.k = vh > .05 ? Math.max(0, vh - j) / vh : 0; BKQ.bs = bs - j * 1.5 / .11; return BKQ;
+        }
         /* [v137] AGIL: çeviklik çarpanı (dönüş hızı ve yanal ivme); a.agi yoksa .4·hızlanma (yoksa hız) + .35·denge + .25·top sürme */
         // [v190] AV_PHY: oyuncunun hareket çarpanları (bir kez hesaplanır). lat: yanal ivme (çeviklik, denge) · brk: fren (hızlanma, denge) · m: kütle (boydan) · P: omuz gücü · jmp: sıçrama
         function phyK(p) {
@@ -1366,10 +1375,10 @@
         function cuShotAim(gx, cy) {
             var dir = gx > CX ? 1 : -1, it, i, nMax = Math.ceil(SH_TMAX / DT) + 10;
             for (it = 0; it < 4; it++) {
-                var q = CU_Q; q.x = B.x; q.y = B.y; q.z = B.z || 0; q.vx = B.vx; q.vy = B.vy; q.vz = B.vz || 0; q.sps = B.sps; var yc = null, xc = 0;
+                var q = CU_Q; q.x = B.x; q.y = B.y; q.z = B.z || 0; q.vx = B.vx; q.vy = B.vy; q.vz = B.vz || 0; q.sps = B.sps; q.bs = B.bs; var yc = null, xc = 0;
                 for (i = 0; i < nMax; i++) {
                     var v = hyp(q.vx, q.vy), x0 = q.x, y0 = q.y;
-                    if (q.z > 0 || q.vz > 0) { q.vz -= BL_G * DT; q.z += q.vz * DT; if (v > .02) { var n0 = Math.max(0, v - (AV_DRAG ? shDecA(v, true) * DT : .10 * v * DT)); q.vx *= n0 / v; q.vy *= n0 / v; } if (q.z <= 0) { q.z = 0; if (-q.vz > BL_BMIN) { q.vz = -q.vz * BL_E; q.vx *= BL_HRET; q.vy *= BL_HRET; } else q.vz = 0; } }
+                    if (q.z > 0 || q.vz > 0) { q.vz -= BL_G * DT; q.z += q.vz * DT; if (v > .02) { var n0 = Math.max(0, v - (AV_DRAG ? shDecA(v, true) * DT : .10 * v * DT)); q.vx *= n0 / v; q.vy *= n0 / v; } if (q.z <= 0) { q.z = 0; if (-q.vz > BL_BMIN) { blSek(hyp(q.vx, q.vy), -q.vz, q.bs); q.vz = BKQ.vz; q.vx *= BKQ.k; q.vy *= BKQ.k; q.bs = BKQ.bs; } else q.vz = 0; } }
                     else if (v > .02) { var nv = Math.max(0, v - (AV_DRAG ? shDecA(v, false) * DT : .10 * v * DT)); q.vx *= nv / v; q.vy *= nv / v; }
                     cuRot(q, q.z > 0 ? 1 : CU_GND);
                     q.x += q.vx * DT; q.y += q.vy * DT;
@@ -1421,7 +1430,7 @@
         }
         // [ball] 3B yörünge tahmini (ballStep3D ile aynı fizik): [x, y, z] her .2 sn
         function buildTraj3D() {
-            var x = B.x, y = B.y, z = B.z || 0, vx = B.vx, vy = B.vy, vz = B.vz || 0, hi = B.high, sf = B.shotFlag, sl = B.slv || 0, tt = S.t, i, s, hn = hi && BL_HFIX && hi.n != null ? hi.n : -1;      // [ball] BL_HFIX: kalan uçuş adımı
+            var x = B.x, y = B.y, z = B.z || 0, vx = B.vx, vy = B.vy, vz = B.vz || 0, hi = B.high, sf = B.shotFlag, sl = B.slv || 0, tt = S.t, i, s, hn = hi && BL_HFIX && hi.n != null ? hi.n : -1, bsq = hi ? null : B.bs;      // [ball] BL_HFIX: kalan uçuş adımı
             traj.length = 0; trajEnd = 24;
             for (i = 0; i <= 24; i++) {
                 traj.push([x, y, z]);
@@ -1430,7 +1439,7 @@
                     var v = hyp(vx, vy);
                     if (hi && (hn >= 0 ? hn-- > 0 : tt < hi.tLand)) { if (BL_AERO) { var aq = AE_Q; aq.x = x; aq.y = y; aq.z = z; aq.vx = vx; aq.vy = vy; aq.vz = vz; aq.sps = CURL ? B.sps || 0 : 0; hiStep(aq); x = aq.x; y = aq.y; z = aq.z; vx = aq.vx; vy = aq.vy; vz = aq.vz; } else { x += vx * .04; y += vy * .04; vz -= BL_G * .04; z += vz * .04; } continue; }
                     hi = null;
-                    if (z > 0 || vz > 0) { vz -= BL_G * .04; z += vz * .04; if (sf && v > .02) { var n0 = Math.max(0, v - (AV_DRAG ? shDecA(v, true) * .04 : .1 * v * .04)); vx *= n0 / v; vy *= n0 / v; } if (z <= 0) { z = 0; if (-vz > BL_BMIN) { vz = -vz * BL_E; vx *= BL_HRET; vy *= BL_HRET; } else { vz = 0; sl = BL_SLIDE ? hyp(vx, vy) * BL_R57 : 0; } } }
+                    if (z > 0 || vz > 0) { vz -= BL_G * .04; z += vz * .04; if (sf && v > .02) { var n0 = Math.max(0, v - (AV_DRAG ? shDecA(v, true) * .04 : .1 * v * .04)); vx *= n0 / v; vy *= n0 / v; } if (z <= 0) { z = 0; if (-vz > BL_BMIN) { blSek(hyp(vx, vy), -vz, bsq); vz = BKQ.vz; vx *= BKQ.k; vy *= BKQ.k; bsq = BKQ.bs; } else { vz = 0; sl = BL_SLIDE ? hyp(vx, vy) * BL_R57 : 0; } } }
                     else if (v > .05) { var dv = (sf ? (AV_DRAG ? shDecA(v, false) : .1 * v) : gdec(v, sl)) * .04, nv = Math.max(0, v - dv); vx *= nv / v; vy *= nv / v; }
                     else if (BL_EDGE) { vx = 0; vy = 0; }      // [ball] çok yavaş top durur
                     if (sf && CURL && B.sps) { var cq = CU_Q; cq.vx = vx; cq.vy = vy; cq.sps = B.sps; cuRot(cq, z > 0 ? 1 : CU_GND); vx = cq.vx; vy = cq.vy; }      // [v137] kıvrılan şut
@@ -2581,10 +2590,11 @@
                     B.owner = null; o.cd = .7; B.last = o; S.lastTeam = o.team; B.x = CARRYOUT ? rx : nbx; B.y = CARRYOUT ? ry : nby; B.vx = B.vy = 0; B.high = null; S.pass = null; o.dribble = false; o.think = 0;
                     lineCheck(opx, opy, 0, 'carry', 0); return;
                 }
-                B.x = nbx; B.y = nby; B.vx = rvx ? o.vx + rvx / DT : o.vx; B.vy = rvy ? o.vy + rvy / DT : o.vy; return;
+                B.bs = null; B.x = nbx; B.y = nby; B.vx = rvx ? o.vx + rvx / DT : o.vx; B.vy = rvy ? o.vy + rvy / DT : o.vy; return;
             }
             var px = B.x, py = B.y, pz = B.z, v = hyp(B.vx, B.vy);
             if (B.high) {
+                B.bs = null;
                 if (BL_AERO) hiStep(B); else { B.x += B.vx * DT; B.y += B.vy * DT; B.vz -= BL_G * DT; B.z += B.vz * DT; }
                 if (AICAL && AC_XB > 0 && S.pass && S.pass.active && !S.pass.blk && B.z < 1.9 && B.vz > 0 && !/^(CORNER|GOALKICK|KICKOFF|FREEKICK|THROW)$/.test(S.pass.tag || '') && highBlock()) return;      // [aical] yükselen top yanından geçtiği rakibe çarpar
                 if (BL_HFIX) {      // [ball] uçuşta çizgi denetimi (havada çizgiyi geçen top oyun dışı); çözüm sayılan adımda: top tam iniş noktasında, BL_HZ yükseklikte
@@ -2597,7 +2607,7 @@
             if (B.z > 0 || B.vz > 0) {      // havada: sekme, kaleci çelmesi, şut
                 B.vz -= BL_G * DT; B.z += B.vz * DT;
                 if (B.shotFlag && v > .02) { var nv0 = Math.max(0, v - (AV_DRAG ? shDecA(v, true) * DT : .10 * v * DT)); B.vx *= nv0 / v; B.vy *= nv0 / v; }      // [av] AV_DRAG: v² hava direnci
-                if (B.z <= 0) { B.z = 0; if (-B.vz > BL_BMIN) { B.vz = -B.vz * BL_E; B.vx *= BL_HRET; B.vy *= BL_HRET; } else { B.vz = 0; B.slv = BL_SLIDE && !B.shotFlag ? hyp(B.vx, B.vy) * BL_R57 : 0; } }
+                if (B.z <= 0) { B.z = 0; if (-B.vz > BL_BMIN) { blSek(hyp(B.vx, B.vy), -B.vz, B.bs); B.vz = BKQ.vz; B.vx *= BKQ.k; B.vy *= BKQ.k; B.bs = BKQ.bs; } else { B.vz = 0; B.slv = BL_SLIDE && !B.shotFlag ? hyp(B.vx, B.vy) * BL_R57 : 0; } }
             } else if (v > .02) { var dv = B.shotFlag ? (AV_DRAG ? shDecA(v, false) * DT : .10 * v * DT) : gdec(v, B.slv || 0) * DT; var nv = Math.max(0, v - dv); B.vx *= nv / v; B.vy *= nv / v; }
             else if (BL_EDGE) { B.vx = 0; B.vy = 0; }      // [ball] çok yavaş top durur (sonsuza dek sürünmez)
             if (CURL && B.sps && B.shotFlag) cuRot(B, B.z > 0 ? 1 : CU_GND);      // [v137] kıvrılan şut (cuShotAim ile aynı sıra)
