@@ -39,8 +39,7 @@ function an3Dal(S,i,e,s,D){const R=AN3.R,c=AN3.clk,b=S.ball,q=an3Gecis(S,e),tk=c
   if(e.gkD){const d=e.gkD,m=d.dir*(d.v*d.dur*0.8+0.85),g=q&&Math.sign(q.x-e.x)===d.dir?q.x-e.x:m;X=e.x+(d.dir?d.dir*Math.min(Math.abs(g),Math.abs(m),en):0);Z=q?clamp(q.z+0.1,0.15,2.35):0.9;}
   else{const dir=Math.sign(D.tx-e.x)||1,vm=(2.7+(e.str||60)*0.024)*(S.type==='penalti'?0.8:1),uz=vm*Math.max(0.05,tk-0.07)+1.05+(e.str||60)*0.003;X=e.x+dir*Math.min(Math.abs(D.tx-e.x),uz,en);Z=clamp(D.tz,0.1,2.4);}
   if(s.dal){const a=R.actor(i),k=a&&a.ac;if(k&&k.k===1&&k.init&&k.cpx!=null&&!k.out&&c<k.tc-0.04&&Math.abs(X-s.dal[0])+Math.abs(Z-s.dal[1])>0.08){const dx=an3X(e.y)-k.cpx,dz=X-k.cpz;k.cL=clamp(dx*k.ccy-dz*k.csy,-1,1);k.cF=0;k.cY=clamp(Z-k.cph,-0.6,0.6);if(!k.cT0)k.cT0=c;s.dal=[X,Z];}return;}
-  s.dal=[X,Z];R.gkAct(i,1,c,c+tk,[c,an3X(e.y-0.25*CAMV0(e)),X,Math.max(0.02,Z-0.05),0,0,0,an3X(b.y),b.x,S.type==='penalti'?1:0,1]);}
-const CAMV0=e=>e.side==='us'?-1:-1;/* eller topu gövdenin önünde (sahaya doğru) karşılar */
+  s.dal=[X,Z];R.gkAct(i,1,c,c+tk,[c,an3X(e.y+0.25/* eller topu gövdenin önünde karşılar */),X,Math.max(0.02,Z-0.05),0,0,0,an3X(b.y),b.x,S.type==='penalti'?1:0,1]);}
 function an3Olay(S){const R=AN3.R,b=S.ball,c=AN3.clk,L=S.all,rp=S.phase==='replay';
   /* gol tekrarı: kayıt önceden bilindiği için vuruş, temastan önce geriye savurmayla başlar */
   if(rp&&S.rp){if(!AN3.ev){AN3.ev=[];const F=S.rp.f;for(let k=1;k<F.length-2;k++)for(let i=0;i<L.length;i++)if((F[k].e[i]||[])[8]>((F[k-1].e[i]||[])[8]||0)+0.1){const A=F[k].b,B=F[k+2].b;AN3.ev.push({k,i,v:[(B[0]-A[0])*30,(B[1]-A[1])*30,(B[2]-A[2])*30],p:F[Math.max(0,k-1)].b});}}
@@ -114,4 +113,7 @@ function an3Hiz(){const n=performance.now(),d=n-AN3.son;AN3.son=n;if(d>250||!AN3
   if(AN3.dpr>1.05)AN3.dpr=Math.max(1,AN3.dpr-0.35);else if(q==='high')AN3.R.setQuality('mid');else if(q==='mid')AN3.R.setQuality('low');else if(AN3.dpr>0.6)AN3.dpr-=0.15;}
 mgSetup=(old=>function(){const r=old.apply(this,arguments);try{const a=an3Acik();if(AN3.cv)AN3.cv.hidden=!a;if(a){const dik=MG.H>MG.W;AN3_K.h=dik?6.6:5.4;AN3_K.b=dik?11.6:10.6;AN3_K.f=MG.S&&MG.S.ck?1.08:dik?1.26:1.36;MG.f0=MG.f=MG.f*AN3_K.f;MG.cy0=MG.H*(dik?0.4:0.46);Object.assign(GKC,dik?{h:7.4,b:17.5,look:12,f:0.95}:{h:6,b:15.5,look:10.5,f:0.92});if(typeof camMode==='function')camMode();}}catch(e){}return r;})(mgSetup);
 /* duran topta vuran oyuncu dar ekranda kadrajın dışında kalmasın: kamera, yakın olan (oyuncu) sığana kadar yana kayar; kale uzakta olduğu için görünmeye devam eder */
-camTarget=(old=>function(){const t=old.apply(this,arguments),S=MG.S;try{if(S&&CAMV.s>0&&S.mode==='set'&&!S.kicked&&S.type!=='korner'&&S.hero){const P=proj(S.hero.x,S.hero.y,0);if(P&&P.s>1){const u=Math.max(0.5,(MG.W/2-54)/P.s);t.x=clamp(t.x,S.hero.x-u,S.hero.x+u);}}}catch(e){}return t;})(camTarget);
+camTarget=(old=>function(){const t=old.apply(this,arguments),S=MG.S;try{
+  /* golden sonra kamera önce ağdaki topu, sonra sevinen golcüyü izler */
+  if(S&&CAMV.s>0&&S.phase==='end'&&S.res&&S.res.code==='goal'&&S.hero&&S.endT<1.75){t.x=S.hero.x;t.y=S.hero.y-2.5;return t;}
+  if(S&&CAMV.s>0&&S.mode==='set'&&!S.kicked&&S.type!=='korner'&&S.hero){const P=proj(S.hero.x,S.hero.y,0);if(P&&P.s>1){const u=Math.max(0.5,(MG.W/2-54)/P.s);t.x=clamp(t.x,S.hero.x-u,S.hero.x+u);}}}catch(e){}return t;})(camTarget);

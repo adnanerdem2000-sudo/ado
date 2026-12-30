@@ -3,8 +3,8 @@
 Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yorumlar ve commit mesajları da Türkçe.
 
 ## Derle ve test et
-- `bash build.sh` → `dist/futbol-kariyeri.html` (~14,6 milyon bayt, tek dosya; v198). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
-- `node tools/mac3b.js <klasör> [--prof td|ref|oyuncu] [--sure sn] [--kare n] [--file oyun.html]` ilk maçı 3B yayında açıp ekran görüntüsü ve kare süresi verir (yazılım WebGL: kare hızı düşük).
+- `bash build.sh` → `dist/futbol-kariyeri.html` (~14,3 milyon bayt, tek dosya; v199). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
+- `node tools/mac_goz.js` ve `node tools/an_goz.js`: 3B görüntünün ölçümü (aşağıda “3B maçta görünen hareket”). `tools/mac3b.js` şu an çalışmıyor (“ABM hazır olmadı”).
 - `node tools/kariyer_sim.js <profil> --sezon 2 --dk 25 [--rapor x.json]` çok sezonluk kariyer simülasyonu (maçlar klasik motorla görüntüsüz); son satır SIM_OK.
 - `node tools/an_test.js [--n 60] [--sc f_ceza,…] [--oz 70] [--sut 0.75] [--file eski.html]` futbolcu anlarını (pozisyon modu) bir bota oynatır: sonuç dağılımı, şut/kurtarış oranları, top ışınlanması; `--fizik` top fiziği sınamaları; `--akis [--hz 90] [--ciz]` ekranda çizilen konumları kare kare ölçer (titreme, iç içe geçme, ani dönüş; `--n 3` ile ~12 sn). Fizik ya da yapay zekâ değişince eski derlemeyle karşılaştır. Son satır ANTEST_OK (~20 sn).
 - `node tools/smoke.js [profil...]` → Playwright ile td, oyuncu, yrd, scout, dr, sd, bsk, ref kariyerlerini başlatıp `fmCont()` ile ilerletir. Son satır `SMOKE_OK` olmalı. Komutları 118 saniyenin altında tut (tüm profiller ~65 sn).
@@ -60,13 +60,22 @@ Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yoru
 - Şut türünü `fzSutTur` belirler (nişan halkası da onu kullanır). Kullanıcı isteği: plase kendiliğinden olmaz, yalnız ŞUT basılıyken joystick bir yandan öbür yana çevrilince olur.
 - Kaleci kurtarışı zar değil temastır (`fzEldiven`, `fzKurtar`); direk oyunu bitirmez (`fzDirek`, `S.dirN`).
 
-## Futbolcu anlarının görünümü ve “topa vur” kontrolü (v198)
-- Kullanıcı isteği: futbolcu modu, Claude ile yapılmış benzer oyunlardan ayrışsın. Hazır (Mixamo/Quaternius/KayKit) model ya da dört renkli düğmeli standart düzene geri dönme; varsayılan görünüm afiş, varsayılan kontrol çizerek vuruştur.
-- Modeller bizimdir: `tools/heykel/heykel.py` (SDF heykel; `pip install numpy scikit-image fast-simplification`) → `src/engine3d/data/ado_heykel.js` (`@z`). Elle düzenleme, betiği değiştirip yeniden üret. 13 kemik; 0 numaralı taraf sağ (vuran) ayak.
-- `src/engine3d/afis.js` (`window.AdoAfis`): anların kendi WebGL2 sahnesi (üç tonlu boya, mürekkep çizgisi, nokta tarama, düzlem gölgesi, Verlet kumaş ağ). Pozlar `e._g` ve oyun durumundan hesaplanır (`durus`), hazır hareket verisi yok. Görünüm katmanıdır: fizik okur, yazmaz. `233_v198_afis_sahnesi.js` onu `mgDraw`'a bağlar (`afCiz`); WebGL2 yoksa ya da Ayarlar'dan “Sade (2B)” seçilirse eski `drawPlayer` çizimi çalışır, ikisini de bozma.
+## Görünüm: tek 3B motor (v199)
+- Kullanıcı isteği: elle çizilmiş/afiş görünümü ve heykel modeller beğenilmedi, kaldırıldı; geri getirme. Bütün meslekler ve futbolcu anları aynı motoru (`engine_4.js`, `Ado3D`) kullanır. Benzer oyunlardan ayrışma sürer: dört renkli düğmeli standart düzene dönme.
+- Motorun ışığı `HAVA` tablosudur (altin, gunduz, bulut, gece): `R.setHava(ad)` ya da oluşturmada `window.ADO_HAVA`. Maçın havasını `havaSec(takım, takım, wx)` (235) belirler: aynı maç her görünümde aynı saatte oynanır. Kullanıldığı yerler: 235, 101 (`f3Build`), 113 (`abSetup`) → Adoball 005.
+- `235_v199_an_sahnesi.js`: anlar motorla çizilir. Koordinat: an x → motor z, an y → motor x = 105−y (`an3X`). Fizik okunur, yazılmaz; durumdan aksiyona geçiş `an3Olay` (vuruş 18, kaleci 1/2, kafa 11, müdahale 12…). Kamera `AN3_K`/`GKC`, kaydırılmış izdüşüm `R.anCam={eye,at,fov,kx,ky}` ile `proj()` ve motor aynı noktayı verir; üst katman (halka, çizgi, ad) `mgDraw`'da 2B kalır. WebGL yoksa, hata olursa ya da Ayarlar'dan “Sade (2B)” seçilirse (`af_gorunum_v198`='duz') eski `drawPlayer` çizimi çalışır; ikisini de bozma.
+- `setMatch({keep:1,…})` renk, ad ve hava aynıysa stadı yeniden kurmaz. Vuruş aksiyonunda `d[11]` fizikte topun ayaktan çıktığı andır.
+
+## “Topa vur” kontrolü (v198)
 - `234_v198_topa_vur.js`: `ctlCfg().duzen` 'vur' (varsayılan) | 'tus' (eski düğmeler). Çizgi → `tvCizgi` (hız, uzunluk, eğri) → `tvPlan` (şut/pas/uzun/duran top) → `tvUygula`. Ekrandaki çizgi yönü = topun ekrandaki yönü (`tvSaha`, izdüşümün tersi). Falso yalnız eğri > %10 ise; düz çizgiye falso ekleme. İpucu ve öğretici metinleri iki düzene göre ayrı (`tvIpucu`, `v154TutFill`): yeni senaryo `h` metni düğme adı içerirse çizerek düzende o cümle atılır.
-- Çizerek şutun fiziği `fzVurHes` (229): temas kayması (ox, oy) hızdan alıp dönüşe verir; sert ve ortadan vuruş yalpalar. Önizleme de onu kullanır. Koşu ağırlığı `v198Mom` (172). Ağ düzlemi 2 m derinde, 75 cm esner.
+- Çizerek şutun fiziği `fzVurHes` (229): temas kayması (ox, oy) hızdan alıp dönüşe verir; sert ve ortadan vuruş yalpalar. Önizleme de onu kullanır. Koşu ağırlığı `v198Mom` (172). Ağ düzlemi `fzAgY` motorun eğik ağıyla (`netBack`) aynıdır, 45 cm esner; birini değiştirince ötekini de değiştir.
 - `node tools/an_test.js --fizik` hem top fiziğini (`fzSina`) hem kontrolü (`tvSina`) sınar.
+
+## 3B maçta görünen hareket (v199)
+- Ölç, sonra değiştir: `tools/mac_goz.js` + `tools/mac_goz.py` (teknik direktör yayını: ayak kayması, ani dönüş, tek karelik top/gövde sıçraması, topun kadrajdan çıkması; vuruşta ayak–top uzaklığı) ve `tools/an_goz.js` (futbolcu anları). Tohum rastgeleliği sabitler ama açılış zamanlaması yüzünden iki koşu birebir aynı değildir; türlere göre ortalamaları karşılaştır.
+- Basan ayak aksiyonlarda da kilitlenir (`fkAk`, `fkTop`); görünen yön en çok 13 rad/sn döner; vuruşta top, motor topunun yolunu çıkış anından izler (`oaTS`).
+- Kart/faul yakın planları görüntüde oyun başlayınca biter (005, `sqCam`/`v7Cam` sonrası). Yakın plan ekleyen kod bu kurala uymalı.
+- Maç motorunda sekme `blSek` (000): hız, iniş açısı ve dönüş; öngörüler de onu kullanır. Değişince `tools/mac_test.js` ile önce/sonra karşılaştır.
 
 ## Kramponlar ve 3B mağaza (v196)
 - `src/engine3d/krampon.js` (`window.AdoKrampon`): 9 model, 22 seri (`KAT`; anahtarlar `SHOP.krampon.items` ile aynı), desenler, ağ üretimi, küçük resim (`resim`). Motor betikleri oyun parçalarından sonra yüklenir: parçalar AdoKrampon'u yalnız çalışma anında kullanır. Gerçek marka/logo benzetmesi yapma.
