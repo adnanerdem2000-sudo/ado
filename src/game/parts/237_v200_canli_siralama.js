@@ -72,7 +72,7 @@ function lbAbone(c){const p=LB.prof;if(!p||c.ab[p])return;c.ab[p]=1;lbYol(c,mqPk
   c.tam=Date.now()+7000;}
 function lbTamamla(c){const p=LB.prof;if(!p||c.st!=='bağlı'||!c.ab[p]||Date.now()<(c.tam||0))return;c.tam=Date.now()+20000;let n=0;
   for(const [id,e] of LB.tab[p]||[]){if((c.gor[p+id]||0)>=e.t||!e.ham)continue;lbKonu(c,LB_T+p+'/'+id,e.ham);c.gor[p+id]=e.t;if(++n>=40)break;}}
-function lbBosalt(c){for(const [k,u] of Object.entries(LB.bek||{}))if(!c.git[k+u.t]&&lbKonu(c,LB_T+k,u.u8)){c.git[k+u.t]=1;u.ok=1;}}
+function lbBosalt(c){for(const [k,u] of Object.entries(LB.bek||{}))if(!c.git[k+u.t]&&lbKonu(c,u.kn||LB_T+k,u.u8)){c.git[k+u.t]=1;u.ok=1;}}
 function lbAc(c){if(c.dead)return;c.st='bağlanıyor';let ws;try{ws=new WebSocket(c.b.u,['mqtt']);}catch(e){c.st='hata';return;}
   c.ws=ws;c.ab={};c.gor={};ws.binaryType='arraybuffer';c.buf=new Uint8Array(0);const to=setTimeout(()=>{if(c.st!=='bağlı')try{ws.close();}catch(e){}},12000);
   ws.onopen=()=>lbYol(c,mqConnect(c));ws.onmessage=ev=>{const d=new Uint8Array(ev.data),nb=new Uint8Array(c.buf.length+d.length);nb.set(c.buf);nb.set(d,c.buf.length);c.buf=nb;mqParse(c);};
@@ -113,10 +113,10 @@ function lbKatil(){if(!lbKripto())return '';if(!G||G.phase==='tryout')return `<s
   if(S.on){const o=(S.son||{})[X.p],bas=o&&o.id!==pnS().id&&o.b&&X.ok&&X.v<=o.b.s;
     return `<section class="panel lid-kt"><div class="lid-kh"><div><p class="kicker">${esc(M.l)}</p><b class="pn-v">${X.n||X.p==='oyuncu'?M.f(X.v):'—'}</b></div><button class="btn sm" data-act="hsHesap">Hesap</button></div>
       <p class="muted">${X.hz?'Bu kariyer hazır bir kulüple başladı, bu yüzden tabloya girmez. Tabloda yalnız alttan başlayan kariyerler yarışır.':!X.ok?`Tabloya girmek için ${X.en-X.n} ${pnBirim(X.p)} daha gerekiyor.`:bas?`Tabloda bu meslekteki daha iyi kariyerin duruyor (${esc(o.b.n)}, ${M.f(o.b.s)}). Bu kariyer onu geçince yerini alır.`:'Puanın oynadıkça kendiliğinden güncellenir.'}</p></section>`;}
-  return `<section class="panel lid-kt"><b>Tabloda görünmüyorsun</b><p class="muted">Katılırsan takma adın, kariyerindeki isim, yüzün, kulübün, yaşın ve istatistiklerin herkese görünür.</p><div class="offer-btns"><button class="cta sm" data-act="lbKat">Tabloya katıl</button></div></section>`;}
+  return `<section class="panel lid-kt"><b>Tabloda görünmüyorsun</b><p class="muted">Katılırsan takma adın, kariyerindeki isim, yüzün, yaşın, oynadığın kulüpler, sezon istatistiklerin ve kupaların herkese görünür.</p><div class="offer-btns"><button class="cta sm" data-act="lbKat">Tabloya katıl</button></div></section>`;}
 function lbSayfa(){if(!LB.gor||!PN_M[LB.gor])LB.gor=(pnPuan()||{}).p||'oyuncu';
   setTimeout(()=>{if($('#lbKok')&&lbKripto()){if(LB.prof!==LB.gor){LB.prof=LB.gor;LB.acAt0=Date.now();setTimeout(lbCizPlan,2700);}lbBasla();}},0);
-  return `<div id="lbKok"><h2 class="h">Canlı sıralama</h2><p class="muted lid-a">Oyunu oynayan herkes, meslek meslek.</p>
+  return `<div id="lbKok"><h2 class="h">Canlı sıralama</h2><p class="muted lid-a">Oyunu oynayan herkes, meslek meslek. Kariyerini görmek için bir oyuncuya dokun.</p>
     <div class="chips lid-p" role="tablist">${LB_SIRA.map(k=>`<button class="chip" role="tab" data-act="lbMes" data-k="${k}" aria-pressed="${k===LB.gor}">${esc(LB_AD(k))}</button>`).join('')}</div>
     <p class="muted lid-a">${esc(PN_M[LB.gor].a)} Tabloya girmek için en az ${LB.gor==='scout'?'1 keşif':PN_EN+' '+(LB.gor==='dr'?'vaka':'resmî maç')} gerekir.</p>
     <div id="lbKat">${lbKatil()}</div><div id="lbGv">${lbGovdeHTML()}</div></div>`;}

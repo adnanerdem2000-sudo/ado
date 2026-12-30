@@ -80,7 +80,7 @@ function hsGirisHTML(){const n=slotsList().length;return `<div class="start-hero
   ${n?`<p class="muted hs-n">Bu cihazdaki ${n} kariyerin duruyor.</p>`:''}`;}
 function hsAdHTML(){const S=lbS(),ad=hsAd()||(HS.oner=HS.oner||pick(HS_ONER)+rint(100,9999)),on=S.on!==0;
   return `<button class="btn ghost sm wz-back" data-act="hsGeri">‹ Geri</button><h2 class="h">Oyuncu adın</h2><section class="panel hs-p"><label class="field"><span class="field-label">Takma ad</span><input id="hsAdi" maxlength="20" autocomplete="off" value="${esc(ad)}"></label>
-    <label class="hs-c"><input type="checkbox" id="hsTab" ${on?'checked':''}><span><b>Canlı sıralamada yer al</b><small>Takma adın, kariyerindeki isim, yüzün, kulübün, yaşın ve istatistiklerin tabloda herkese görünür. Ayarlar’dan kapatabilirsin.</small></span></label>
+    <label class="hs-c"><input type="checkbox" id="hsTab" ${on?'checked':''}><span><b>Canlı sıralamada yer al</b><small>Takma adın, kariyerindeki isim, yüzün, yaşın, oynadığın kulüpler, sezon istatistiklerin ve kupaların herkese görünür. Ayarlar’dan kapatabilirsin.</small></span></label>
     <button class="cta big" data-act="hsAdTamam"><span>Oyuna başla</span></button></section>`;}
 ACTX.hsMisafir=()=>{if(hsS().tur!=='google')hsEk({tur:'misafir'});W.step='ad';showStart();window.scrollTo(0,0);};
 ACTX.hsGeri=()=>{W.step='giris';showStart();window.scrollTo(0,0);};
@@ -91,7 +91,7 @@ ACTX.hsAdTamam=()=>{if(!hsAdKaydet())return;W.step='list';showStart();window.scr
 function hsSerit(){const S=hsS();return `<button class="hs-s" data-act="hsHesap"><i>${esc((hsAd()||'?').slice(0,1).toLocaleUpperCase('tr-TR'))}</i><span><b>${esc(hsAd()||'Oyuncu')}</b><small>${hsGoogle()?(S.bit?'Yeniden giriş gerekli':'Google hesabı'):'Misafir'}</small></span><em>Hesap</em></button>`;}
 function hsHesapHTML(){const S=hsS(),g=hsGoogle(),L=lbS();return `<h3>Hesap</h3>
   <section class="hs-p"><label class="field"><span class="field-label">Takma ad</span><input id="hsAdi" maxlength="20" autocomplete="off" value="${esc(hsAd())}"></label>
-    <label class="hs-c"><input type="checkbox" id="hsTab" ${L.on?'checked':''}><span><b>Canlı sıralamada yer al</b><small>Takma adın, kariyerindeki isim, yüzün, kulübün, yaşın ve istatistiklerin tabloda herkese görünür.</small></span></label></section>
+    <label class="hs-c"><input type="checkbox" id="hsTab" ${L.on?'checked':''}><span><b>Canlı sıralamada yer al</b><small>Takma adın, kariyerindeki isim, yüzün, yaşın, oynadığın kulüpler, sezon istatistiklerin ve kupaların herkese görünür.</small></span></label></section>
   <p class="sub-h" style="margin:14px 0 6px"><span>Kayıtların</span><span>${g?'Google hesabında':'Bu cihazda'}</span></p>
   ${g?`<p>${esc(S.eposta||'Google hesabı')}</p><p class="muted">${S.bit?'Oturumun kapandı. Kayıtların buluta gitmesi için yeniden giriş yap.':esc(hbDurumMetni())}</p><div id="hsYen" ${S.bit?'':'hidden'}>${hsGDugme('Google ile yeniden giriş yap')}</div>
      <div class="offer-btns"><button class="btn ghost sm" data-act="hsCik">Çıkış yap</button><button class="btn ghost sm" data-act="hsSil">Hesabı sil</button></div>`

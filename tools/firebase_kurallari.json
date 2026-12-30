@@ -24,6 +24,19 @@
         }
       }
     },
+    "kart": {
+      "$m": {
+        ".validate": "$m.matches(/^(oyuncu|td|yrd|scout|dr|sd|bsk|ref)$/)",
+        "$uid": {
+          ".read": true,
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['t','j'])",
+          "t": { ".validate": "newData.val() === now" },
+          "j": { ".validate": "newData.isString() && newData.val().length < 12000 && !newData.val().contains('<')" },
+          "$diger": { ".validate": false }
+        }
+      }
+    },
     "bilgi": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",

@@ -3,7 +3,7 @@
 Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yorumlar ve commit mesajları da Türkçe.
 
 ## Derle ve test et
-- `bash build.sh` → `dist/futbol-kariyeri.html` (~14,3 milyon bayt, tek dosya; v202). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
+- `bash build.sh` → `dist/futbol-kariyeri.html` (~14,4 milyon bayt, tek dosya; v203). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
 - `node tools/mac_goz.js` ve `node tools/an_goz.js`: 3B görüntünün ölçümü (aşağıda “3B maçta görünen hareket”). `tools/mac3b.js` şu an çalışmıyor (“ABM hazır olmadı”).
 - `node tools/kariyer_sim.js <profil> --sezon 2 --dk 25 [--rapor x.json]` çok sezonluk kariyer simülasyonu (maçlar klasik motorla görüntüsüz); son satır SIM_OK.
 - `node tools/an_test.js [--n 60] [--sc f_ceza,…] [--oz 70] [--sut 0.75] [--file eski.html]` futbolcu anlarını (pozisyon modu) bir bota oynatır: sonuç dağılımı, şut/kurtarış oranları, top ışınlanması; `--fizik` top fiziği sınamaları; `--akis [--hz 90] [--ciz]` ekranda çizilen konumları kare kare ölçer (titreme, iç içe geçme, ani dönüş; `--n 3` ile ~12 sn). Fizik ya da yapay zekâ değişince eski derlemeyle karşılaştır. Son satır ANTEST_OK (~20 sn).
@@ -80,6 +80,12 @@ Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yoru
 - `240_v202_tirmanis.js`: `G.tir` = {lig düzeyi: [kulüp, sezon, yaş, lig]}; Kariyerim'de “Tırmanış”, yeni basamakta gelen kutusu haberi.
 - Aynı parçada: iş değiştirince yaş ilerler (`mgrSign`/`staffSign`), lisans kursu açılınca haber gelir, futbolcu sezon içinde en çok bir kez kulüp değiştirir (`G.tasY`).
 - `smoke.js` ve `kariyer_sim.js` artık alttan başlar; `--ust` Süper Lig başlangıcını sınar.
+
+## Canlı sıralamada oyuncu profili (v203)
+- `241_v203_oyuncu_karti.js`: satıra dokununca kulüpler, sezonlar (maç, gol, asist, ortalama reyting), kupalar, transferler ve değer geçmişi. Kart tablo satırından ayrı saklanır, yalnız dokununca indirilir: Firebase `kart/<meslek>/<uid>` = {t, j: JSON metni, <12000 karakter}, MQTT `adofk1/kart1/<meslek>/<kimlik>` (satırla aynı imza). Alan eklenirse hem `oyYap` hem `oyGecerli` değişir; gelen metin `oyAd` + `esc` dışında ekrana yazılmaz.
+- Tabloda hangi kariyer duruyorsa kart da onundur (`fk_kart_v1`, `oyYay`). Tablodan çıkınca ve hesap silinince kart da silinir.
+- Geçmişe yeni yazılanlar: `h.kp` (kupa maçları), `h.gb` (yöneticinin G,B,M,gol sayıları), `h.sr` (sıra), `h.no` (hakem notu), görevden sezon içinde ayrılınca kayıt; `G.ktx` kendi transferleri. Eski kayıtlarda bunlar yoktur, uydurma.
+- `.tmk` içindeki adlar oyundaki oyuncu/kulüp sayfalarına bağlanmaz (gerçek futbolcuyla aynı adı alan kullanıcılar için).
 
 ## Görünüm: tek 3B motor (v199)
 - Kullanıcı isteği: elle çizilmiş/afiş görünümü ve heykel modeller beğenilmedi, kaldırıldı; geri getirme. Bütün meslekler ve futbolcu anları aynı motoru (`engine_4.js`, `Ado3D`) kullanır. Benzer oyunlardan ayrışma sürer: dört renkli düğmeli standart düzene dönme.
