@@ -3,7 +3,7 @@
 Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yorumlar ve commit mesajları da Türkçe.
 
 ## Derle ve test et
-- `bash build.sh` → `dist/futbol-kariyeri.html` (~14,3 milyon bayt, tek dosya; v200). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
+- `bash build.sh` → `dist/futbol-kariyeri.html` (~14,3 milyon bayt, tek dosya; v201). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
 - `node tools/mac_goz.js` ve `node tools/an_goz.js`: 3B görüntünün ölçümü (aşağıda “3B maçta görünen hareket”). `tools/mac3b.js` şu an çalışmıyor (“ABM hazır olmadı”).
 - `node tools/kariyer_sim.js <profil> --sezon 2 --dk 25 [--rapor x.json]` çok sezonluk kariyer simülasyonu (maçlar klasik motorla görüntüsüz); son satır SIM_OK.
 - `node tools/an_test.js [--n 60] [--sc f_ceza,…] [--oz 70] [--sut 0.75] [--file eski.html]` futbolcu anlarını (pozisyon modu) bir bota oynatır: sonuç dağılımı, şut/kurtarış oranları, top ışınlanması; `--fizik` top fiziği sınamaları; `--akis [--hz 90] [--ciz]` ekranda çizilen konumları kare kare ölçer (titreme, iç içe geçme, ani dönüş; `--n 3` ile ~12 sn). Fizik ya da yapay zekâ değişince eski derlemeyle karşılaştır. Son satır ANTEST_OK (~20 sn).
@@ -62,9 +62,18 @@ Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yoru
 
 ## Meslek puanı ve canlı sıralama (v200)
 - `236_v200_meslek_puani.js`: `PN_M` her mesleğin ölçüsü (futbolcu piyasa değeri; TD ve yardımcı resmî maç başına puan; gözlemci keşif değeri; doktor tedavi başarısı; SD ve başkan kazandırılan değer; hakem not ortalaması). Sayaçlar `G.pn`'de, `pnTik` `save` ve `newSeason` öncesi çalışır; sonucu `pnPuan()` verir. Yalnız oyunda oluşan kayıtlardan hesapla. Tabloya giriş: 10 maç/vaka, gözlemcide 1 keşif.
-- `237_v200_canli_siralama.js`: oda sisteminin (194) açık MQTT sunucularında saklanan, cihaz anahtarıyla (ECDSA) imzalı kayıtlar: `adofk1/lider1/<meslek>/<kimlik>`. Oyuncu “Katıl” demeden hiçbir şey gönderme; e-posta gibi kişisel bilgi ekleme. Gelen her alan `lbGecerli`'de denetlenir, ekrana `esc` ile yazılır. Kayıt biçimi değişirse konu adındaki sürümü artır. Puan oyuncunun cihazında hesaplandığı için hile tümüyle önlenemez; bunun için gerçek sunucu gerekir.
+- `237_v200_canli_siralama.js`: oda sisteminin (194) açık MQTT sunucularında saklanan, cihaz anahtarıyla (ECDSA) imzalı kayıtlar: `adofk1/lider1/<meslek>/<kimlik>`. Oyuncu giriş ekranında takma adını onaylamadan hiçbir şey gönderme; e-posta gibi kişisel bilgi ekleme. Gelen her alan `lbGecerli`'de denetlenir, ekrana `esc` ile yazılır. Kayıt biçimi değişirse konu adındaki sürümü artır. Puan oyuncunun cihazında hesaplandığı için hile tümüyle önlenemez; bunun için gerçek sunucu gerekir.
 - Stil sınıfları `lid-` ile başlar (`lb-` başka yerde kullanılıyor). Sınama: `node tools/siralama_test.js [resim klasörü]` → SIRATEST_OK.
 - Kariyer sihirbazı her seçimde baştan çizilir; aynı adımda kaydırma konumunu 236'nın başındaki `showStart` sarmalı korur.
+
+## Hesap, bulut kayıt, ortak sunucu (v201)
+- Arkadaşla oynama (oda, 194/213/215/219/221/222) kullanıcı isteğiyle şimdilik kapalı: `MP_ACIK=false` (194). Kodu silme; açmadan yeni giriş noktası ekleme.
+- `238_v201_hesap.js`: giriş ekranı (`W.step` 'giris' → 'ad' → 'list'), misafir ya da Google; durum `fk_hesap_v1` (`hsS()`). Sunucu Firebase, REST ile (Google penceresi için SDK yalnız gerektiğinde gstatic'ten). **`HS_AYAR` boşken Google düğmesi kapalıdır ve sıralama eski MQTT sunucularını kullanır; doluysa MQTT hiç kullanılmaz** (237'de `ft…`: `tablo/<meslek>/<uid>`, ilk 100 kayıt EventSource ile canlı).
+- Sunucuyu kurmak (kullanıcı yapar): Firebase projesi → Authentication'da Google ve Anonim açık, yetkili alan adı `adnanerdem2000-sudo.github.io` → Realtime Database → kurallar `tools/firebase_kurallari.json` → web uygulaması ayarı (apiKey, authDomain, databaseURL, projectId) `HS_AYAR` satırına. Bu değerler gizli değildir; hizmet hesabı anahtarı depoya konmaz. Kayıt alanı eklenirse kuralları da güncelle.
+- `239_v201_bulut_kayit.js`: Google hesabında kariyerler `bilgi/` (özet+sürüm) ve `kayit/` altında. Sürüm kuralı sunucudadır; iki cihaz ayrı ilerlediyse `hbSor` sorar, hiçbir kayıt sormadan ezilmez.
+- Android'de Google girişi tarayıcıda `pages/giris.html` ile yapılır, sonuç uygulamanın geçici anahtarıyla şifreli `futbolkariyeri://giris` adresiyle döner (`FKNative.girisAc/girisAl`); bunun için v201 ya da sonrası APK gerekir. `pages_yayinla.sh` ayarı sayfaya kopyalar.
+- “Genel” tablo başarı puanıdır (`pnGenel`, 236); hazır başlangıçların verdiği maç/goller `G.pn.b0` ile düşülür.
+- Sınama: `node tools/hesap_test.js` → HESAPTEST_OK (önce Firebase öykünücüsü; komut dosyanın başında).
 
 ## Görünüm: tek 3B motor (v199)
 - Kullanıcı isteği: elle çizilmiş/afiş görünümü ve heykel modeller beğenilmedi, kaldırıldı; geri getirme. Bütün meslekler ve futbolcu anları aynı motoru (`engine_4.js`, `Ado3D`) kullanır. Benzer oyunlardan ayrışma sürer: dört renkli düğmeli standart düzene dönme.

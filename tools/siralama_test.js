@@ -16,7 +16,7 @@ const {chromium}=PW,S=process.argv[2]||os.tmpdir(),A=ARACI(9701),B=ARACI(9702);
 const P={oyuncu:{prof:'oyuncu',age:24,lvl:'orta',lg:'sl',club:'galatasaray'},td:{prof:'td',age:40,lvl:'orta',lg:'sl',club:'samsunspor'}};
 (async()=>{const b=await chromium.launch();const errs=[];
 const ac=async(vp,br)=>{const c=await b.newContext({viewport:vp,deviceScaleFactor:2});await c.route(u=>!/^(file|data|blob|about):/.test(u.protocol),r=>r.abort());const p=await c.newPage();p.on('pageerror',e=>errs.push(e.stack.slice(0,300)));p.on('console',m=>{if(m.type()==='warning'&&/sıralama|puan|sihirbaz/.test(m.text()))errs.push(m.text())});
- await p.goto('file://'+path.resolve(__dirname,'../dist/futbol-kariyeri.html'));await p.waitForTimeout(900);await p.evaluate(br=>{MQB.length=0;for(const u of br)MQB.push({n:u,u})},br);return p};
+ await p.goto('file://'+path.resolve(__dirname,'../dist/futbol-kariyeri.html'));await p.waitForTimeout(900);await p.evaluate(br=>{HS.a.apiKey='';hsEk({tur:'misafir',tamam:1});W.step='list';showStart();MQB.length=0;for(const u of br)MQB.push({n:u,u})},br);return p};
 const kar=(p,w,fn,ln,look)=>p.evaluate(([w,fn,ln,look])=>{G=null;Object.assign(W,{fn,ln},w);Object.assign(W.look,look||{});wizGo();closeModal();},[w,fn,ln,look]);
 /* 1) kaydırma */
 const p=await ac({width:390,height:844},['ws://127.0.0.1:9701','ws://127.0.0.1:9702']);
@@ -29,11 +29,11 @@ await p.evaluate(()=>{W.step='list';showStart()});console.log('girişte düğme'
 /* 2) katılım */
 await kar(p,P.oyuncu,'Deneme','Bir');console.log('katılmadan ileti',A.R.size);
 await p.evaluate(()=>{TAB='lider';render()});await p.waitForTimeout(3200);await p.screenshot({path:S+'/l2.png'});
-await p.evaluate(()=>{G.totals.apps=12;G.totals.goals=7;render()});await p.click("[data-act=lbKat]");await p.waitForTimeout(1500);console.log('A',A.R.size,'B',B.R.size,[...A.R.values()].map(x=>x.length+' bayt'),[...A.R.keys()]);
+await p.evaluate(()=>{G.pn.b0=[0,0,0];G.totals.apps=12;G.totals.goals=7;LB.gor="oyuncu";render()});await p.click("[data-act=lbKat]");await p.waitForTimeout(1500);console.log('A',A.R.size,'B',B.R.size,[...A.R.values()].map(x=>x.length+' bayt'),[...A.R.keys()]);
 /* sahte tablo: başka oyuncular */
 const L=[['Onur K.','fenerbahce',29,41e6,[212,96,40,3]],['kartal07','besiktas',22,18.5e6,[90,41,12,1]],['Mert A.','trabzonspor',19,2.4e6,[31,9,4,0]],['uzunbirtakmaadyazdim24','konyaspor',33,9e5,[301,55,80,2]]];
 for(let i=0;i<L.length;i++){const q=await ac({width:390,height:844},['ws://127.0.0.1:9701']);await kar(q,P.oyuncu,'X','Yy',{sk:['#f6d6bd','#8c5a39','#e2b088','#c08559'][i],hs:['side','fade','curly','buzz'][i],bd:[null,'full',null,'stub'][i]});
- await q.evaluate(async([n,c,a,s,x])=>{G.club=c;G.p.age=a;const S=lbS();S.on=1;S.ad=n;lbYaz(S);await lbGonder('oyuncu',Object.assign(lbGovde(S,{p:'oyuncu',v:s,x})))},L[i]);await q.waitForTimeout(700);
+ await q.evaluate(async([n,c,a,s,x])=>{G.club=c;G.p.age=a;const S=lbS();S.on=1;S.ad=n;lbYaz(S);G.p.name=n;await lbGonder('oyuncu',lbGovde(S,{p:'oyuncu',v:s,x}))},L[i]);await q.waitForTimeout(700);
  if(i===3){/* 3) kötü niyet: başkasının konusuna yazma, imza bozma, HTML */
   const r=await q.evaluate(async(kurban)=>{const o={v:1,p:'oyuncu',t:Date.now()+5000,n:'<img src=x onerror=alert(1)>',s:3e8,x:[1,1,1,1],c:'__proto__',a:20,m:'',e:0,l:{sk:'x"><script>',hs:'zz'}};const u=await lbImza(o);for(const c of LB.cons)lbKonu(c,'adofk1/lider1/oyuncu/'+kurban,u);const j=JSON.parse(mpTD.decode(u));j.b=j.b.replace('300000000','399999999');for(const c of LB.cons){lbKonu(c,'adofk1/lider1/oyuncu/'+lbS().id,mpTE.encode(JSON.stringify(j)));lbKonu(c,'adofk1/lider1/oyuncu/zz',u);lbKonu(c,'adofk1/lider1/__proto__/'+lbS().id,u)}return u.length},[...A.R.keys()][0].split('/').pop());console.log('sahte gönderildi',r)}
  if(i<3)await q.context().close();else{await q.waitForTimeout(500);await q.context().close()}}
@@ -46,9 +46,9 @@ await p.evaluate(()=>{LB.son=0;const o=marketValue;marketValue=()=>25e6;save()})
 console.log('mağaza kutusu',await p.evaluate(()=>['life','zaman','lider'].map(t=>{TAB=t;render();return !!document.querySelector('.mgz-gir')})));await kar(p,P.td,'Deneme','İki');await p.evaluate(()=>{TAB='career';render()});await p.waitForTimeout(300);await p.screenshot({path:S+'/l4.png'});
 for(let i=0;i<14;i++)await p.evaluate(()=>{const f=ourFixture();while(dayType(G.s.day)!=='mac'){G.s.day++}mgrPlay(true);closeModal();});
 console.log('td',await p.evaluate(()=>[JSON.stringify(pnPuan()),JSON.stringify(G.m.st),JSON.stringify(G.pn)]));
-await p.evaluate(()=>{LB.gor=null;TAB='career';render()});await p.waitForTimeout(300);await p.screenshot({path:S+'/l4.png'});
-await p.evaluate(()=>{LB.son=0;save();TAB='lider';render()});await p.waitForTimeout(6000);console.log('td tablosu',await p.evaluate(()=>[LB.gor,lbListe('td').map(e=>[e.n,e.s])]));
-await p.evaluate(()=>ACTX.lbDuzen());await p.click('[data-act=lbCik]');await p.waitForTimeout(1500);console.log('çıkınca',await p.evaluate(()=>[lbListe('td').length,lbSiram('oyuncu')]),[...A.R.values()].filter(x=>/\\"d\\":1/.test(x)).length);
+await p.evaluate(()=>{LB.gor='td';TAB='career';render()});await p.waitForTimeout(300);await p.screenshot({path:S+'/l4.png'});
+await p.evaluate(()=>{LB.son=0;save();TAB='lider';render()});await p.waitForFunction(()=>lbListe('td').length,null,{timeout:20000}).catch(()=>{});console.log('td tablosu',await p.evaluate(()=>[LB.gor,lbListe('td').map(e=>[e.n,e.s])]));
+await p.evaluate(()=>0);await p.evaluate(()=>lbCikis(lbS()));await p.waitForTimeout(1500);console.log('çıkınca',await p.evaluate(()=>[lbListe('td').length,lbSiram('oyuncu')]),[...A.R.values()].filter(x=>/\\"d\\":1/.test(x)).length);
 await p.evaluate(()=>{TAB='hub';render()});await p.waitForTimeout(12500);console.log('bağlantı kapandı',await p.evaluate(()=>LB.cons.length),A.C.size);
 /* geniş + giriş */
 const w=await ac({width:1280,height:800},['ws://127.0.0.1:9701']);await w.evaluate(()=>{W.step='lider';showStart()});await w.waitForTimeout(2500);await w.screenshot({path:S+'/l5.png'});

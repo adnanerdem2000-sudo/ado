@@ -1,0 +1,60 @@
+{
+  "rules": {
+    "tablo": {
+      "$m": {
+        ".read": true,
+        ".indexOn": "s",
+        ".validate": "$m.matches(/^(genel|oyuncu|td|yrd|scout|dr|sd|bsk|ref)$/)",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['v','p','t','n','s','x','a']) && newData.child('p').val() === $m && (!data.exists() || now - data.child('t').val() > 3000)",
+          "v": { ".validate": "newData.val() === 1" },
+          "p": { ".validate": "newData.isString()" },
+          "g": { ".validate": "newData.isString() && newData.val().length < 10" },
+          "t": { ".validate": "newData.val() === now" },
+          "n": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 32 && !newData.val().contains('<')" },
+          "k": { ".validate": "newData.isString() && newData.val().length <= 24 && !newData.val().contains('<')" },
+          "s": { ".validate": "newData.isNumber() && newData.val() >= -5000000000 && newData.val() <= ($m === 'td' || $m === 'yrd' ? 3 : $m === 'ref' ? 10 : $m === 'dr' ? 100 : $m === 'genel' ? 1000000 : $m === 'oyuncu' ? 400000000 : 20000000000)" },
+          "x": { "$i": { ".validate": "$i.matches(/^[0-3]$/) && newData.isNumber() && newData.val() >= 0 && newData.val() < 100000" } },
+          "c": { ".validate": "newData.isString() && newData.val().length < 60" },
+          "a": { ".validate": "newData.isNumber() && newData.val() >= 10 && newData.val() <= 90" },
+          "m": { ".validate": "newData.isString() && newData.val().length <= 4" },
+          "e": { ".validate": "newData.isNumber()" },
+          "l": { "$f": { ".validate": "$f.matches(/^(sk|hc|hs|bd)$/) && newData.isString() && newData.val().length < 12" } },
+          "$diger": { ".validate": false }
+        }
+      }
+    },
+    "bilgi": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !newData.exists()",
+        "$k": {
+          ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (data.exists() ? newData.child('o').val() === data.child('r').val() : true))",
+          ".validate": "$k.length < 40 && newData.hasChildren(['r','o','t','ad','m','y','a','b']) && newData.child('r').isNumber() && newData.child('r').val() > newData.child('o').val() && newData.child('t').isNumber() && newData.child('ad').isString() && newData.child('ad').val().length < 40 && newData.child('m').isString() && newData.child('m').val().length < 10",
+          "$f": { ".validate": "$f.matches(/^(r|o|t|ad|m|k|y|a|n|b)$/) && (newData.isNumber() || (newData.isString() && newData.val().length < 60))" }
+        }
+      }
+    },
+    "kayit": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !newData.exists()",
+        "$k": {
+          ".write": "auth != null && auth.uid === $uid && (!newData.exists() || newData.parent().parent().parent().child('bilgi').child($uid).child($k).child('r').val() !== root.child('bilgi').child($uid).child($k).child('r').val())",
+          ".validate": "$k.length < 40 && newData.isString() && newData.val().length < 3000000"
+        }
+      }
+    },
+    "profil": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['ad','on'])",
+        "ad": { ".validate": "newData.isString() && newData.val().length <= 24" },
+        "on": { ".validate": "newData.isBoolean()" },
+        "$diger": { ".validate": false }
+      }
+    }
+  }
+}

@@ -21,7 +21,9 @@ function mpH53(s,seed){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<s
   h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
   return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0');}
 function mpLink(code){let b=MP_PAGE;try{if(/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent|appassets\.androidplatform/.test(location.host))b=location.origin+location.pathname;}catch(e){}return b+'#oda='+code;}
-const mpOn=()=>!!(G&&G.mp&&G.mp.on&&G.mp.code);
+/* v201: arkadaşla oynama şimdilik kapalı (kullanıcı isteği). true yapılınca her şey geri gelir; odadaki eski kariyerler tek oyunculu sürer */
+const MP_ACIK=false;
+const mpOn=()=>!!(MP_ACIK&&G&&G.mp&&G.mp.on&&G.mp.code);
 const mpPid=()=>G&&G.mp?G.mp.pid:MP.tmpPid;
 function mpEpoch(){try{return Math.floor(today().getTime()/864e5);}catch(e){return 0;}}
 function mpDateTxt(e){try{return fmtDate(new Date(e*864e5),true);}catch(x){return '';}}
@@ -167,7 +169,7 @@ if(typeof v165Loop==='function'){v165Loop=(old=>function(){try{if(!HOL5.on)MP.ho
     if(HOL5.on&&!HOL5.cancel&&mpPartnerExists()&&!mpStep()){if(!MP.ready)mpWant('tatil',null,Math.max(mpEpoch()+1,Math.floor((HOL5.tgt||0)/864e5)));
       mpUI();setTimeout(v165Loop,400);return;}}catch(e){}return old.apply(this,arguments);})(v165Loop);}
 /* aynı takımda oynanamaz (futbolcu ve teknik direktör) */
-function mpPeerInfo(){return (G&&G.mp&&G.mp.on&&G.mp.peer)||W.mpJoin||null;}
+function mpPeerInfo(){if(!MP_ACIK)return null;return (G&&G.mp&&G.mp.on&&G.mp.peer)||W.mpJoin||null;}
 function mpClubBlocked(id){try{const P=mpPeerInfo();if(!P||!id||!P.club)return false;const pr=(G&&G.prof)||W.prof;if(!['oyuncu','td'].includes(pr))return false;return P.club===id&&P.prof===pr;}catch(e){return false;}}
 const MP_BLK='Bu kulüpte arkadaşın var: çevrimiçi kariyerde aynı takımda olamazsınız.';
 acceptOffer=(old=>function(o){if(o&&mpClubBlocked(o.club)){toast(MP_BLK);return;}return old.apply(this,arguments);})(acceptOffer);
@@ -183,7 +185,7 @@ W.mpHost=false;W.mpCode=null;
 ACTX.mpHostTog=el=>{W.mpHost=!!el.checked;if(W.mpHost&&!W.mpCode)W.mpCode=mpNewCode();showStart();};
 function mpWizBox(){if(MP.join&&W.mpJoin)return `<div class="mp-wz mp-wz-j"><b>🌐 Odaya katılıyorsun · ${esc(W.mpJoin.code)}</b><small>Oda kurucusu: ${esc(W.mpJoin.n||'')} · ${esc(mpProfN(W.mpJoin.prof))}${W.mpJoin.cn?' · '+esc(W.mpJoin.cn):''}. Aynı mesleği seçmelisin${['oyuncu','td'].includes(W.mpJoin.prof)?'; aynı kulüpte olamazsınız':''}.</small><button class="btn ghost sm" data-act="mpJoinCancel">Vazgeç</button></div>`;
   return `<label class="mp-wz"><input type="checkbox" data-act="mpHostTog" ${W.mpHost?'checked':''}><span><b>🌐 Çevrimiçi: arkadaşınla oyna</b><small>${W.mpHost?`Oda kodun: <code>${esc(W.mpCode||'')}</code> — kariyer başlayınca oda kurulur, kodu ya da bağlantıyı arkadaşına gönderirsin.`:'İşaretlersen oda kodu üretilir ve oda kurulur. İşaretlemezsen her zamanki gibi tek oynarsın.'}</small></span></label>`;}
-showStart=(old=>function(){const r=old.apply(this,arguments);try{const st=$('#start');if(!st)return r;
+showStart=(old=>function(){const r=old.apply(this,arguments);if(!MP_ACIK)return r;try{const st=$('#start');if(!st)return r;
     if(W.step==='list'){const b=st.querySelector('[data-act=wz][data-k=prof]');if(b&&!st.querySelector('[data-act=mpJoinOpen]'))b.insertAdjacentHTML('afterend',`<button class="btn mp-joinb" data-act="mpJoinOpen">🌐 Arkadaşının odasına katıl<small>Oda kodu ya da davet bağlantısıyla</small></button>`);}
     if(W.step!=='list'&&W.mpJoin&&st.querySelector('[data-act=wzProf]')){W.prof=W.mpJoin.prof;st.querySelectorAll('[data-act=wzProf]').forEach(x=>{if(x.dataset.k!==W.mpJoin.prof){x.disabled=true;x.classList.add('mp-off');x.title='Odadaki arkadaşınla aynı meslek olmalı';}else x.classList.add('on');});}
     const P=W.mpJoin;if(P&&P.club&&['oyuncu','td'].includes(P.prof)){const o=st.querySelector('#wzCl option[value="'+P.club+'"]');if(o){o.disabled=true;o.textContent+=' (arkadaşın)';}}
@@ -265,7 +267,7 @@ function mpCopyOld(v){try{const t=document.createElement('textarea');t.value=v;d
 ACTX.mpShare=()=>{try{navigator.share({title:'Futbol Kariyeri · oda '+G.mp.code,text:`Futbol Kariyeri'nde odama katıl! Oda kodu: ${G.mp.code}`,url:mpLink(G.mp.code)}).catch(()=>{});}catch(e){}};
 ACTX.mpOff=()=>{if(!mpOn())return;G.mp.on=false;save();mpStop();closeModal();toast('Çevrimiçi kapalı: tek oyuncu. Ayarlar’dan yeniden açabilirsin.');try{render();}catch(e){}};
 /* Ayarlar: çevrimiçi aç/kapat (mevcut kariyer için oda kur) */
-openSettings=(old=>function(){const r=old.apply(this,arguments);try{const mc=$('#modalCard');if(!mc||!G||mc.querySelector('.mp-set'))return r;const on=mpOn();
+openSettings=(old=>function(){const r=old.apply(this,arguments);if(!MP_ACIK)return r;try{const mc=$('#modalCard');if(!mc||!G||mc.querySelector('.mp-set'))return r;const on=mpOn();
     const h=`<div class="mp-set"><p class="sub-h" style="margin:14px 0 6px"><span>🌐 Çevrimiçi oda</span></p><label class="hurt" style="margin:0 0 6px"><input type="checkbox" data-act="mpSetTog" ${on?'checked':''}> Çevrimiçi (arkadaşınla aynı dünyada oyna)</label>
       <small class="muted">${on?`Oda kodu <b>${esc(G.mp.code)}</b> · <a href="#" data-act="mpPanel">odayı aç</a>`:G.mp&&G.mp.code&&!G.mp.full?`Kapalı. Açarsan eski odan (<b>${esc(G.mp.code)}</b>) yeniden açılır.`:'Kapalı: tek oyuncu. Açarsan bu kariyer için oda kodu üretilir ve oda kurulur.'}</small></div>`;
     const tgt=mc.querySelector('.rn');if(tgt&&tgt.previousElementSibling)tgt.previousElementSibling.insertAdjacentHTML('beforebegin',h);else{const ob=mc.querySelector('.offer-btns');if(ob)ob.insertAdjacentHTML('beforebegin',h);else mc.insertAdjacentHTML('beforeend',h);}}catch(e){}return r;})(openSettings);
@@ -273,7 +275,7 @@ ACTX.mpSetTog=el=>{if(!G)return;if(el.checked){if(!G.mp||G.mp.full||!G.mp.code)G
   else{G.mp.on=false;save();mpStop();closeModal();render();toast('Çevrimiçi kapalı: tek oyuncu');}};
 /* davet bağlantısı: #oda=KOD */
 function mpHashCode(){try{const m=/[#&?]oda=([A-Za-z0-9]{6})/.exec(location.hash||'')||/[?&]oda=([A-Za-z0-9]{6})/.exec(location.search||'');return m?mpNorm(m[1]):null;}catch(e){return null;}}
-setTimeout(()=>{try{const c=mpHashCode();if(!c)return;try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+setTimeout(()=>{try{const c=MP_ACIK&&mpHashCode();if(!c)return;try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
     if(G&&G.mp&&G.mp.code===c){G.mp.on=true;save();mpEnsure();render();return;}
     if(G){save();G=null;W.step='list';render();}ACTX.mpJoinOpen({dataset:{code:c}});setTimeout(()=>ACTX.mpJoinGo(),80);}catch(e){console.warn('oda bağlantı',e);}},600);
 /* açılışta kayıtlı kariyer odadaysa bağlan */

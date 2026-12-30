@@ -28,7 +28,7 @@ mpUI=(old=>function(){const r=old.apply(this,arguments);try{v178Izle();
     v178Dugme();if(V178.pop)v178PopCiz();}catch(e){}return r;})(mpUI);
 /* ---------- üst çubuk: Oda düğmesi ---------- */
 function v178Cevrimici(){if(!G||!G.mp||!mpOn())return 0;return (mpConnected()>0?1:0)+(mpPartnerExists()&&mpPeerLive()?1:0);}
-function v178Dugme(){try{if(!G||G.phase==='retired')return;const meta=$('#top .top-meta');if(!meta)return;let b=meta.querySelector('.mp-pill');
+function v178Dugme(){if(!MP_ACIK)return;try{if(!G||G.phase==='retired')return;const meta=$('#top .top-meta');if(!meta)return;let b=meta.querySelector('.mp-pill');
     if(!b){meta.insertAdjacentHTML('afterbegin','<button class="mp-pill mp-off" data-act="v178Oda"></button>');b=meta.querySelector('.mp-pill');}
     if(b.dataset.act!=='v178Oda')b.dataset.act='v178Oda';
     const on=mpOn(),n=v178Cevrimici(),s=mpStatus();if(!b.classList.contains('mp-'+s.c))b.className='mp-pill mp-'+s.c;b.classList.add('v178-oda');

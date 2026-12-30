@@ -55,10 +55,14 @@ public class OyunActivity extends Activity {
     private boolean tamEkran;
     private static int cokme;
     private static long sonCokme;
+    /** Tarayıcıdaki Google girişinden dönen (oyunun anahtarıyla şifreli) sonuç; oyun okuyunca silinir. */
+    private static volatile String girisSonucu;
+    private static final String GIRIS_SAYFASI = "https://adnanerdem2000-sudo.github.io/ado/giris.html#";
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        if (b == null) girisOku(getIntent());
         surum = new Surum(this);
         kap = new FrameLayout(this);
         kap.setBackgroundColor(getColor(R.color.zemin));
@@ -68,6 +72,19 @@ public class OyunActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33)
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::geri);
         surum.denetle(false, this::guncellemeBildir);
+    }
+
+    private boolean girisOku(Intent i) {
+        Uri u = i == null ? null : i.getData();
+        if (u == null || !"futbolkariyeri".equals(u.getScheme()) || !"giris".equals(u.getHost())) return false;
+        girisSonucu = u.toString();
+        return true;
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        if (girisOku(i)) js("window.fkGirisDonus&&fkGirisDonus()");
     }
 
     /** Durum çubuğu, çentik ve klavye: sayfa bunların altında kalmaz (Android 11+; eskilerde sistem yapar). */
@@ -217,6 +234,17 @@ public class OyunActivity extends Activity {
         }
 
         @JavascriptInterface public void tamEkran(boolean on) { runOnUiThread(() -> cubuklar(on)); }
+
+        /** Google girişi telefonun tarayıcısında yapılır (Google, uygulama içi sayfada izin vermez). Yalnız oyunun kendi giriş sayfası açılır. */
+        @JavascriptInterface public void girisAc(String adres) {
+            if (adres == null || !adres.startsWith(GIRIS_SAYFASI)) return;
+            runOnUiThread(() -> {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(adres)).addCategory(Intent.CATEGORY_BROWSABLE)); }
+                catch (Exception e) { js("toast('Tarayıcı açılamadı')"); }
+            });
+        }
+
+        @JavascriptInterface public String girisAl() { String g = girisSonucu; girisSonucu = null; return g == null ? "" : g; }
 
         @JavascriptInterface public void guncelle() { surum.denetle(true, OyunActivity.this::guncellemeBildir); }
     }
