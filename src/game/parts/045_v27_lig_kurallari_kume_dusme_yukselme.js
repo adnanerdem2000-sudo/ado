@@ -27,7 +27,7 @@ newSeason=(old=>function(year){const prev=G&&G.s;lgApply();if(prev&&prev.year===
     const R=lgPromote(prev);lgApply();const yl=seasonLabel(prev.year);G.lgHist=G.lgHist||[];G.lgHist.unshift({y:yl,R:R.map(x=>({u:x.u,d:x.d,ups:x.ups,downs:x.downs,notes:x.notes}))});if(G.lgHist.length>6)G.lgHist.length=6;
     const me=G.club,my=R.find(x=>x.ups.includes(me)||x.downs.includes(me));
     for(const x of R)if(x.u===prev.league||x.d===prev.league||LEAGUES[x.u].cc===LEAGUES[prev.league].cc)msg('gundem',`${LEAGUES[x.u].short} – ${LEAGUES[x.d].short}: yükselen ve düşenler`,`Yükselen: ${x.ups.map(id=>CLUBS[id].name).join(', ')}. Düşen: ${x.downs.map(id=>CLUBS[id].name).join(', ')}.${x.notes.length?' '+x.notes.join(' · ')+'.':''}`);
-    if(my){const up=my.ups.includes(me);msg('board',up?'Şampiyonluk kutlaması: üst lige yükseldik!':'Küme düştük',up?`${myClub().name} gelecek sezon ${LEAGUES[my.u].name}'de mücadele edecek. Tebrikler!`:`${myClub().name} gelecek sezon ${LEAGUES[my.d].name}'de oynayacak. Taraftarlar büyük hayal kırıklığı içinde.`);
+    if(my){const up=my.ups.includes(me);msg('board',up?'Şampiyonluk kutlaması: üst lige yükseldik!':'Küme düştük',up?`${myClub().name} gelecek sezon ${LEAGUES[my.u].name}'de mücadele edecek. Tebrikler!`:`${myClub().name} gelecek sezon ${LEAGUES[my.d].name}'de oynayacak. Taraftarlar büyük hayal kırıklığı içinde.`);anEkle(up?'cikis':'dusme',{c:me,a:my.d,b:my.u});
       if(G.trophies&&up)G.trophies.push({year:yl,name:`${LEAGUES[my.d].short} → ${LEAGUES[my.u].short} yükselme`,club:me});if(G.m&&!G.m.shadow)G.m.conf=clamp((G.m.conf||50)+(up?18:-25),0,100);}}
   return old(year);})(newSeason);
 render=(old=>function(){try{lgApply();}catch(e){}return old();})(render);

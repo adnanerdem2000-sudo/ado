@@ -186,7 +186,7 @@ const isBsk=()=>isRole()&&G.m.role==='bsk';
 mgrMods=(old=>function(){const r=old.apply(this,arguments);try{if(isRole()&&G.m.hcMood!=null){r.u*=1+(G.m.hcMood-60)/1500;}}catch(e){}return r;})(mgrMods);
 function v155RoleDay(){const m=G.m,S=G.s,V=v155();if(!m||!m.hc)return;if(m.hcMood==null)m.hcMood=60;
   /* gelen transfer teklifi → onay kararı */
-  if(V.q.length)return;
+  if(V.q.length>=(akOn()?4:1))return;
   const b=v155Due('bid',6)?(m.bids||[]).find(x=>x.until>S.day&&!x.v155&&squadOf(G.club).some(p=>p.k===x.k)):null;
   if(b){b.v155=1;v155Mark('bid');const p=pByKey(b.k),c=CLUBS[b.club];if(p&&c){v155Push({g:m.role,k:'bid',key:b.id,bid:b.id,t:`Teklif: ${p.name}`,b:`<p><b>${esc(c.name)}</b>, ${esc(p.name)} (${p.age}, ${p.pos}) için <b>${eur(b.fee)}</b> teklif etti. Piyasa değeri ${eur(pValue(p))}.</p><p class="muted">Hoca ${esc(m.hc.n)}: ${p.ovr>=xiStr()?'“İlk 11 oyuncusu, satılmasın.”':'“Kararı sana bırakıyorum.”'}</p>`,o:[['ac','Pazarlık masasına git','Teklifi incele, karşı teklif ver'],['red','Reddet','Oyuncu kalır'],['nfs','Satılık değil ilan et','Bu sezon teklifleri kapat']]});return;}}
   if(!v155Due('role',11))return;

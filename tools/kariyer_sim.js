@@ -9,7 +9,7 @@ const pw = (() => { try { return require('playwright'); } catch (e) { return req
 const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i < 0 ? d : A[i + 1]; };
 const PROF = A[0] || 'td', SEASONS = +opt('--sezon', 2), MINS = +opt('--dk', 15), REP = opt('--rapor', null);
 const PROFILES = {
-  td: { prof: 'td', age: 40, lvl: 'orta', lg: 'sl', club: 'samsunspor' }, oyuncu: { prof: 'oyuncu', age: 12, lvl: 'sifir' },
+  td: { prof: 'td', age: 40, lvl: 'orta', lg: 'sl', club: 'samsunspor' }, oyuncu: { prof: 'oyuncu', age: 12, basYas: 12, lvl: 'sifir' },
   yrd: { prof: 'yrd', age: 32, lvl: 'orta' }, scout: { prof: 'scout', age: 30, lvl: 'orta' }, dr: { prof: 'dr', age: 34, lvl: 'orta' },
   sd: { prof: 'sd', age: 45, lvl: 'orta' }, bsk: { prof: 'bsk', age: 55, lvl: 'orta' }, ref: { prof: 'ref', age: 30, lvl: 'orta' },
 };

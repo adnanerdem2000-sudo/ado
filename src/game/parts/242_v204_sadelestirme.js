@@ -5,10 +5,11 @@
 const SD4_ILERI=new Set(['endDay','stDay','mgrAdv']);
 function sd4Ana(){if(!G||TAB!=='hub'||!G.s||G.phase!=='season')return;const v=$('#view'),b=v&&v.querySelector('.cta[data-act]:not([data-act=closeModal])');if(!b||!SD4_ILERI.has(b.dataset.act)||!document.querySelector('#top .fm-cont'))return;
   const kap=b.closest('.day-ctas')||b;kap.classList.add('sd4-yok');if(v.querySelector('.sd4-mac'))return;const g=mdLeft();
-  if(altCubuk()&&b.dataset.act!=='mgrAdv'&&g>1)kap.insertAdjacentHTML('afterend',`<button class="btn sd4-mac" data-act="mdGo">Maç gününe git<small>${g} gün</small></button>`);}
+  if(b.dataset.act!=='mgrAdv'&&akOn())kap.insertAdjacentHTML('afterend','<button class="btn sd4-mac" data-act="akGun">Yalnız bugünü bitir</button>');
+  else if(altCubuk()&&b.dataset.act!=='mgrAdv'&&g>1)kap.insertAdjacentHTML('afterend',`<button class="btn sd4-mac" data-act="mdGo">Maç gününe git<small>${g} gün</small></button>`);}
 /* DEVAM'ın altında ne yapacağı yazar */
 function sd4Ne(){try{if(!G||!G.s)return '';if(G.phase!=='season')return G.phase==='off'?'Yeni sezon':'';const t=dayType(G.s.day);if(mdStopT(t))return t==='milli'?'Milli maç':t==='kupa'?'Kupa maçı':'Maç günü';
-    return G.mode==='mgr'?'Maç gününe':'Yarına';}catch(e){return '';}}
+    return G.mode==='mgr'?'Maç gününe':akMi(1)?(isPl()&&trSceneOn(t)?'İdmana çık':'Sonraki olaya'):'Yarına';}catch(e){return '';}}
 
 /* ---------- 2) menü: aynı işi yapan sayfalar tek satır, sayfanın üstünde sekme. navHam() ayrıntılı listeyi verir ---------- */
 /* [satır adı, üyeler, sekme gösterme] — üyeler menü kimliğidir; tek üye görünüyorsa satır kendi adını taşır */

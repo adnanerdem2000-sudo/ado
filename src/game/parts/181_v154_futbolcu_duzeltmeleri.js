@@ -296,10 +296,10 @@ agPickApproacher=(old=>function(){try{const A=agWorld(),me=agMeScore(),X=agx(),m
 /* ======================================================================
    Seçmeler, sihirbaz, hızlı başlangıç
    ====================================================================== */
-tryoutEnd=(old=>function(avg,skipped){const r=old.apply(this,arguments);try{const T=G.tryout;if(!T||!T.offers||!T.offers.length)return r;const cl=leagueClubs('u14'),strs=cl.map(c=>c.str),mn=Math.min(...strs),mx=Math.max(...strs);
+tryoutEnd=(old=>function(avg,skipped){const r=old.apply(this,arguments);try{const T=G.tryout;if(!T||!T.offers||!T.offers.length)return r;const cl=leagueClubs(tryLg()),strs=cl.map(c=>c.str),mn=Math.min(...strs),mx=Math.max(...strs);
     for(const o of T.offers){const c=CLUBS[o.club];if(!c)continue;const rel=(c.str-mn)/((mx-mn)||1),m=(T.avg||0)-rel*0.7;
-      o.role=m>=0.3?'İlk 11':m>=0.05?'Altyapı':'Gelişim';o.years=rel>=0.6?3:2;
-      o.wage=Math.max(10,Math.round(LEAGUES.u14.wage*(0.7+(T.avg||0)*0.6)*(0.75+rel*0.6)*(VIS_WAGE[clubVision(c)]||1)/10)*10);}
+      o.role=m>=0.3?'İlk 11':m>=0.05?(G.p.age>=16?'Rotasyon':'Altyapı'):'Gelişim';o.years=rel>=0.6?3:2;
+      o.wage=Math.max(10,Math.round(LEAGUES[tryLg()].wage*(0.7+(T.avg||0)*0.6)*(0.75+rel*0.6)*(VIS_WAGE[clubVision(c)]||1)/10)*10);}
     save();render();}catch(e){console.warn('v154 seçme',e);}return r;})(tryoutEnd);
 signTryout=(old=>function(i){const o=G.tryout&&G.tryout.offers[i],y=o&&o.years;const r=old.apply(this,arguments);try{if(y&&G.contract)G.contract.years=y;if(G.p&&!G.p.capsBy)G.p.capsBy={};save();}catch(e){}return r;})(signTryout);
 const V154_FN=['Emre','Mert','Arda','Kerem','Yusuf','Burak','Ege','Efe','Can','Barış','Ömer','Kaan','Alper','Deniz','Eren','Onur','Furkan','Berk','Doruk','Umut','Tuna','Batuhan','Yiğit','Cenk','Sinan','Taylan','Ozan','Halil','Serkan','Oğuz'];

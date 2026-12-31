@@ -78,6 +78,8 @@ xtabs=(old=>function(){const L=old.apply(this,arguments);try{if(G&&G.s&&!L.some(
 navCats=(old=>function(){const C=old.apply(this,arguments);try{if(G&&G.s){const rk=C.find(x=>x[0]==='Rekabet');if(rk&&!rk[1].some(x=>x[0]==='bdo')){const i=rk[1].findIndex(x=>x[0]==='awards');rk[1].splice(i>=0?i+1:rk[1].length,0,['bdo','Ballon d’Or',{tab:'bdo'}]);}}}catch(e){}return C;})(navCats);
 /* ana sayfada davet bandı */
 function bdoInvite(){const all=Object.values(bdoAll()).sort((a,b)=>b.y-a.y),cur=all[0];if(!cur||cur.seen||!G||G.phase!=='off')return '';const me=cur.top.findIndex(x=>x.me);
+  /* amatör ligdeki kulübün mensubu törene davet edilmez; tören Ödüller sayfasından izlenebilir (v206) */
+  if(me<0&&!(G.mode==='mgr'&&cur.cruyff.some(x=>x.me))&&(LEAGUES[(CLUBS[G.club]||{}).league]||{}).tier<7)return '';
   return `<section class="panel bd-inv"><div class="bd-ball sm">${BDO_BALL}</div><div><b>${cur.no}. Ballon d’Or töreni · Paris</b><small>${me>=0?`Adaysın! Salonda yerini al.`:G.mode==='mgr'&&cur.cruyff.some(x=>x.me)?'Johan Cruyff Trophy için adaysın!':'Théâtre du Châtelet’den canlı yayın. Davetlisin.'}</small></div><button class="cta sm" data-act="bdoWatch" data-y="${esc(cur.season)}">🎟 Törene katıl</button></section>`;}
 viewHub=(old=>function(){const h=old.apply(this,arguments);try{const b=bdoInvite();if(b)return b+h;}catch(e){}return h;})(viewHub);
 

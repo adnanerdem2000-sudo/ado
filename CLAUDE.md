@@ -3,7 +3,7 @@
 Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yorumlar ve commit mesajları da Türkçe.
 
 ## Derle ve test et
-- `bash build.sh` → `dist/futbol-kariyeri.html` (~14,4 milyon bayt, tek dosya; v205). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
+- `bash build.sh` → `dist/futbol-kariyeri.html` (~14,4 milyon bayt, tek dosya; v206). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
 - `node tools/mac_goz.js` ve `node tools/an_goz.js`: 3B görüntünün ölçümü (aşağıda “3B maçta görünen hareket”). `tools/mac3b.js` şu an çalışmıyor (“ABM hazır olmadı”).
 - `node tools/kariyer_sim.js <profil> --sezon 2 --dk 25 [--rapor x.json]` çok sezonluk kariyer simülasyonu (maçlar klasik motorla görüntüsüz); son satır SIM_OK.
 - `node tools/an_test.js [--n 60] [--sc f_ceza,…] [--oz 70] [--sut 0.75] [--file eski.html]` futbolcu anlarını (pozisyon modu) bir bota oynatır: sonuç dağılımı, şut/kurtarış oranları, top ışınlanması; `--fizik` top fiziği sınamaları; `--akis [--hz 90] [--ciz]` ekranda çizilen konumları kare kare ölçer (titreme, iç içe geçme, ani dönüş; `--n 3` ile ~12 sn). Fizik ya da yapay zekâ değişince eski derlemeyle karşılaştır. Son satır ANTEST_OK (~20 sn).
@@ -92,6 +92,12 @@ Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yoru
 - Sezon ortasında yardımcıdan teknik direktörlüğe geçiş `hcOrta` iledir; `staffHC`/`mgrSign` doğrudan çağrılırsa yeni sezon açılır.
 - Hakemde dördüncü ağır ihlal sezon cezasıdır (`mhkSezon`, `M.sz`), men ancak ondan sonra; men edilen aynı karakterle başka mesleğe geçebilir. Yaş sınırı `yasDoldu()` (yönetici 72, personel 70, hakem 55).
 - Canlı sıralamada TD, yardımcı, hakem ve doktor değeri lig katsayısıyla çarpılır (`PN_KT`, `pnKat`; 236). Gözlemci görev raporunda bütçe aşılamaz (027 `scReport`).
+
+## Akış ve büyük anlar (v206)
+- `244_v206_akis_ve_buyuk_anlar.js`. **DEVAM sonraki olaya gider** (`akIlerle`): futbolcu, yardımcı, gözlemci, doktor, hakem. Yeni bir mesaj oyuncudan iş bekliyorsa `akMesajMi`'ye ekle, yoksa atlanır. Gün gün ilerleme `setsGet().adim='gun'` ya da `akGun` düğmesi; `mdGo`, tatil (`HOL5`) ve oda eskisi gibi tek gün yürür. Atlanan günlerin özeti `AK_OZ`.
+- Haftalık masa (başkan, SD): kararlar kuyrukta birikir, `akKarar()` cumartesi, 4 kararda ya da acil işte (`acil`, `info`, `g:'el'`) durdurur; `masaAc` hepsini tek pencerede gösterir. Yeni acil karara `acil:1` ver.
+- Sahneler: `anTara` kupa, kulüp, gol ve maç farkını `G.an` ile bulur, `anEkle(tip,{…})` sıraya koyar, `anMetin` metni verir. Eski kayıtta geçmiş olaylar için sahne açılmaz. Ses `bdcSnd` ayarına uyar.
+- Futbolcu 16 (varsayılan, süper amatör A takımı; `tryLg()`) ya da 12 yaşında başlar (`W.basYas`). `kariyer_sim.js` 12 yaşı kullanır: 16 yaşta maç anlarını oyuncunun oynaması gerekir, bot bekler.
 
 ## Canlı sıralamada oyuncu profili (v203)
 - `241_v203_oyuncu_karti.js`: satıra dokununca kulüpler, sezonlar (maç, gol, asist, ortalama reyting), kupalar, transferler ve değer geçmişi. Kart tablo satırından ayrı saklanır, yalnız dokununca indirilir: Firebase `kart/<meslek>/<uid>` = {t, j: JSON metni, <12000 karakter}, MQTT `adofk1/kart1/<meslek>/<kimlik>` (satırla aynı imza). Alan eklenirse hem `oyYap` hem `oyGecerli` değişir; gelen metin `oyAd` + `esc` dışında ekrana yazılmaz.

@@ -34,16 +34,16 @@ function trEnd(skipped){const t=TR.t,kind=TR.kind,sc=TR.sc,avg=sc.length?sc.redu
   openModal(`<h3>İdman bitti</h3><div class="res-rate"><b class="${gr[1]}">${Math.round(perf*100)}</b><div><span>${DT[t].n}</span><div>${gr[0]}</div></div></div>${gains.length?`<ul class="notes">${gains.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<button class="cta" data-act="closeModal">Tamam</button>`);}
 
 /* Seçmeler: performansa göre U14 kulüpleri teklif yapar */
-function tryoutEnd(avg,skipped){const cl=leagueClubs('u14').sort((a,b)=>b.str-a.str),n=avg>=0.66?3:avg>=0.38?2:1;
+function tryoutEnd(avg,skipped){const cl=leagueClubs(tryLg()).sort((a,b)=>b.str-a.str),n=avg>=0.66?3:avg>=0.38?2:1;
   const start=avg>=0.66?0:avg>=0.38?Math.floor(cl.length*0.25):Math.floor(cl.length*0.55);
   const pool=shuffle(cl.slice(start,start+n+2)).slice(0,n).sort((a,b)=>b.str-a.str);
-  const offers=pool.map((c,i)=>({club:c.id,role:avg>=0.7&&i>0?'İlk 11':avg>=0.45?'Altyapı':'Gelişim',wage:Math.round(LEAGUES.u14.wage*(0.8+avg*0.6)*(VIS_WAGE[clubVision(c)]||1)/10)*10}));
+  const offers=pool.map((c,i)=>({club:c.id,role:avg>=0.7&&i>0?'İlk 11':avg>=0.45?(G.p.age>=16?'Rotasyon':'Altyapı'):'Gelişim',wage:Math.round(LEAGUES[tryLg()].wage*(0.8+avg*0.6)*(VIS_WAGE[clubVision(c)]||1)/10)*10}));
   G.tryout={avg,offers,skipped:!!skipped};save();render();window.scrollTo(0,0);}
 function signTryout(i){const o=G.tryout&&G.tryout.offers[i];if(!o)return;const avg=G.tryout.avg,p=G.p;
   G.club=o.club;G.contract={years:2,wage:o.wage,role:o.role};p.trust=clamp((ROLE_TRUST[o.role]||55)+(avg-0.5)*10,30,85);p.fame=Math.round(avg*4);
   G.inbox=[];G.tryout=null;G.phase='season';newSeason(2026);
-  msg('coach',('Hoş geldin '+meF()+'!'),`${CLUBS[o.club].name} altyapısına imza attın. Hocan: “Seçmelerde seni izledim. Burada herkes yerini sahada kazanır. Hazırlık kampı bugün başlıyor, ilk lig maçımız ${fmtDate(dateOf(ROUND_DAY(1)),true)}.”`);
-  if(avg>=0.75){const c=pick(leagueClubs('u16'));if(c){G.watch[c.id]={i:22,lv:0};msg('gundem',`${c.name} gözlemcisi seçmelerdeydi`,`Seçmelerdeki performansın ${c.name} gözlemcisinin de dikkatini çekti. İlk sezonunu yakından takip edecekler.`);}}
+  msg('coach',('Hoş geldin '+meF()+'!'),`${CLUBS[o.club].name} ${p.age>=16?'A takımına':'altyapısına'} imza attın. Hocan: “Seçmelerde seni izledim. Burada herkes yerini sahada kazanır. Hazırlık kampı bugün başlıyor, ilk lig maçımız ${fmtDate(dateOf(ROUND_DAY(1)),true)}.”`);
+  if(avg>=0.75){const c=pick(leagueClubs(p.age>=16?'l3':'u16'));if(c){G.watch[c.id]={i:22,lv:0};msg('gundem',`${c.name} gözlemcisi seçmelerdeydi`,`Seçmelerdeki performansın ${c.name} gözlemcisinin de dikkatini çekti. İlk sezonunu yakından takip edecekler.`);}}
   save();TAB='hub';render();window.scrollTo(0,0);}
 function viewTryout(){const p=G.p,T=G.tryout;
   if(!T||!T.offers){const plan=TRY_PLAN[p.pos].map(t=>TR_NAME[t]);
@@ -55,5 +55,5 @@ function viewTryout(){const p=G.p,T=G.tryout;
   const pct=Math.round(T.avg*100),gr=T.skipped?'Seçmeye katılmadın':T.avg>=0.66?'Herkesin dilinde!':T.avg>=0.38?'Fena değil':'Zor bir gündü';
   return `<section class="panel"><p class="sub-h"><span>Seçme sonucu</span><span>${T.skipped?'—':pct+' puan'}</span></p><div class="res-rate"><b class="${T.avg>=0.66?'g':T.avg>=0.38?'m':'b'}">${T.skipped?'—':pct}</b><div><span>Gözlemci notu</span><div>${gr}</div></div></div></section>
   <p class="sub-h" style="margin:14px 2px 8px"><span>Gelen teklifler</span><span>${T.offers.length} kulüp</span></p>
-  ${T.offers.map((o,i)=>{const c=CLUBS[o.club];return `<div class="offer"><div class="offer-head">${crestSVG(c,40)}<div><b>${esc(c.name)}</b><span>${LEAGUES.u14.name}</span></div><span class="pill warn">${o.role}</span></div>${visLine(c)}<p class="muted" style="margin:6px 0 10px">2 yıllık altyapı sözleşmesi · ${wgTU(o.wage,{zero:'ücret yok (amatör lisans)'})}</p><button class="cta" data-act="trySign" data-i="${i}">İmzala</button></div>`;}).join('')}`;}
+  ${T.offers.map((o,i)=>{const c=CLUBS[o.club];return `<div class="offer"><div class="offer-head">${crestSVG(c,40)}<div><b>${esc(c.name)}</b><span>${LEAGUES[c.league].name}</span></div><span class="pill warn">${o.role}</span></div>${visLine(c)}<p class="muted" style="margin:6px 0 10px">${G.p.age>=16?'A takım kadrosu · amatör lisans':'2 yıllık altyapı sözleşmesi'} · ${wgTU(o.wage,{zero:'ücret yok (amatör lisans)'})}</p><button class="cta" data-act="trySign" data-i="${i}">İmzala</button></div>`;}).join('')}`;}
 

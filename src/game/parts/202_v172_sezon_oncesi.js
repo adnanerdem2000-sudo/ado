@@ -86,7 +86,7 @@ autoAdvance=function(){const g0={...G.p.a},inj0=!!G.p.injury;let n=0;
   save();render();window.scrollTo(0,0);
   if(sz172Q()){try{v155Show(v155().q[0]);}catch(e){}return;}
   if(n)openModal(`<h3>${n} gün geçti</h3><p>Bugün ${fmtLong(today())}: ${DT[dayType(G.s.day)].n}.</p>${gains.length?`<ul class="notes">${gains.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<p>${G.p.injury&&!inj0?'Bu sürede sakatlandın, gelen kutuna bak.':'Gelen kutunda yeni mesajlar olabilir.'}</p><button class="cta" data-act="closeModal">Tamam</button>`);};
-mgrAdvance=function(){let g=0;while(g++<120&&G.phase==='season'&&(typeof mpStep!=='function'||mpStep())){const t=dayType(G.s.day);if(t==='mac'||t==='kupa'||t==='hzm')break;if(sz172Q())break;nextDay();}save();render();window.scrollTo(0,0);};
+mgrAdvance=function(){let g=0;while(g++<120&&G.phase==='season'&&(typeof mpStep!=='function'||mpStep())){const t=dayType(G.s.day);if(t==='mac'||t==='kupa'||t==='hzm')break;if(akKarar())break;nextDay();}save();render();window.scrollTo(0,0);};
 
 /* ---------- futbolcu: kamp sahneleri ---------- */
 const SZ172_TQ={
