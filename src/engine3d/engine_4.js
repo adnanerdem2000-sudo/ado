@@ -5035,6 +5035,17 @@
                 return true;
             } catch (e) { return false; }
         };
+        /* [v209] hareket motorunun pozuna jest eklenir: kollar, gövde ve baş jestten, bacaklar motordan (yere basan ayak bozulmaz). Yalnız diz çökme (3), diz
+           kayması (14) ve sıçrama (15) bütün gövdeyi kullanır. Kaynak: sahne jesti (P[i].jest) ya da canlı jest aksiyonu (k 20). */
+        var HJ = new Float32Array(39);
+        function hmJest(a) {
+            var r = a.hmR, J = r && r.jest, ac = a.ac, md = 0, c = 0, w = 0, h = 1, i; if (r && r.akt > .4) return;
+            if (J) { md = J.md; c = J.c; w = J.w; h = J.h; }
+            else if (ac && ac.init && ac.k === 20 && CLKOK && CLK > ac.t0 && CLK < ac.te && a !== S.ref && ac.mode !== 3 && ac.mode !== 14 && ac.mode !== 15) { md = ac.mode; c = CLK - ac.t0; h = ac.hand; w = v7Ramp(CLK, ac.t0, ac.t0 + (md === 32 ? .05 : .3)) * (1 - v7Ramp(CLK, ac.te - (md === 32 ? .2 : .35), ac.te)) * (1 - (r ? r.akt : 0)); }
+            if (!(w > .01) || !md) return; var tam = md === 3 || md === 14 || md === 15, y0 = pose[1], W0 = PW_; HJ.set(pose); PW_ = 1; v7Gest(md, c, w, h, a); PW_ = W0;
+            if (!tam) { for (i = 0; i < 3; i++) pose[i] = HJ[i]; for (i = 21; i < 39; i++) pose[i] = HJ[i]; return; }
+            pose[0] = HJ[0] * (1 - w); pose[2] = HJ[2] * (1 - w); pose[1] = md === 15 ? y0 + .28 * w * Math.max(0, Math.sin(c * 5.2)) : y0 + ((md === 3 ? -.42 : -.47) - y0) * w;
+        }
         function v7XUpdate(st, dt, ts, SHD) {
             var L = st.xa, n = L ? Math.min(8, L.length) : 0, j; V7X.n = n; V7X.nb = 0;
             for (j = 0; j < n; j++) {
@@ -5052,6 +5063,7 @@
                 idleState(aa, false);
                 md.g = q.g || 0; md.gt = q.gt || 0; md.gh = q.gh || 1; md.hold = q.hold ? 1 : 0; md.ref = null;
                 aa.dX = q.x; aa.dZ = q.z; aa.dYaw = aa.yaw; aa.rY = 0; aa.needHand = !!q.hold;
+                aa.hmW = 0; if (q.hm && q.hm.var) { aa.hmW = 1; aa.hmP = q.hm.pose; aa.hmR = q.hm; aa.dYaw = q.hm.yaw; q.hm.hs = sc; q.hm.ws = wsc; }      // [v209] giren / çıkan oyuncu hareket motorundan
                 FRM[4] = sc; actPrep(aa, md.g || md.hold ? md : null, SHD);
                 if (q.hold && aa.hR && V7X.nb < 8) { var o = V7X.nb * 3, sy2 = Math.sin(aa.yaw), cy2 = Math.cos(aa.yaw); V7X.ball[o] = (aa.hR[0] + aa.hL[0]) * .5 + sy2 * .1; V7X.ball[o + 1] = Math.max(.17, (aa.hR[1] + aa.hL[1]) * .5); V7X.ball[o + 2] = (aa.hR[2] + aa.hL[2]) * .5 + cy2 * .1; V7X.nb++; }
             }
@@ -5317,7 +5329,7 @@
             var root = a.rM, cyw = Math.cos(a.dYaw), syw = Math.sin(a.dYaw);      // [opt] kök matrisi satır içi: mtrs(root, x, ry, z, 0, yaw, 0, sc, ws) ile aynı
             root[0] = cyw * ws; root[1] = 0; root[2] = -syw * ws; root[3] = 0; root[4] = 0; root[5] = sc; root[6] = 0; root[7] = 0; root[8] = syw * ws; root[9] = 0; root[10] = cyw * ws; root[11] = 0; root[12] = x; root[13] = ry; root[14] = z; root[15] = 1;
             if (!(isFinite(a.gaP) && isFinite(a.ph))) { if (OT.on) { otQ9('vN')[5]++; if (!OT.nan7) OT.nan7 = ['poz öncesi', +CLK.toFixed(3), a.gaP, a.gaC, a.gaD, a.ph, a.spd, a.ac && a.ac.init ? a.ac.k : 0]; } if (!isFinite(a.gaP)) a.gaP = 0; if (!isFinite(a.ph)) a.ph = 0; }      // [v192] adım evresi NaN: poz NaN olmasın
-            if (a.hmW >= 1) { pose.set(a.hmP); bodyDQ(pose, a.dqc); } else {      // [v208] hareket motoru: poz hazır gelir, düzeltme katmanları çalışmaz
+            if (a.hmW >= 1) { pose.set(a.hmP); if (V7_ON) hmJest(a); bodyDQ(pose, a.dqc); } else {      // [v208] hareket motoru: poz hazır gelir, düzeltme katmanları çalışmaz
             a.gaRT = -1; poseFor(a, a.spd, t, mods); if (OT.on && !OT.nan4) { for (var pn9 = 0; pn9 < 39; pn9++) if (pose[pn9] !== pose[pn9]) { OT.nan4 = ['poseFor', pn9, a.ac && a.ac.init ? a.ac.k : 0, a.ac && a.ac.init ? a.ac.mode : -1, a.ac ? +(CLK - a.ac.tc).toFixed(3) : 0, +(a.spd || 0).toFixed(2), +(a.accS || 0).toFixed(2), +(a.yawR || 0).toFixed(2), a.fat9, a.hk9, a.set9, a.bsW9, a.lookX, a.readyK, a.holdK, 'gaP', a.gaP, a.gaC, a.gaD, a.ph, a.gaW, PW_]; break; } } if (a.gaRT === t && (a.gaRX || a.gaRZ)) { root[12] += a.gaRX; root[14] += a.gaRZ; } if (FK_ON) footIK(a, root); if (NC_ON && BK_ON) legNoCross(a); if (GD_ON) ctGround(a, root); if (CT_ON && a.ac && a.ac.k === 18) ctKickIK(a, root); if (V8.kk && a.ac && a.ac.k === 16) ctRecvIK(a, root); if (V8.kk && a.ac && a.ac.k === 12) ctTackleIK(a, root); if (V8.hd && a.ac && a.ac.k === 11) ctHeadIK(a, root); if (V8.kk && (a.carryK || 0) > .3 && !(a.ac && a.ac.init && CLKOK && CLK >= a.ac.t0 && CLK < a.ac.te)) ctDribIK(a, root); if (CT3_ON && a.needHand && (a.holdK || 0) > .05 && !(a.ac && a.ac.init && CLK >= a.ac.t0 && a.ac.k >= 4 && a.ac.k <= 9)) ctGkHoldIK(a, root); else a.hik = 0; if (GKIK_ON && CLKOK && a.ac && a.ac.init && (a.ac.k === 1 || a.ac.k === 2) && !(a.hik > .05)) ctGkSaveIK(a, root); if (V8.fl && FK_ON) fkPin(a, root); if (V8.bd && (a.hk9 || 0) > .05) hk9IK(a, root); { a.bdL9 = pose[0] + pose[3]; a.bdR9 = pose[2]; a.bdK9 = (pose[24] + pose[33]) * .5; a.bdA9 = Math.abs(pose[9] - pose[15]); } if (V8.fl && poseBad8()) { if (OT.on) otQ9('vS')[2]++; if (OT.on && !OT.nan3) OT.nan3 = 'poz NaN: ' + (a.ac && a.ac.init ? 'k' + a.ac.k + ' m' + a.ac.mode : 'aksiyonsuz') + ' fk ' + JSON.stringify(a.fk && a.fk.map(function (q) { return [q.lk, q.sw > 0 ? 1 : 0, q.pp]; })); a.gaRT = -1; poseFor(a, a.spd, t, mods); } if (a.hmW > 0) for (var hp9 = 0; hp9 < 39; hp9++) { var hd9 = a.hmP[hp9] - pose[hp9]; pose[hp9] += (hp9 === 1 ? hd9 : Math.atan2(Math.sin(hd9), Math.cos(hd9))) * a.hmW; } bodyDQ(pose, a.dqc); }      // [v188] NaN koruması: IK bozduysa IK'sız poz      // [gasp] kalca salinimi kokte
             if (a.needHand) { if (!a.hR) { a.hR = new Float32Array(3); a.hL = new Float32Array(3); } handsModel(a.dqc); xform(root, gkQ, a.hR); xform(root, gkQ2, a.hL); }   // [gk] avuç noktaları (top elde)
             if (VQ.sh) {                                                     // [vq] temas gölgesi için göğüs + ayak ortası (dünya)
@@ -5565,7 +5577,7 @@
                 if (mc) a.spd *= .3;
                 MOD_M.kick = mk; MOD_M.celeb = mc;                               // [oa] yeniden kullanılan nesne
                 FRM[4] = a.hScale != null ? a.hScale : .98; a.hmW = 0;
-                if (HM9) { var hr9 = HM9.P[i]; HM9.olcek(i, FRM[4], a.wScale != null ? a.wScale : FRM[4]); if (hr9.var) { a.hmW = st.hmW; a.hmP = hr9.pose; a.dX += (hr9.X - a.dX) * a.hmW; a.dZ += (hr9.Z - a.dZ) * a.hmW; a.dYaw = angLerp(a.dYaw, hr9.yaw, a.hmW); a.rY = (a.rY || 0) * (1 - a.hmW); a.yaw = angLerp(a.yaw, hr9.yaw, a.hmW); } }
+                if (HM9) { var hr9 = HM9.P[i]; HM9.olcek(i, FRM[4], a.wScale != null ? a.wScale : FRM[4]); if (hr9.var) { a.hmW = st.hmW; a.hmP = hr9.pose; a.hmR = hr9; a.dX += (hr9.X - a.dX) * a.hmW; a.dZ += (hr9.Z - a.dZ) * a.hmW; a.dYaw = angLerp(a.dYaw, hr9.yaw, a.hmW); a.rY = (a.rY || 0) * (1 - a.hmW); a.yaw = angLerp(a.yaw, hr9.yaw, a.hmW); } }
                 actPrep(a, mk || mc ? MOD_M : null, SHD);
             }
             if (OLC7.on && CLKOK) olc7Frame(v, dt * ts);      // [v187] ışınlanma / ayak kayması ölçücüsü

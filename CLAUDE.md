@@ -3,9 +3,10 @@
 Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yorumlar ve commit mesajları da Türkçe.
 
 ## Derle ve test et
-- `bash build.sh` → `dist/futbol-kariyeri.html` (~14,55 milyon bayt, tek dosya; v208). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
+- `bash build.sh` → `dist/futbol-kariyeri.html` (~14,58 milyon bayt, tek dosya; v209). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
 - `node tools/mac_goz.js` ve `node tools/an_goz.js`: 3B görüntünün ölçümü (aşağıda “3B maçta görünen hareket”). `tools/mac3b.js` şu an çalışmıyor (“ABM hazır olmadı”).
 - `node tools/hareket_test.js [--tohum 3] [--sn 240] [--ayrinti]`: maçta görünen hareketin sayısal sınaması (ayak–top uzaklığı, ayak kayması, eklem ve top sıçraması, iç içe geçme); tarayıcısız, ~20 sn. Son satır HAREKET_OK.
+- `node tools/sahne_test.js [--tohum 1] [--ayrinti] [--motor eski_hareket.js]`: gol sevinci, kart, değişiklik, devre arası, sahneden dönüş ve “simülasyon beklerken görüntü yetişti” durumu; ayak kayması, sıçrama, ani hız değişimi. ~25 sn, son satır SAHNE_OK. (İki sınama `tools/iskelet_fk.js`'i paylaşır.)
 - `node tools/kariyer_sim.js <profil> --sezon 2 --dk 25 [--rapor x.json]` çok sezonluk kariyer simülasyonu (maçlar klasik motorla görüntüsüz); son satır SIM_OK.
 - `node tools/an_test.js [--n 60] [--sc f_ceza,…] [--oz 70] [--sut 0.75] [--file eski.html]` futbolcu anlarını (pozisyon modu) bir bota oynatır: sonuç dağılımı, şut/kurtarış oranları, top ışınlanması; `--fizik` top fiziği sınamaları; `--akis [--hz 90] [--ciz]` ekranda çizilen konumları kare kare ölçer (titreme, iç içe geçme, ani dönüş; `--n 3` ile ~12 sn). Fizik ya da yapay zekâ değişince eski derlemeyle karşılaştır. Son satır ANTEST_OK (~20 sn).
 - `node tools/smoke.js [profil...]` → Playwright ile td, oyuncu, yrd, scout, dr, sd, bsk, ref kariyerlerini başlatıp `fmCont()` ile ilerletir. Son satır `SMOKE_OK` olmalı. Komutları 118 saniyenin altında tut (tüm profiller ~65 sn).
@@ -96,9 +97,16 @@ Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yoru
 
 ## Hareket motoru (v208)
 - 3B maçta görüntüyü `src/engine3d/hareket.js` (`AdoHareket`) üretir. Simülasyon (000) temasları `S.hc` günlüğüne yazar (`hcL`: vuruş, kontrol, sürme, kafa, müdahale, kurtarış; rastgele sayı çekmez, sonuç değişmez). Görüntü simülasyonun ~1,9 sn gerisinden gelir; bu yüzden adımlar, vuruş hazırlığı ve kaleci uçuşu temas anına göre geriye doğru planlanır. Top yalnız temasla yön değiştirir.
-- Akış: `H.it(sim,hc)` her adımda, `H.an(T)` her karede (`H.P[i]` poz ve konum, `H.top`). 005'te `hmKay/hmKur` (ağırlık `HMX.w`, tekrar `S.rp.hb`), motorda `st.hm/st.hmW` (`HM9`). Ağırlık 1 iken eski düzeltme katmanları (ayak kilidi, IK, `oaTS`…) çalışmaz; onlar yalnız gol sevinci, VAR, kart, değişiklik sahnelerinde ve hareket motoru yokken kullanılır. İkisini aynı anda düzeltmeye çalışma.
+- Akış: `H.it(sim,hc)` her adımda, `H.an(T)` her karede (`H.P[i]` poz ve konum, `H.top`). 005'te `hmKay/hmKur` (ağırlık `HMX.w`, tekrar `S.rp.hb`), motorda `st.hm/st.hmW` (`HM9`). Ağırlık 1 iken eski düzeltme katmanları (ayak kilidi, IK, `oaTS`…) çalışmaz; onlar yalnız hareket motoru yokken ve hakem, yan hakem, top toplayıcı gibi motor dışı kişilerde kullanılır (v209). İkisini aynı anda düzeltmeye çalışma.
 - Görünen bir hata varsa eski katmanlara yama ekleme: `node tools/hareket_test.js` ile ölç, nedeni `hareket.js`'te bul. Yeni temas türü eklenince hem `hcL` hem `temas()` sınıflaması güncellenir.
 - Kurgu kesmesi atış öncesinde, ölü topun başında ve şut sonrasında yapılmaz (`hmKesilir`). Hakem kariyerinde karar penceresi pozisyon ekranda bitince açılır (`gecikme()`, 119 `abrGec`).
+
+## Temas ve sahneler (v209)
+- Maç çekirdeğinde (000) temas yalnız oyuncu topa gerçekten yetişince olur: `AV_RCH` (0 = eski davranış), erişim sınırları `RC_V` vuruş, `RC_K` kontrol, `RC_H` kafa, `RC_G` kaleci; gövdeler `collide()` ile en az .64–.70 m ayrık. Değiştirince 30'ar maçla gol, şut, pas isabeti, faul karşılaştır (v209: 3,0 gol, 24 şut, %77 pas).
+- Sahneler de `AdoHareket`'tedir: `sevinc(g)` golü ana kayda ekler, `sur(m)` sahneyi m adım sürer; kart, değişiklik, devre arası ve duraklama `dal(t,tip)` ile görüntü anından ayrılan dalda oynar, `don(D,t)` ile ana kayda dönülür. `git(i,{hak|x,y|cik})` oyuncuyu yürütür (hakeme, saha dışına). 005'te `hmDal/hmDalBit/hmGit/hmIki`.
+- Jestler (`P[i].jest`, motorda `hmJest`) yalnız kol, gövde ve başı değiştirir; bacaklar motorundur (diz çökme, diz kayması, sıçrama hariç).
+- Kayıt bitince (simülasyon kart/VAR için bekliyor) kök yol hızından sürdürülür (`taban`), veri gelince fark `r.G={t1:0}` ile ivmesi sınırlı kapanır (`gitAdim`). Konumu doğrudan düzeltme; hız sıçrar.
+- Ekrandaki hakem `refAk` ile sıçramadan izlenir; kart, ekrandaki hakem oyuncunun yanına varınca çıkar.
 
 ## Transfer ekranı (v208)
 - Kullanıcı isteği: sade ve süzgeçli. `245_v208_transfer_ekrani.js`: Oyuncu ara (`trTabs`: Pazar, Serbest, İzlediklerim) · Görüşmeler (`viewTrc`) · Tüm transferler (`viewTrl`). Varsayılan liste bütçeye uygun ve gelmek isteyenlerdir; başka süzgeç “Filtrele” içine girer, dışarıya düğme sırası ekleme. Boş bölüm çizilmez.
