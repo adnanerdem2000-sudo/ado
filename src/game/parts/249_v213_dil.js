@@ -24,11 +24,13 @@ function dilMotor(SOZ,AY){
   const ek=s=>s.replace(/([\p{L}\d\u2060\uE100-\uE1FF])[’'](?:n?[ıiuü]n?|[yn]?[ae]|[dt][ae]n?|l[ae]r|y?l[ae]|[ys]?[ıiuü]|n[ıiuü]n|[dt][ıiuü]r)$/u,'$1');
   /* sözlük kelimesi olan soyadları: uzun cümlenin içindeki tek kelimelik boşlukta ad sayılır */
   const SOY=/^(?:Yıldız|Uzun|Öner|Usta|Bal|Kay|Kaya|Canlı|Başarılı|Genç|Küçük|Yeşil|May|Paz|Gün|Vuk|Sol|Taş|Bulut|Asker|Başkan|Mutlu|Zengin|Sert)$/;
+  /* "İ. Yüksek": baş harfli ad çevrilmez */
+  const KISA=/^\s*\p{Lu}\.(?:[ -]?\p{Lu}\.)? ?\p{Lu}[\p{L}’'-]+\s*$/u;
   const sayi=s=>AY.sayi?AY.sayi(s):s;
   /* döner: [çeviri, bilinmeyen harf sayısı] */
   function cev(s,d){if(!HARF.test(s))return [sayi(s),0];const m=SON.get(s);if(m)return m;const r=ara(s,d);if(SON.size>6000)SON.clear();SON.set(s,r);return r;}
   function ara(s,d){if(s.includes('\u2060')&&/^[\p{L}\u2060’'.-]+$/u.test(s.trim()))return [ek(s),0];const L0=s.length-s.trimStart().length,on=s.slice(0,L0),t=s.trim(),son=s.slice(L0+t.length),o=(x,n)=>[on+x+son,n];
-    let v=tam(t);if(v!==undefined)return o(sayi(v),0);
+    let v=tam(t);if(v!==undefined)return o(sayi(v),0);if(KISA.test(t))return o(ek(t),0);
     if(AY.ozel){v=AY.ozel(t,x=>cev(x,d+1));if(v!=null)return o(v,0);}
     let mk=null,ms=1e9;const dene=(x,n)=>{if(n<ms){ms=n;mk=x;}return n===0;};
     if(d<7){
@@ -54,7 +56,9 @@ function dilMotor(SOZ,AY){
     const r=cev(t,0);if(r[1]>=Math.max(1,ay)&&r[1]>0)return null;const S=[],g=new Set();for(const x of r[0].split(/([\uE100-\uE1FF])/)){const c=x.charCodeAt(0);if(x.length===1&&c>=0xE100&&c<=0xE1FF){if(g.has(c))return null;g.add(c);S.push(c-0xE100);}else if(x)S.push(x);}return g.size===j?S:null;}
   return {satir,son:p=>{let j=0;return cev(p.map(x=>x==null?String.fromCharCode(0xE100+j++):x).join(''),0)[1];},cev:s=>cev(s,0)[0],puan:s=>cev(s,0),n:TAM.size+KAL.size};}
 /* biçimler: ondalık virgül → nokta, %45 → 45%, bin/mn/mr */
-const DIL_AYAR={en:{yer:'en-GB',bag:{' ve ':' and ',' ya da ':' or ',' veya ':' or '},sira:x=>{const n=+x;if(!(n>0)||n%1)return x;const b=n%100;return n+(b>10&&b<14?'th':['th','st','nd','rd'][n%10]||'th');},sayi:s=>/\d/.test(s)?s.replace(/(\d[\d.,]*) (?:(bin|mn|mr) )?([€₺])/g,(z,n,b,p)=>p+n+({bin:'k',mn:'M',mr:'B'}[b]||'')).replace(/%\s?(\d+(?:[.,]\d+)?)(?![\d])/g,'$1%').replace(/(^|[^\d.,])([1-9]\d{0,2})\.(\d{3})(?=\D|$)/g,'$1$2,$3').replace(/(^|[^\d.,])(\d+),(\d{1,2})(?=[^\d,]|$)/g,'$1$2.$3'):s,
+const DIL_AYAR={en:{yer:'en-GB',
+  /* tek harfli tablo başlıkları (yalnız G, B, M yan yanaysa) ve maç ekranındaki sayaç adları */
+  harf:{O:'P',G:'W',B:'D',M:'L',A:'GF',Y:'GA',P:'Pts',AV:'GD',Av:'GD'},mac:{'Şut':'Shots','Korner':'Corners','Faul':'Fouls','Ofsayt':'Offsides','Kurtarış':'Saves','Bitir':'End','BİTİR':'END','Anlatım':'Feed'},bag:{' ve ':' and ',' ya da ':' or ',' veya ':' or '},sira:x=>{const n=+x;if(!(n>0)||n%1)return x;const b=n%100;return n+(b>10&&b<14?'th':['th','st','nd','rd'][n%10]||'th');},sayi:s=>/\d/.test(s)?s.replace(/(\d[\d.,]*) (?:(bin|mn|mr) )?([€₺])/g,(z,n,b,p)=>p+n+({bin:'k',mn:'M',mr:'B'}[b]||'')).replace(/%\s?(\d+(?:[.,]\d+)?)(?![\d])/g,'$1%').replace(/(^|[^\d.,])([1-9]\d{0,2})\.(\d{3})(?=\D|$)/g,'$1$2,$3').replace(/(^|[^\d.,])(\d+),(\d{1,2})(?=[^\d,]|$)/g,'$1$2.$3'):s,
   ozel(t){const GN={Pzt:'Mon',Sal:'Tue','Çar':'Wed',Per:'Thu',Cum:'Fri',Cmt:'Sat',Paz:'Sun'},AY={Oca:'Jan','Şub':'Feb',Mar:'Mar',Nis:'Apr',May:'May',Haz:'Jun',Tem:'Jul','Ağu':'Aug',Eyl:'Sep',Eki:'Oct',Kas:'Nov',Ara:'Dec'};
     let g=t.match(/^(?:(Pzt|Sal|Çar|Per|Cum|Cmt|Paz) )?(\d{1,2}) (Oca|Şub|Mar|Nis|May|Haz|Tem|Ağu|Eyl|Eki|Kas|Ara)( \d{4})?$/);if(g)return (g[1]?GN[g[1]]+' ':'')+g[2]+' '+AY[g[3]]+(g[4]||'');
     let m=t.match(/^([−+-]?)([\d.,]+) (bin|mn|mr) ([€₺])$/);if(m)return m[1]+m[4]+DIL_AYAR.en.sayi(m[2])+{bin:'k',mn:'M',mr:'B'}[m[3]];m=t.match(/^([−+-]?)([\d.,]+) ([€₺])$/);if(m)return m[1]+m[3]+DIL_AYAR.en.sayi(m[2]);return null;}}};
@@ -74,8 +78,13 @@ function dilDugum(n){
   if(n.nodeType!==1||DIL_ATLA.test(n.nodeName)||n.hasAttribute('data-dilsiz'))return;
   for(const a of DIL_OZ)if(n.hasAttribute(a))dilOz(n,a);
   dilSatir(n);for(let x=n.firstChild;x;x=x.nextSibling)if(x.nodeType===1)dilDugum(x);}
+/* kısa etiketler yerine göre çevrilir */
+function dilKisa(s,q){const A=DIL_AYAR[DIL.kod],t=s.trim();if(!A||!t||t.length>9)return null;if(A.mac&&q.ownerDocument!==document&&A.mac[t])return s.replace(t,A.mac[t]);
+  if(!A.harf||!A.harf[t]||t.length>2)return null;const oz=e=>{const f=e.firstChild;if(!f||f.nodeType!==3)return '';const o=DIL.O.get(f);return (o&&o.o!==undefined?o.o:f.data).trim();};
+  for(let k=q.parentElement,i=0;k&&i<3;k=k.parentElement,i++){const L=[...k.querySelectorAll('*')];if(L.length>70)return null;const H=new Set(L.filter(e=>!e.childElementCount).map(oz));if(H.has('G')&&H.has('B')&&H.has('M'))return A.harf[t];}
+  const K=q.parentElement,F=K?[...K.children].map(oz).filter(Boolean):[];return F.length>1&&F.every(x=>/^[GBM]$/.test(x))?A.harf[t]:null;}
 function dilYazi(n){const s=n.data,o=DIL.O.get(n);if(o&&o.c===s)return;const q=n.parentNode;if(!q||DIL_ATLA.test(q.nodeName))return;
-  const c=dilMetin(s);if(c!==s){if(q.nodeName==='OPTION'&&!q.hasAttribute('value'))q.setAttribute('value',q.text);DIL.O.set(n,{o:s,c});n.data=c;}else if(o)DIL.O.delete(n);}
+  const c=dilKisa(s,q)||dilMetin(s);if(c!==s){if(q.nodeName==='OPTION'&&!q.hasAttribute('value'))q.setAttribute('value',q.text);DIL.O.set(n,{o:s,c});n.data=c;}else if(o)DIL.O.delete(n);}
 /* öğenin doğrudan içindeki yazılar: yan yana duran yazı + isim bağlantısı + yazı tek cümle sayılır */
 function dilSatir(q){let R=[];const bit=()=>{const Y=R.filter(x=>x.nodeType===3&&x.data.trim());const yeni=Y.filter(x=>{const o=DIL.O.get(x);return !o||o.c!==x.data;});
     if(yeni.length){let S=null;if(R.length>Y.length&&yeni.length===Y.length&&Y.some(x=>/\p{L}{2}/u.test(x.data))&&!/flex|grid/.test(q.ownerDocument.defaultView.getComputedStyle(q).display))S=DIL.m.satir(R.map(x=>x.nodeType===3?x.data:null));
@@ -88,10 +97,10 @@ function dilOz(n,a){const s=n.getAttribute(a);let o=DIL.O.get(n);if(o&&o[a]&&o[a
 const dilIcinde=n=>{for(let q=n;q;q=q.parentNode)if(q.nodeType===1&&q.hasAttribute('data-dilsiz'))return true;return false;};
 /* bir belgeye (ana sayfa ya da maç çerçevesi) bağlanır; gözlemci çizimden önce çalıştığı için Türkçe hâli görünmez */
 function dilKur(win){try{if(!DIL.m)return;const d=win.document;if(DIL.D.has(d))return;
-  const isle=(L,g)=>{const A=new Set();for(const m of L){try{const t=m.target;if(!t.isConnected||dilIcinde(t))continue;if(m.type==='childList'){let y=0;for(const n of m.addedNodes){if(n.nodeType===1&&n.isConnected)A.add(n);else if(n.nodeType===3)y=1;}if(y||m.removedNodes.length&&m.addedNodes.length)DIL.O.has(t)||A.add([t]);}else if(m.type==='characterData')A.add([t.parentNode]);else dilOz(t,m.attributeName);}catch(e){}}
+  const isle=(L,g)=>{const A=new Set();for(const m of L){try{const t=m.target;if(!t.isConnected||dilIcinde(t))continue;if(m.type==='childList'){let y=0;for(const n of m.addedNodes){if(n.nodeType===1&&n.isConnected)A.add(n);else if(n.nodeType===3)y=1;}if(y||m.removedNodes.length&&m.addedNodes.length)A.add([t]);}else if(m.type==='characterData')A.add([t.parentNode]);else dilOz(t,m.attributeName);}catch(e){}}
     const K=new Set();for(const n of A){try{if(Array.isArray(n)){const q=n[0];if(q&&q.nodeType===1&&!K.has(q)&&!DIL_ATLA.test(q.nodeName)){K.add(q);dilSatir(q);}}else dilDugum(n);}catch(e){}}if(DIL.S.size>400)for(const q of DIL.S.keys())if(!q.isConnected)DIL.S.delete(q);g.takeRecords();};
   const g=new win.MutationObserver(isle);g.observe(d,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:DIL_OZ});DIL.D.set(d,g);d.documentElement.lang=DIL.kod;if(d.body)dilDugum(d.body);g.takeRecords();
-  const C=win.CanvasRenderingContext2D&&win.CanvasRenderingContext2D.prototype;if(C&&!C.__dil){C.__dil=1;const ce=t=>{if(!DIL.m||typeof t!=='string'||t.length<3||!/\p{L}{2}/u.test(t))return t;return DIL_AD.has(t.trim().toLocaleLowerCase('tr-TR'))?t:DIL.m.cev(t);};for(const f of ['fillText','strokeText','measureText']){const e=C[f];C[f]=function(t){if(!DIL.m)return e.apply(this,arguments);const a=[...arguments];a[0]=ce(t);return e.apply(this,a);};}}
+  const C=win.CanvasRenderingContext2D&&win.CanvasRenderingContext2D.prototype;if(C&&!C.__dil){C.__dil=1;const ce=t=>{if(!DIL.m||typeof t!=='string'||t.length<3&&t!=='KL'&&t!=='UÇ'||!/\p{L}{2}/u.test(t))return t;return DIL_AD.has(t.trim().toLocaleLowerCase('tr-TR'))?t:DIL.m.cev(t);};for(const f of ['fillText','strokeText','measureText']){const e=C[f];C[f]=function(t){if(!DIL.m)return e.apply(this,arguments);const a=[...arguments];a[0]=ce(t);return e.apply(this,a);};}}
   for(const f of ['confirm','alert','prompt'])if(!win['__dil_'+f]){const e=win['__dil_'+f]=win[f];win[f]=function(t){const a=[...arguments];a[0]=dilCev(t);return e.apply(win,a);};}
   const ss=win.speechSynthesis;if(ss&&!ss.__dil){ss.__dil=1;const e=ss.speak;ss.speak=function(u){try{if(DIL.m){u.text=dilCev(u.text);u.lang=DIL_AYAR[DIL.kod].yer;const v=ss.getVoices().find(v=>v.lang&&v.lang.slice(0,2)===DIL.kod);if(v)u.voice=v;}}catch(x){}return e.call(ss,u);};}
   }catch(e){}}

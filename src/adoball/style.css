@@ -1673,7 +1673,8 @@ body.eng-2d .l2d-tabs button { min-height: 40px; }
 #match-summary-modal .modal-content.bc-card { display: block; width: min(680px, 100%); max-width: 680px; max-height: 92vh; padding: 0; overflow-y: auto; background: var(--s1); border-radius: var(--r-md); }
 @media (max-width: 560px) {
     .bc-score { padding: 16px 10px 10px; gap: 10px 8px; }
-    .bc-team b { font-size: 1.05rem; }
+    .bc-team b { font-size: clamp(.6rem, 3vw, 1.05rem); letter-spacing: 0; max-width: 100%; }
+    .bc-team b.l, .bc-team b.xl { font-size: clamp(.62rem, 2.65vw, .9rem); }
     .bc-team small span { display: none; }
     .bc-crest > * { width: 44px !important; height: 44px !important; min-width: 44px !important; }
     .bc-digits { gap: 6px; }

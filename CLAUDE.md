@@ -3,11 +3,11 @@
 Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yorumlar ve commit mesajları da Türkçe.
 
 ## Derle ve test et
-- `bash build.sh` → `dist/futbol-kariyeri.html` (~14,56 milyon bayt, tek dosya; v211). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
+- `bash build.sh` → `dist/futbol-kariyeri.html` (~15,23 milyon bayt, tek dosya; v213). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
 - `node tools/mac_goz.js` ve `node tools/an_goz.js`: 3B görüntünün ölçümü (aşağıda “3B maçta görünen hareket”). `tools/mac3b.js` şu an çalışmıyor (“ABM hazır olmadı”).
 - `node tools/hareket_test.js [--tohum 3] [--sn 240] [--ayrinti]`: maçta görünen hareketin sayısal sınaması (ayak–top uzaklığı, ayak kayması, eklem ve top sıçraması, iç içe geçme); tarayıcısız, ~20 sn. Son satır HAREKET_OK.
 - `node tools/sahne_test.js [--tohum 1] [--ayrinti] [--motor eski_hareket.js]`: gol sevinci, kart, değişiklik, devre arası, sahneden dönüş ve “simülasyon beklerken görüntü yetişti” durumu; ayak kayması, sıçrama, ani hız değişimi. ~25 sn, son satır SAHNE_OK. (İki sınama `tools/iskelet_fk.js`'i paylaşır.)
-- `node tools/dil/cikar.js [çıktı.json]` ekrandaki Türkçe metinleri kaynaktan çıkarır (değişken yerler `{}`); İngilizce ve sonraki dillerin sözlüğü bundan üretilecek.
+- `node tools/kaydirma_test.js [--sn 45] [--yuk 740] sihirbaz td oyuncu bsk` her ekranda seçim yapar, dokunulan öğe yerinden kayarsa söyler; son satır KAYDIRMA_OK (profilleri ikişer çalıştır).
 - `node tools/kariyer_sim.js <profil> --sezon 2 --dk 25 [--rapor x.json]` çok sezonluk kariyer simülasyonu (maçlar klasik motorla görüntüsüz); son satır SIM_OK.
 - `node tools/an_test.js [--n 60] [--sc f_ceza,…] [--oz 70] [--sut 0.75] [--file eski.html]` futbolcu anlarını (pozisyon modu) bir bota oynatır: sonuç dağılımı, şut/kurtarış oranları, top ışınlanması; `--fizik` top fiziği sınamaları; `--akis [--hz 90] [--ciz]` ekranda çizilen konumları kare kare ölçer (titreme, iç içe geçme, ani dönüş; `--n 3` ile ~12 sn). Fizik ya da yapay zekâ değişince eski derlemeyle karşılaştır. Son satır ANTEST_OK (~20 sn).
 - `node tools/smoke.js [profil...]` → Playwright ile td, oyuncu, yrd, scout, dr, sd, bsk, ref kariyerlerini başlatıp `fmCont()` ile ilerletir. Son satır `SMOKE_OK` olmalı. Komutları 118 saniyenin altında tut (tüm profiller ~65 sn).
@@ -121,6 +121,21 @@ Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yoru
 ## Transfer ekranı (v208)
 - Kullanıcı isteği: sade ve süzgeçli. `245_v208_transfer_ekrani.js`: Oyuncu ara (`trTabs`: Pazar, Serbest, İzlediklerim) · Görüşmeler (`viewTrc`) · Tüm transferler (`viewTrl`). Varsayılan liste bütçeye uygun ve gelmek isteyenlerdir; başka süzgeç “Filtrele” içine girer, dışarıya düğme sırası ekleme. Boş bölüm çizilmez.
 - `askPrice` pahalıdır (~0,3 ms): sıralama piyasa değeriyle yapılır, bedel yalnız gösterilecek satırlarda hesaplanır. Eski `trHTML`, `faHTML` ekranda kullanılmaz.
+
+## Giriş ekranı, ayarlar, müzik (v213)
+- Giriş ekranı kullanıcının seçtiği “C” tasarımıdır (kulüp merkezi): `248_v213_giris_ekrani.js`, `body.grs`, sınıflar `grs-`. Aynı dosyadaki `AYR` tablosu Ayarlar sekmesidir (ses, müzik, dil, görünüm, oyun); yeni genel ayarı bu tabloya ekle, ayrı pencere açma.
+- Menü müziği `247_v213_muzik.js` (`MUZ`, `muz…`): dosya yok, Web Audio ile üretilir; maçta susar.
+- Canlı sıralamada çevrim dışı oyuncu da kalır (`LB_OMUR` 1 yıl). MQTT sunucusu kaydı silerse görülen imzalı satırlar cihaz arşivinden (`fk_lider_arsiv_`) yeniden gönderilir; tam kalıcılık için Firebase gerekir.
+
+## Diller (v213)
+- Oyun Türkçe çizilmeye devam eder; `249_v213_dil.js` ekrana yazılan metni (DOM, öznitelik, canvas, Adoball iframe'i: `dilKur(win)`) sözlükten çevirir. Kod yazarken metni yine Türkçe yaz, `if(dil…)` ekleme. Metni ekrandan okuyup karar veren kod yazma (çevrilmiş olabilir), `data-` alanı kullan.
+- Sözlük `tools/dil/<kod>.json`: anahtar Türkçe metin, değişken yerler `{}`; çeviride `{}` sırayla, `{0} {1}` numarayla, `{o}` sıra sayısı; `{}` ile numaralıyı karıştırma, sayıları eşit olsun. `node tools/dil/sozluk.js en` → `src/game/data/dil_en.js` (elle düzenleme) → derle.
+- Yeni dil: `tools/dil/<kod>.json` + `sozluk.js <kod>` + manifestte 249'dan önce `@z game/data/dil_<kod>.js` + `DILLER` ve `DIL_AYAR` (yerel ayar, ay/gün, sıra sayısı, tek harfli başlıklar `harf`, maç etiketleri `mac`). Dosya sınırına dikkat: bir sözlük ~0,45 MB.
+- Yeni metin yazınca İngilizcesini de ekle. Eksik bulma: `cikar.js` (kaynaktaki metinler), `birlesik.js en çıktı.txt <parçalar>` (`+` ile kurulan cümleler), `gez.js çıktı.json --dil en <profil>` ardından `kalan.js en çıktı.json` (ekranda Türkçe kalanlar), `cev.js en "metin"` (tek metin).
+- Kişi, kulüp ve lig adları çevrilmez; soyadı sözcükle aynıysa (`Yüksek`, `Ateş`) `DIL_SOY` / `ksur` (U+2060) ve `KISA` korur.
+
+## Seçimde sayfa yerinde kalır (v213)
+- Kullanıcı isteği: listede alttaki bir şeyi seçince sayfa yukarı atlamasın. `250_v213_kaydirma.js` aynı ekran yeniden çizilince dokunulan öğeyi parmağın altında tutar; yeni ekrana geçirip başa dönmesi gereken düğme `KY_ATLA`'ya yazılır. Maç içi katmanları `innerHTML` ile değil `kyCiz(kap, html, anahtar)` ile çiz (aynı içerik yeniden çizilmez, iç kaydırma korunur).
 
 ## Akış ve büyük anlar (v206)
 - `244_v206_akis_ve_buyuk_anlar.js`. **DEVAM sonraki olaya gider** (`akIlerle`): futbolcu, yardımcı, gözlemci, doktor, hakem. Yeni bir mesaj oyuncudan iş bekliyorsa `akMesajMi`'ye ekle, yoksa atlanır. Gün gün ilerleme `setsGet().adim='gun'` ya da `akGun` düğmesi; `mdGo`, tatil (`HOL5`) ve oda eskisi gibi tek gün yürür. Atlanan günlerin özeti `AK_OZ`.

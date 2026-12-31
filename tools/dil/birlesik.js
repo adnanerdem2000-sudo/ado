@@ -1,0 +1,7 @@
+/* '+' ile parça parça kurulan cümleleri açıp dilde tam çevrilmeyenleri yazar: node tools/dil/birlesik.js en çıktı.txt src/game/parts/2*.js …  (kalıp · şimdiki çeviri · dosya) */
+const fs=require('fs'),Z=require('./cumle.js');const R=require('path').resolve(__dirname,'../..')+'/';
+const src=fs.readFileSync(R+'src/game/parts/249_v213_dil.js','utf8').split('/* ==DOM==')[0];const M=new Function(src.replace('const dilSec','const _x')+';return {dilMotor,DIL_AYAR}')();const m=M.dilMotor(JSON.parse(fs.readFileSync(R+'tools/dil/'+(process.argv[2]||'en')+'.json')),M.DIL_AYAR[process.argv[2]]);
+const norm=s=>s.replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();const TR=/[çğıöşüÇĞİÖŞÜ]|\p{L}{3}/u,G=new Set(),O=[];
+for(const f of process.argv.slice(4))for(let t of Z(fs.readFileSync(f,'utf8'),f)){for(let p of (/<[a-z\/!]/i.test(t)?t.split(/<[^>]*>|^[^<]*>|<[^>]*$/):[t])){p=norm(p);if(!/\p{L}{3}/u.test(p.replace(/\{\}/g,''))||/^[\w.#:\[\]=>\-\s*,()'"+~^${}\/;|%!&?]*$/.test(p)&&!/ .* /.test(p)||/[{};]\s*[\w-]+\s*:|function|=>|var\(|rgba|px|^[a-z-]+$|^[#.\w\-]+$/.test(p))continue;if(G.has(p))continue;G.add(p);
+ let i=0;const q=p.replace(/\{[a-zA-Z]{0,7}\}/g,()=>['Kovacs','Bolton','Marek','Tiago','Lopes','Hector'][i++%6]);const r=m.puan(q);if(r[1]>0)O.push([p,r[1],r[0],f.split('/').pop().slice(0,12)]);}}
+fs.writeFileSync(process.argv[3],O.map(o=>o[0]+'\t'+o[2]+'\t'+o[3]).join('\n'));console.log(G.size,'kalıp, eksik',O.length,'harf',O.reduce((a,o)=>a+o[0].length,0));const C={};for(const o of O)C[o[3]]=(C[o[3]]||0)+1;console.log(C);
