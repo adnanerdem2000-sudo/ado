@@ -159,6 +159,8 @@ Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yoru
 - 3B yayın "kurgu"su (`KG`, 005): maç süresi görüntü hızlandırılarak değil, sakin bölümler kısa kararmayla atlanarak tutulur. Geçiş bitince simülasyon bekler, görüntü son `KG_LD` sn'yi doğal hızda oynayıp yetişir (`KG.ld`); bu sırada simülasyon görüntüden ~3 sn öndedir: canlı görünümde `sim.mode==='dead'` okuyan kod `dlOl()` ile de sınanmalı. Görünmeden geçen aksiyonları `R.gkPrune`, eski top teslimini `kgTop` temizler.
 - Ölü topta maç saati tek seferde sıçrar (`sim.jmp`); geçen gerçek süre `viewT` farkıyla değil `offAt()` payıyla (ör. `obE`) hesaplanır.
 - 3B gövde ayrımı `engine_4.js` `SP_ON` bloğundadır (yalnız görüntü).
+- v212: kurgu geçişi ekranda atak sürerken yapılmaz. Karar simülasyonun anına değil, ekrandaki andan simülasyona kadarki kayda bakar (`kgSakin`, `KGR`); geçiş atağın 5 sn öncesine iner (`KG_LD`, `kgPay`).
+- Maç pencereleri telefonda kendi içinde kayar ve düğmeleri altta sabittir (`#halftime-overlay`). `overflow:hidden` kartı esnek sütunun çocuğu yapma: Safari'de küçülüp düğmeyi keser. Yeni pencereyi 393×793, 360×640 ve 852×393'te dene.
 
 ## Menü (v194)
 - Tek menü klasik menüdür (`navCats`: Genel, Takım, Transfer, Rekabet, Kulüp, Kariyer…). "Sade menü" kullanıcı isteğiyle tamamen kaldırıldı; geri getirme, ikinci bir menü düzeni ekleme. Eski kayıtlardaki `setsGet().ui` yok sayılır.
