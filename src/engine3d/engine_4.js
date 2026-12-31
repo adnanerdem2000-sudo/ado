@@ -73,6 +73,7 @@
         var u = (Sa * Sbb - Sb * Sab) / det, v = (Saa * Sb - Sab * Sa) / det;
         return [u > 1e-9 ? 1 / Math.sqrt(u) : 0, v > 1e-9 ? 1 / Math.sqrt(v) : 0];
     }
+    var KULUBE_ACIK = false;                                          // [v211] kulübe açısı kullanıcı isteğiyle şimdilik kapalı: true yapılınca kamera, düğmeler ve ayar geri gelir
     function ringsFromMesh(prims) {                                    // yalnızca tek-primitive'li basit parçalar
         if (prims.length !== 1) return null;
         var P = prims[0].P, nv = P.length / 3, groups = {}, i, y, yk, g;
@@ -2379,7 +2380,7 @@
                 curFov = (co.fov || 34) * Math.PI / 180; mlook(VIEW, eye[0], eye[1], eye[2], co.at[0], co.at[1], co.at[2]); mpersp(PROJ, curFov, asp, .1, 900); PRJ_X = co.kx || 0; PRJ_Y = co.ky || 0; PROJ[8] = -PRJ_X; PROJ[9] = -PRJ_Y; mmul(VP, PROJ, VIEW); return;      // [v199] kx, ky: bakış ekseninin ekrandaki yeri (futbolcu anlarında kaleye daha çok yer)
             }
             PRJ_X = PRJ_Y = 0; var h = kamHedef(st, bx, bz);
-            if (st.mode === 'kulube') kamKulube(st, h, dt); else kamYayin(st, h, dt);
+            if (KULUBE_ACIK && st.mode === 'kulube') kamKulube(st, h, dt); else kamYayin(st, h, dt);
             mmul(VP, PROJ, VIEW);
         }
         R.resetCam = function () { S.cam = null; };      // görünüm değişince ya da kurgu kesmesinde kamera yeni yerine doğrudan geçer
@@ -6054,6 +6055,6 @@
         }
         return { hazir: hazir, isik: isik, ciz: ciz, klip: function (n) { var c = mcClip(n); return c ? c.len : 0; } };
     }
-    G.Ado3D = { figur: figur, _mcProbe: mcProbe, _mcList: function () { return Object.keys(ADO_MOCAP).map(function (k) { var c = mcClip(k); return [k, c ? +c.len.toFixed(2) : 0]; }); }, supported: supported, hw: function () { supported(); return !!supported._hw; }, create: create, SKIN: SKIN, HAIR: HAIR, gkPredict: gkPredict, ballPhys: ballPhys, _m: { proceduralBall: proceduralBall, m4: m4, mmul: mmul, mlook: mlook, mpersp: mpersp, mtrs: mtrs, parseGLB: parseGLB, fitEllipseR: fitEllipseR, ringsFromMesh: ringsFromMesh, revolvePart: revolvePart, upgradePlayerMeshes: upgradePlayerMeshes, PLAYER_HD_SEGS: PLAYER_HD_SEGS, JOINT_MARGIN: JOINT_MARGIN }, _body: { buildBody: buildBody, bodyDQ: bodyDQ, dqsPoint: dqsPoint, BONES: BODY_BONES, BIND: BODY_BIND, SLOT_N: SLOT_N, HAIR_STYLES: HAIR_STYLES, headPoint: headPoint } };
+    G.Ado3D = { kulube: KULUBE_ACIK, figur: figur, _mcProbe: mcProbe, _mcList: function () { return Object.keys(ADO_MOCAP).map(function (k) { var c = mcClip(k); return [k, c ? +c.len.toFixed(2) : 0]; }); }, supported: supported, hw: function () { supported(); return !!supported._hw; }, create: create, SKIN: SKIN, HAIR: HAIR, gkPredict: gkPredict, ballPhys: ballPhys, _m: { proceduralBall: proceduralBall, m4: m4, mmul: mmul, mlook: mlook, mpersp: mpersp, mtrs: mtrs, parseGLB: parseGLB, fitEllipseR: fitEllipseR, ringsFromMesh: ringsFromMesh, revolvePart: revolvePart, upgradePlayerMeshes: upgradePlayerMeshes, PLAYER_HD_SEGS: PLAYER_HD_SEGS, JOINT_MARGIN: JOINT_MARGIN }, _body: { buildBody: buildBody, bodyDQ: bodyDQ, dqsPoint: dqsPoint, BONES: BODY_BONES, BIND: BODY_BIND, SLOT_N: SLOT_N, HAIR_STYLES: HAIR_STYLES, headPoint: headPoint } };
 })();
 

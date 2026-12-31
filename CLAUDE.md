@@ -3,7 +3,7 @@
 Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yorumlar ve commit mesajları da Türkçe.
 
 ## Derle ve test et
-- `bash build.sh` → `dist/futbol-kariyeri.html` (~14,56 milyon bayt, tek dosya; v210). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
+- `bash build.sh` → `dist/futbol-kariyeri.html` (~14,56 milyon bayt, tek dosya; v211). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
 - `node tools/mac_goz.js` ve `node tools/an_goz.js`: 3B görüntünün ölçümü (aşağıda “3B maçta görünen hareket”). `tools/mac3b.js` şu an çalışmıyor (“ABM hazır olmadı”).
 - `node tools/hareket_test.js [--tohum 3] [--sn 240] [--ayrinti]`: maçta görünen hareketin sayısal sınaması (ayak–top uzaklığı, ayak kayması, eklem ve top sıçraması, iç içe geçme); tarayıcısız, ~20 sn. Son satır HAREKET_OK.
 - `node tools/sahne_test.js [--tohum 1] [--ayrinti] [--motor eski_hareket.js]`: gol sevinci, kart, değişiklik, devre arası, sahneden dönüş ve “simülasyon beklerken görüntü yetişti” durumu; ayak kayması, sıçrama, ani hız değişimi. ~25 sn, son satır SAHNE_OK. (İki sınama `tools/iskelet_fk.js`'i paylaşır.)
@@ -102,6 +102,7 @@ Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yoru
 - Kurgu kesmesi atış öncesinde, ölü topun başında ve şut sonrasında yapılmaz (`hmKesilir`). Hakem kariyerinde karar penceresi pozisyon ekranda bitince açılır (`gecikme()`, 119 `abrGec`).
 
 ## İki kamera ve oyuncu isimleri (v210)
+- v211: Kulübe açısı kullanıcı isteğiyle **şimdilik kapalı** (`KULUBE_ACIK=false`, engine_4 → `Ado3D.kulube`); tek açı Yayın, düğmeler “3B · 2B”. Kodu silme, istenmeden açma.
 - Kullanıcı isteği: 3B maç yalnız iki açıdan izlenir: **Yayın** (`KAM`, `kamYayin`; geniş, yukarıdan yan kamera) ve **Kulübe** (`kamKulube`; teknik direktörün gözü, kendi kulübesinin önünde sabit; `st.kulTk` 0 ev, 1 deplasman). Yakın plan, tekrar kamerası, taktik/yüksek açı, yakınlaştırma ekleme. Hepsi `engine_4.js`'te; `R._camOverride` ve `R.anCam` (futbolcu anları) bunun dışındadır.
 - Sahneler (gol, kart, değişiklik, korner, VAR, devre) açıyı değil yalnız bakılan yeri değiştirir: 005 `kamOdak` → `st.odak`; null ise top. Kadrajı değiştirince `tools/mac_goz.py`'nin “top kadraj dışı” satırına bak (v210: 3 tohumda 66/0/0 kare; yakın köşe korneri en zor yer).
 - Başkan ve SD locası (`loca`) yayın açısını kullanır, cam çerçeve üstte kalır.

@@ -2,7 +2,8 @@
 const F3={on:false,cam:'bcast',R:null,fail:false,cv:null,key:'',v:null,n:0,map:null,ref:{x:52.5,y:28,fx:0,fy:1},ST:null,pulse:0,lastCel:null,sz:''};
 function f3Sup(){try{return !!(window.Ado3D&&Ado3D.supported());}catch(e){return false;}}
 function f3Pref(){try{const v=localStorage.getItem('fx3d');if(v==='1'||v==='0')return v==='1';}catch(e){}try{return f3Sup()&&Ado3D.hw();}catch(e){return false;}}
-function f3Cam(){try{return localStorage.getItem('fx3cam')==='kulube'?'kulube':'bcast';}catch(e){return 'bcast';}}/* v210: yalnız iki açı — geniş yayın ve teknik direktörün gözü */
+function f3Kul(){return !!(window.Ado3D&&Ado3D.kulube);}/* v211: kulübe açısı şimdilik kapalı (engine_4 KULUBE_ACIK) */
+function f3Cam(){try{return f3Kul()&&localStorage.getItem('fx3cam')==='kulube'?'kulube':'bcast';}catch(e){return 'bcast';}}/* v210: yalnız iki açı — geniş yayın ve teknik direktörün gözü */
 const f3Hex=h=>{h=String(h||'#888').replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16)||0;return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255];};
 function f3Near(hex,pal){const c=f3Hex(hex);let bi=0,bd=1e9;pal.forEach((p,i)=>{const d=(p[0]-c[0])**2+(p[1]-c[1])**2+(p[2]-c[2])**2;if(d<bd){bd=d;bi=i;}});return bi;}
 const F3_HS={long:0,medium:0,short:1,textured:1,crop:1,side:10,quiff:10,buzz:2,fade:2,bald:3,afro:4,dread:5,mohawk:6,bun:7,curly:8,curlytop:8};
@@ -19,7 +20,7 @@ function f3Size(){if(!F3.R||!F3.cv)return;const cv=$('#fxCv');if(!cv)return;cons
   F3.cv.style.left=cv.offsetLeft+'px';F3.cv.style.top=cv.offsetTop+'px';try{F3.R.setSize(w,h,d);}catch(e){console.warn(e);}}
 function f3Apply(){const on=!!(F3.on&&F3.R),cv=$('#fxCv'),c3=$('#fx3d');if(cv)cv.style.visibility=on?'hidden':'';if(c3)c3.style.display=on?'block':'none';const fx=$('#fx');if(fx)fx.classList.toggle('fx3on',on);
   const b=$('#fx3b');if(b){b.classList.toggle('on',on);b.textContent=on?'3B':'2B';b.title=on?'3B görünüm açık (2B’ye geçmek için dokun)':'2B görünüm (3B’ye geçmek için dokun)';}
-  const c=$('#fx3c');if(c){c.hidden=!on;c.textContent=F3.cam==='kulube'?'Kulübe':'Yayın';}}
+  const c=$('#fx3c');if(c){c.hidden=!on||!f3Kul();c.textContent=F3.cam==='kulube'?'Kulübe':'Yayın';}}
 function f3Toggle(force){const want=force!=null?force:!F3.on;if(want&&!f3Ensure()){toast(f3Sup()?'3B görünüm başlatılamadı':'Bu cihaz 3B görünümü (WebGL2) desteklemiyor');F3.on=false;f3Apply();return;}F3.on=want;try{localStorage.setItem('fx3d',want?'1':'0');}catch(e){}if(want)f3Size();f3Apply();}
 function f3Build(){const S=FX,all=S.U.P.concat(S.O.P),key=all.map(p=>p.k).join(',')+'|'+S.U.id+'|'+S.O.id;if(key===F3.key&&F3.v)return all;F3.key=key;const n=all.length;
   F3.v={x:new Float32Array(n),y:new Float32Array(n),fx:new Float32Array(n),fy:new Float32Array(n),bx:52.5,by:34,bz:0,owner:-1,rx:52.5,ry:28,rfx:0,rfy:1,ar:null,fo:null};F3.n=n;F3.map=new Map(all.map((p,i)=>[p,i]));
@@ -54,7 +55,7 @@ fxDraw=(old=>function(){if(F3.on&&F3.R&&FX&&FX.phase!=='replay'&&!(FX.rp&&FX.rp.
   const cv=$('#fxCv');if(cv&&cv.style.visibility==='hidden'&&!(F3.on&&F3.R&&FX&&FX.phase!=='replay'))cv.style.visibility='';if(F3.on&&FX&&FX.phase==='replay'){if(cv)cv.style.visibility='';const c3=$('#fx3d');if(c3)c3.style.display='none';}else if(F3.on){const c3=$('#fx3d');if(c3&&c3.style.display==='none')c3.style.display='block';}
   {const o3=$('#fx3o');if(o3)o3.style.display='none';}
   return old.apply(this,arguments);})(fxDraw);
-fxAct=(old=>function(a,k,v){if(a==='v3'){f3Toggle();return;}if(a==='cam3'){F3.cam=F3.cam==='kulube'?'bcast':'kulube';try{localStorage.setItem('fx3cam',F3.cam);}catch(e){}try{F3.R&&F3.R.resetCam&&F3.R.resetCam();}catch(e){}f3Apply();toast(F3.cam==='kulube'?'Kulübe: teknik direktörün gözünden':'Yayın kamerası');return;}return old.apply(this,arguments);})(fxAct);
+fxAct=(old=>function(a,k,v){if(a==='v3'){f3Toggle();return;}if(a==='cam3'){if(!f3Kul())return;F3.cam=F3.cam==='kulube'?'bcast':'kulube';try{localStorage.setItem('fx3cam',F3.cam);}catch(e){}try{F3.R&&F3.R.resetCam&&F3.R.resetCam();}catch(e){}f3Apply();toast(F3.cam==='kulube'?'Kulübe: teknik direktörün gözünden':'Yayın kamerası');return;}return old.apply(this,arguments);})(fxAct);
 fxClose=(old=>function(){try{if(F3.R&&F3.R.dispose)F3.R.dispose();}catch(e){}F3.R=null;F3.cv=null;F3.key='';return old.apply(this,arguments);})(fxClose);
 /* klavye: V = 2B/3B, C = kamera */
 document.addEventListener('keydown',e=>{try{if(!FX||!$('#fx')||$('#fx').hidden||e.target&&/input|textarea|select/i.test(e.target.tagName))return;if(e.key==='v'||e.key==='V'){f3Toggle();}else if((e.key==='c'||e.key==='C')&&F3.on){fxAct('cam3');}}catch(_){}});

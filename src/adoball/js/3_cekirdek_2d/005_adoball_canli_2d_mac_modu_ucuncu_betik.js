@@ -2145,6 +2145,7 @@
         g.font = LB3.f1; g.fillStyle = col || '#f2f6fb'; g.fillText(text, x0 + px + m[1] + gap, y0 + h / 2 + .5);
         g.restore(); g.textBaseline = 'alphabetic';
     }
+    function kulAcik() { return !!(G.Ado3D && G.Ado3D.kulube); }      // [v211] kulübe açısı şimdilik kapalı (engine_4 KULUBE_ACIK)
     var ISIM = { t: -1e9, v: 'top' };
     function isimHep() { var n = performance.now(); if (n - ISIM.t > 800 || n < ISIM.t) { ISIM.t = n; try { ISIM.v = localStorage.getItem('fk_isim_v210') === 'hep' ? 'hep' : 'top'; } catch (e) { } } return ISIM.v === 'hep'; }      // [v210] isim ayarı oyunun Ayarlar ekranıyla ortaktır
     function isimYaz(v) { ISIM.v = v; ISIM.t = performance.now(); try { localStorage.setItem('fk_isim_v210', v); } catch (e) { } }
@@ -2547,12 +2548,13 @@
     }
     function setView(k) {
         if (k === '2d') S.view = '2d';
-        else if (k === 'bcast' || k === 'kulube' || k === 'loca') {      /* [v210] loca (başkan, SD) yayın açısını kullanır; loca camı ve sesi üst katmandadır */ if (!(G.Ado3D && Ado3D.supported()) || S.r3fail) return; S.view = '3d'; S.cam3 = k === 'kulube' ? k : 'bcast'; if (S.r3) S.r3.resetCam && S.r3.resetCam(); }
+        else if (k === 'bcast' || k === 'kulube' || k === 'loca') {      /* [v210] loca (başkan, SD) yayın açısını kullanır; loca camı ve sesi üst katmandadır */ if (!(G.Ado3D && Ado3D.supported()) || S.r3fail) return; S.view = '3d'; S.cam3 = k === 'kulube' && kulAcik() ? k : 'bcast'; if (S.r3) S.r3.resetCam && S.r3.resetCam(); }
         else return;
         savePrefs(); applyView();
     }
     function syncViewUI() {
         var sup = !!(G.Ado3D && Ado3D.supported()) && !S.r3fail;
+        var kA = kulAcik(), kB = $('v3-kulube'), yB = $('v3-bcast'); if (!kA && S.cam3 === 'kulube') S.cam3 = 'bcast'; if (kB) kB.style.display = kA ? '' : 'none'; if (yB) setTxt(yB, kA ? '3B Yayın' : '3B');      // [v211] tek açı varken düğme yalnız "3B"
         [['v3-bcast', S.use3 && S.cam3 === 'bcast', 'Yayın kamerası: sahanın yarısını yandan ve yüksekten gösterir'], ['v3-kulube', S.use3 && S.cam3 === 'kulube', 'Yedek kulübesinin önünden, teknik direktörün gözünden'], ['v3-2d', !S.use3, 'Kuş bakışı 2B görünüm (klasik saha)']].forEach(function (x) {
             var b = $(x[0]); if (!b) return; b.classList.toggle('on', !!x[1]); b.setAttribute('aria-pressed', x[1] ? 'true' : 'false');
             if (x[0] !== 'v3-2d') { b.disabled = !sup; b.title = !sup ? 'Bu tarayıcı 3B (WebGL2) desteklemiyor: 2B görünüm kullanılıyor' : S.r3lost ? '3B grafik bağlamı kaybedildi: geri gelince 3B görünüme dönülür (tıklayarak yeniden dene)' : x[2]; } else b.title = x[2];
@@ -2687,7 +2689,7 @@
         // [v132] tekrarda da (kayıtlı görünen top sürme açıkken) top sürme koşusu ve dokunuş eşlemesi; kalecinin elindeki top hariç
         if (v.owner >= 0 && (live || v.dOn)) { var ownerP = sim.players[v.owner]; if (ownerP && (ownerP.role !== 'GK' || (live ? (G3 && G3.hand !== v.owner) : gkHand !== v.owner))) { carry = RG.carry; carry.id = v.owner; carry.type = (live && ownerP.dribble && ownerP.dribType === 'takeon') ? 'takeon' : 'carry'; } }
         var ST3 = RG.st, CM3 = ST3.cam;                                    // [opt] çizim durumu nesnesi karede yeniden doldurulur
-        CM3.mode = S.cam3; CM3.kulTk = G.__abKulube ? 1 : 0; CM3.replay = !live; CM3.vs = !!S.vs; CM3.odak = kamOdak(v, now, live, cel);      // [v210] tek açı: sahneler yalnız bakılan yeri değiştirir
+        if (S.cam3 === 'kulube' && !kulAcik()) S.cam3 = 'bcast'; CM3.mode = S.cam3; CM3.kulTk = G.__abKulube ? 1 : 0; CM3.replay = !live; CM3.vs = !!S.vs; CM3.odak = kamOdak(v, now, live, cel);      // [v210] tek açı: sahneler yalnız bakılan yeri değiştirir
         ST3.now = now; ST3.v = v; ST3.rings = rings; ST3.ringN = RG.n; ST3.hasGround = has; ST3.tscale = ts; ST3.celeb = cel; ST3.refPose = refPose; ST3.refCard = cardOn ? rc.kind : null; ST3.refCardT = cardOn ? (now - (rc.until - 2600)) / 1000 : -1;
         ST3.hm = hmw > 0 ? HMX.A || HMX.H : null; ST3.hmW = hmw; ST3.varOn = !!vs; ST3.crowdPulse = crowdPulse; ST3.crowdSide = crowdSide; ST3.carry = carry;
         ST3.trail = RG.trail; ST3.trailLive = RG.trailLive; ST3.trailW = RG.trailW;
