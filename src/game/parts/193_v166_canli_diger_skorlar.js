@@ -108,13 +108,13 @@ function lcvParent(st,fl){let el=document.getElementById('lcv');
   /* açık pencere varken çubuk gizlenir (goller sırada bekler); etkileşimli an sahnesinde (şut/pas düğmeleri) yalnız üstte kısa gol uyarısı çıkar */
   const bl=lcvBlocked(st);el.classList.toggle('lcv-mini',bl==='stage');
   if(bl==='modal'||(bl==='stage'&&!fl)){el.hidden=true;LCV.sig='';return;}
-  if(bl==='stage'){el.hidden=false;const k='m'+fl.id;if(LCV.sig!==k){LCV.sig=k;el.innerHTML=`<div class="lcv-mfl" role="status">${lcvFlashTxt(fl)}</div>`;}return;}
+  if(bl==='stage'){el.hidden=false;const k='m'+fl.id;if(LCV.sig!==k){LCV.sig=k;el.__ky=null;el.innerHTML=`<div class="lcv-mfl" role="status">${lcvFlashTxt(fl)}</div>`;}return;}
   el.hidden=false;const open=lcvIsOpen();el.classList.toggle('lcv-open',open);
   const lastG=lcvLastGoal(st);
   const sig=[st.key,LCV.tab,open,lcvMinTxt(st),st.rows.map(r=>r.hg+'-'+r.ag).join(','),st.us.hg+'-'+st.us.ag,fl?fl.id:0,LCV.tab==='tablo'?'t':''].join('|');
   if(sig===LCV.sig)return;LCV.sig=sig;
   const bar=`<button type="button" class="lcv-bar" data-lcv="tog" aria-expanded="${open}"><span class="lcv-dot"></span><b>Diğer maçlar</b><span class="lcv-bt">${fl?lcvFlashTxt(fl):lastG?esc(lastG):`${st.rows.length} maç · ${lcvMinTxt(st)}`}</span><i class="lcv-car">${open?'▾':'▴'}</i></button>`;
-  el.innerHTML=bar+(open?`<div class="lcv-in">${lcvHeadHTML(st)}<div class="lcv-body">${lcvBodyHTML(st)}</div></div>`:'')+(fl&&open?`<div class="lcv-fl" role="status">${lcvFlashTxt(fl)}</div>`:'');
+  kyCiz(el,bar+(open?`<div class="lcv-in">${lcvHeadHTML(st)}<div class="lcv-body">${lcvBodyHTML(st)}</div></div>`:'')+(fl&&open?`<div class="lcv-fl" role="status">${lcvFlashTxt(fl)}</div>`:''),LCV.tab+open);
   el.classList.toggle('lcv-flash',!!fl);}
 function lcvIsOpen(){if(LCV.open!=null)return LCV.open;try{const v=localStorage.getItem('lcvOpen');if(v!=null)return LCV.open=v==='1';}catch(_){}return LCV.open=window.innerWidth>=900;}
 function lcvLastGoal(st){let best=null;for(const r of st.rows){const e=r.ev[r.ev.length-1];if(e&&(!best||e[0]>=best.m))best={m:e[0],r,by:e[1]?r.a:r.h};}
@@ -203,7 +203,7 @@ function lcvAb(st,fl){const W=typeof ABM!=='undefined'&&ABM.win;if(!W||!W.docume
     if(!LCV.abOn){const t=d.getElementById('tl-tab-lcv'),t2=d.getElementById('l2t-lcv');if(t)t.classList.add('lcv-new');if(t2)t2.classList.add('lcv-new');}}
   else if(fe&&!fe.hidden)fe.hidden=true;
   if(sig===LCV.abSig)return;LCV.abSig=sig;
-  const box=d.getElementById('lcv-ab');if(box&&LCV.abOn)box.innerHTML=lcvHeadHTML(st)+`<div class="lcv-body">${lcvBodyHTML(st)}</div>`;
+  const box=d.getElementById('lcv-ab');if(box&&LCV.abOn)kyCiz(box,lcvHeadHTML(st)+`<div class="lcv-body">${lcvBodyHTML(st)}</div>`,LCV.tab);
   const sp=d.getElementById('lcv-strip');
   if(sp){const mt=lcvMinTxt(st),lg=lcvLastGoal(st),now=performance.now();
     sp.innerHTML=`<button type="button" class="lcv-sl" title="Diğer maçları aç">Diğer maçlar</button><div class="lcv-sc">${st.rows.map(r=>{const hot=LCV.hot&&LCV.hot[r.h+'|'+r.a]&&now-LCV.hot[r.h+'|'+r.a]<6000;return `<span class="lcv-ch${hot?' lcv-hot':''}">${esc(lcvShort(r.h))} <b>${st.started?r.hg+'-'+r.ag:'–'}</b> ${esc(lcvShort(r.a))}</span>`;}).join('')}<span class="lcv-ch"><i>${mt}</i></span></div><span class="lcv-sum">${fl?lcvFlashTxt(fl):esc(lg||`${st.rows.length} maç · ${mt}`)}</span><button type="button" class="lcv-x" aria-label="Şeridi daralt/genişlet" title="Daralt/genişlet">${sp.classList.contains('lcv-shut')?'▸':'▾'}</button>`;}}

@@ -261,7 +261,9 @@ game/parts/245_v208_transfer_ekrani.js
 game/parts/246_v210_oyuncu_isimleri.js
 game/parts/247_v213_muzik.js
 game/parts/248_v213_giris_ekrani.js
+@z game/data/dil_en.js
 game/parts/249_v213_dil.js
+game/parts/250_v213_kaydirma.js
 game/parts/234_v198_topa_vur.js
 game/parts/150_takvim_ligin_gercek_takim_sayisina_gore.js
 game/parts/151_yonetim_tesis_stadyum_talepler.js

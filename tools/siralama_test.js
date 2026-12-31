@@ -58,6 +58,9 @@ say('sahte kart kabul edilmez',await p.evaluate(async()=>{const h=lbListe('oyunc
 await p.waitForTimeout(21000);console.log("B taşınan",B.R.size,'A',A.R.size);
 /* canlı değişim */
 await p.evaluate(()=>{LB.son=0;const o=marketValue;marketValue=()=>25e6;save()});await p.waitForTimeout(5500);console.log('sıram',await p.evaluate(()=>lbSiram('oyuncu')));
+/* sunucular sıfırlanırsa: çevrimdışı oyuncular cihazdaki arşivden geri gelir ve sunuculara yazılır */
+{const n=await p.evaluate(()=>{const n=lbListe('oyuncu').length;lbArsivYaz('oyuncu');lbKapat();LB.tab={};LB.arO={};LB.ben={};return n});A.R.clear();B.R.clear();await p.evaluate(()=>{TAB='hub';render();TAB='lider';LB.gor='oyuncu';render()});await p.waitForTimeout(1500);const m=await p.evaluate(()=>lbListe('oyuncu').length);await p.waitForTimeout(11000);
+const k=[A,B].map(x=>[...x.R.keys()].filter(t=>t.startsWith('adofk1/lider1/oyuncu/')).length);say('sunucular sıfırlanınca çevrimdışı oyuncular kaldı',n>3&&m===n&&k[0]>=n&&k[1]>=n,JSON.stringify([n,m,k]));}
 /* TD */
 console.log('mağaza kutusu',await p.evaluate(()=>['life','zaman','lider'].map(t=>{TAB=t;render();return !!document.querySelector('.mgz-gir')})));await kar(p,P.td,'Deneme','İki');await p.evaluate(()=>{TAB='career';render()});await p.waitForTimeout(300);await p.screenshot({path:S+'/l4.png'});
 for(let i=0;i<14;i++)await p.evaluate(()=>{const f=ourFixture();while(dayType(G.s.day)!=='mac'){G.s.day++}mgrPlay(true);closeModal();});

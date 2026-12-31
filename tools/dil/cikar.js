@@ -4,7 +4,7 @@
 const fs=require('fs'),path=require('path'),R=path.resolve(__dirname,'../..');let ts;try{ts=require('typescript');}catch(e){ts=require(path.join(require('child_process').execSync('npm root -g').toString().trim(),'typescript'));}
 const H='\u0001',N=new Map();
 const norm=s=>s.replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/\s+/g,' ').trim();
-function ekle(s,f){s=norm(s).replace(/\u0001/g,'{}');if(!/[A-Za-zÇĞİÖŞÜçğıöşüâîû]{2}/.test(s.replace(/\{\}/g,'')))return;const o=N.get(s)||{n:0,f:new Set()};o.n++;o.f.add(f);N.set(s,o);}
+function ekle(s,f){s=norm(s).replace(/\u0001/g,'{}').replace(/\{[a-zA-Z]{1,6}\}/g,'{}');if(!/[A-Za-zÇĞİÖŞÜçğıöşüâîû]{2}/.test(s.replace(/\{\}/g,'')))return;const o=N.get(s)||{n:0,f:new Set()};o.n++;o.f.add(f);N.set(s,o);}
 function html(s,f){/* öznitelikler */s.replace(/(?:title|aria-label|placeholder|alt|data-key)="([^"]*)"/g,(m,a)=>{ekle(a,f);});
   s=s.replace(/<style[\s\S]*?<\/style>/g,'').replace(/<!--[\s\S]*?-->/g,'');for(const p of s.split(/<\/?[a-zA-Z][^<>]*>|<[a-zA-Z][^<>]*$|^[^<>]*"[^<>]*>/))ekle(p,f);}
 const TRH=/[çğıöşüÇĞİÖŞÜâ]/;

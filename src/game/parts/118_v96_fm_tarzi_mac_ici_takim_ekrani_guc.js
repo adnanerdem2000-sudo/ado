@@ -21,7 +21,7 @@ fxShout=(old=>function(k){const S=FX;if(S&&S.ab&&ABM.sim)return abShoutRx(k);ret
 /* ---------- panel ---------- */
 function abTeamOpen(tab){const W=ABM.win,S=ABM.fx;if(!W||!S)return;const d=W.document;let ov=d.getElementById('abh-team');if(!ov){ov=d.createElement('div');ov.id='abh-team';d.body.appendChild(ov);ov.addEventListener('click',abTeamClick);}
   if(tab)ABT.tab=tab;const st=W.ado2d.state;if(st.running&&!ABM.subPz&&ABT.tab==='kadro'){ABM.subPz=1;try{W.pauseMatch();}catch(e){}}
-  ov.innerHTML=abTeamHTML();ov.hidden=false;}
+  kyCiz(ov,abTeamHTML(),ABT.tab);ov.hidden=false;}
 function abTeamHTML(){const S=ABM.fx,U=S.U,w=!!S.watch,can=!S.pl3&&!S.scr&&!S.ref3,left=5-(U.subs||0),mn=fxMin();
   const on=fxOn(U).slice().sort((a,b)=>abOrd(a)-abOrd(b)),bench=(U.bench||[]),sel=ABT.sel&&on.find(p=>p.k===ABT.sel);
   const tabs=[['kadro','Kadro ve değişiklik'],['sesle','Kenardan seslen'],['yakl','Yaklaşım']].map(([k,n])=>`<button type="button" class="abt-tab${ABT.tab===k?' on':''}" data-tt="${k}">${n}</button>`).join('');
@@ -66,5 +66,5 @@ abSubOpen=function(){abTeamOpen('kadro');};
 abSideOpen=function(){abTeamOpen('sesle');};
 /* her yeni maçta tepkiler sıfırlanır; ekran açıksa canlı güncellenir */
 fxStart=(old=>function(o){ABT.react={};ABT.last=null;ABT.sel=null;ABT.tab='kadro';return old.apply(this,arguments);})(fxStart);
-setInterval(()=>{try{const W=ABM.win;if(!W||!ABM.fx)return;const ov=W.document.getElementById('abh-team');if(ov&&!ov.hidden&&ABT.tab!=='kadro'||ov&&!ov.hidden&&!ABM.subPz)ov.innerHTML=abTeamHTML();}catch(e){}},1500);
+setInterval(()=>{try{const W=ABM.win;if(!W||!ABM.fx)return;const ov=W.document.getElementById('abh-team');if(ov&&!ov.hidden&&ABT.tab!=='kadro'||ov&&!ov.hidden&&!ABM.subPz)kyCiz(ov,abTeamHTML(),ABT.tab);}catch(e){}},1500);
 

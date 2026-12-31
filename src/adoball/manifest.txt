@@ -8,6 +8,7 @@ style.css
 body.html
 | <script>
 | try{parent.adoSesYama&&parent.adoSesYama(window);}catch(e){}
+| try{parent.dilKur&&parent.dilKur(window);}catch(e){}
 js/1_mac_motoru.js
 data/snd_data.js
 js/1_mac_motoru_2.js

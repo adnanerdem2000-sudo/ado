@@ -3479,3 +3479,6 @@ html.alt-cubuk #tabsIn .tab.cont small{grid-column:1/-1;grid-row:2;font-size:11p
 .tp8-bos{text-align:center;padding:22px 12px;color:var(--chalk-2)}.tp8-bos p{margin:0 auto 12px;max-width:38ch}.tp8-bos .btn,.tp8-bos .cta{width:auto;margin:0 4px 6px}
 .tp8-oz{margin-top:10px}.tp8-oz>summary{cursor:pointer;padding:12px 4px;font-weight:700}.tp8-oz .trl-side{margin-top:6px}
 @media (min-width:900px){.tp8{max-width:900px}.tp8-kt{max-width:900px}.tp8-pos{display:flex}.tp8-pos .chip{padding:8px 16px}.tp8-fp .trl-fls{grid-template-columns:repeat(4,minmax(0,1fr))}.tp8-o{grid-template-columns:44px minmax(0,1fr) 90px 110px}}
+/* v213: Türkçe dışındaki dillerde daha uzun kelimeler */
+html:not([lang=tr]).alt-cubuk #tabsIn .tab.cont b{font-size:12px;letter-spacing:0}
+html:not([lang=tr]).alt-cubuk #tabsIn .tab>span:not(.badge),html:not([lang=tr]).alt-cubuk #tabsIn .tab.cont small{overflow:hidden;text-overflow:ellipsis;max-width:100%}

@@ -5,7 +5,7 @@
    Hiçbir şey oyuncu giriş ekranında (238) takma adını onaylamadan gönderilmez, kutuyu kaldıran görünmez; gönderilen: takma ad, kariyerdeki isim, kulüp, yaş, mevki, puan satırı ve yüz seçimi.
    238'deki ortak sunucu ayarı doluysa MQTT hiç kullanılmaz (ft… işlevleri).
    Bağlantı yalnız sayfa açıkken ya da kayıt gönderilirken açılır. Meslek başına bir kayıt: o meslekteki en iyi kariyer. */
-const LB_K='fk_lider_v1',LB_T='adofk1/lider1/',LB_GUN=864e5,LB_OMUR=90*LB_GUN;
+const LB_K='fk_lider_v1',LB_T='adofk1/lider1/',LB_GUN=864e5,LB_OMUR=365*LB_GUN;
 const LB_AD=k=>PROF[k].n;
 const LB_SIRA=['oyuncu','td','bsk','sd','yrd','scout','dr','ref'].filter(k=>PROF[k]&&PN_M[k]);
 const LB={cons:[],prof:null,tab:{},yuz:{},bek:null,son:0,ciz:0,bak:0,acAt:0,anahtar:null,duzen:false};
@@ -38,6 +38,11 @@ async function lbAl(c,topic,pay){if(!topic.startsWith(LB_T)||pay.length<20||pay.
   const g=lbGecerli(o,p);if(!g)return;
   try{const pub=lbU8(P.k);if(await lbKim(pub)!==id)return;const K=await crypto.subtle.importKey('raw',pub,LB_EC,false,['verify']);if(!await crypto.subtle.verify(LB_SG,K,lbU8(P.g),mpTE.encode(P.b)))return;}catch(e){return;}
   const w=T.get(id);if(w&&w.t>g.t)return;c.gor[p+id]=g.t;if(w&&w.t===g.t)return;g.id=id;g.ham=pay.slice();T.set(id,g);lbCizPlan();}
+/* arşiv (v213): görülen imzalı kayıtlar (silme kaydı dahil) cihazda da durur. Tablo açılınca oradan yüklenir ve lbTamamla eksik sunuculara geri yazar:
+   ortak sunucular sıfırlansa bile çevrimdışı oyuncular yerini kaybetmez. İmza yüklerken yeniden sınanır. */
+const LB_AK='fk_lider_arsiv_',LB_AN=60;
+function lbArsivYaz(p){if(hsVar()||!p||!LB.tab[p])return;try{const L=[...LB.tab[p].values()].filter(x=>x.ham),A=L.filter(x=>!x.d).sort((a,b)=>b.s-a.s).slice(0,LB_AN).concat(L.filter(x=>x.d).sort((a,b)=>b.t-a.t).slice(0,20)),j=JSON.stringify(A.map(x=>[x.id,mpTD.decode(x.ham)]));if(A.length&&j!==LB.arS){localStorage.setItem(LB_AK+p,j);LB.arS=j;}}catch(e){}}
+async function lbArsivOku(p){if(hsVar())return;LB.arO=LB.arO||{};if(LB.arO[p])return;LB.arO[p]=1;let L=[];try{L=JSON.parse(localStorage.getItem(LB_AK+p)||'[]');}catch(e){}if(!Array.isArray(L))return;const c={gor:{}};for(const x of L.slice(0,LB_AN+20))try{await lbAl(c,LB_T+p+'/'+x[0],mpTE.encode(x[1]));}catch(e){}}
 const lbBenId=()=>hsVar()?hsS().uid:lbS().id;
 function lbListe(p){const T=LB.tab[p],B=LB.ben&&LB.ben[p];if(!T&&!B)return [];const L=T?[...T.values()]:[];if(B&&B.id===lbBenId()&&!(T&&T.has(B.id)))L.push(B);return L.filter(x=>!x.d&&(hsVar()||x.t>Date.now()-LB_OMUR)).sort((a,b)=>b.s-a.s||(b.x[0]+b.x[1]+b.x[2])-(a.x[0]+a.x[1]+a.x[2])||a.t-b.t||(a.id<b.id?-1:1));}
 function lbSiram(p){const id=lbBenId();if(!id||!LB.tab[p])return 0;const i=lbListe(p).findIndex(x=>x.id===id)+1;return hsVar()&&i>FT_EN?0:i;}/* ilk 100 dışında sıra bilinmez */
@@ -81,7 +86,7 @@ function lbBasla(){LB.acAt=Date.now();if(hsVar()){if(LB.prof)ftBasla(LB.prof);cl
   else for(const c of LB.cons)if(c.st==='bağlı'){lbAbone(c);lbBosalt(c);}}
 function lbKapat(){clearInterval(LB.bak);ftBirak();for(const c of LB.cons){c.dead=true;clearTimeout(c.rt);clearInterval(c.ping);try{if(c.ws){if(c.ws.readyState===1)c.ws.send(new Uint8Array([0xE0,0]));c.ws.close();}}catch(e){}}LB.cons=[];LB.prof=null;}
 /* sayfa kapandıysa ve gönderilecek kayıt kalmadıysa bağlantıyı bırak */
-function lbBekci(){if($('#lbKok')){LB.acAt=Date.now();LB.cons.forEach(lbTamamla);return;}LB.prof=null;const s=Date.now()-LB.acAt,b=Object.values(LB.bek||{});if(s>25000||(s>8000&&b.every(x=>x.ok))){if(b.some(x=>x.ok))LB.bek=null;lbKapat();}}
+function lbBekci(){if($('#lbKok')){LB.acAt=Date.now();LB.cons.forEach(lbTamamla);if(Date.now()-(LB.arT||0)>15000){LB.arT=Date.now();lbArsivYaz(LB.prof);}return;}if(LB.prof)lbArsivYaz(LB.prof);LB.prof=null;const s=Date.now()-LB.acAt,b=Object.values(LB.bek||{});if(s>25000||(s>8000&&b.every(x=>x.ok))){if(b.some(x=>x.ok))LB.bek=null;lbKapat();}}
 
 /* ---------- kendi kaydın ---------- */
 function lbGovde(S,X){const p=G.p,L=PL();return {v:1,p:X.p,t:Date.now(),n:lbAd(p.name)||lbAd(S.ad),k:lbAd(S.ad),s:X.v,x:X.x,c:G.staff==='ref'?'':G.club||'',a:p.age|0,m:X.p==='oyuncu'?(meTag(p)||''):'',e:G.phase==='retired'?1:0,l:{sk:L.sk,hc:L.hc,hs:L.hs,bd:p.age<18?null:L.bd||null}};}
@@ -115,7 +120,7 @@ function lbKatil(){if(!lbKripto())return '';if(!G||G.phase==='tryout')return `<s
       <p class="muted">${X.hz?'Bu kariyer hazır bir kulüple başladı, bu yüzden tabloya girmez. Tabloda yalnız alttan başlayan kariyerler yarışır.':!X.ok?`Tabloya girmek için ${X.en-X.n} ${pnBirim(X.p)} daha gerekiyor.`:bas?`Tabloda bu meslekteki daha iyi kariyerin duruyor (${esc(o.b.n)}, ${M.f(o.b.s)}). Bu kariyer onu geçince yerini alır.`:'Puanın oynadıkça kendiliğinden güncellenir.'}</p></section>`;}
   return `<section class="panel lid-kt"><b>Tabloda görünmüyorsun</b><p class="muted">Katılırsan takma adın, kariyerindeki isim, yüzün, yaşın, oynadığın kulüpler, sezon istatistiklerin ve kupaların herkese görünür.</p><div class="offer-btns"><button class="cta sm" data-act="lbKat">Tabloya katıl</button></div></section>`;}
 function lbSayfa(){if(!LB.gor||!PN_M[LB.gor])LB.gor=(pnPuan()||{}).p||'oyuncu';
-  setTimeout(()=>{if($('#lbKok')&&lbKripto()){if(LB.prof!==LB.gor){LB.prof=LB.gor;LB.acAt0=Date.now();setTimeout(lbCizPlan,2700);}lbBasla();}},0);
+  setTimeout(()=>{if($('#lbKok')&&lbKripto()){if(LB.prof!==LB.gor){LB.prof=LB.gor;LB.acAt0=Date.now();setTimeout(lbCizPlan,2700);lbArsivOku(LB.gor);}lbBasla();}},0);
   return `<div id="lbKok"><h2 class="h">Canlı sıralama</h2><p class="muted lid-a">Oyunu oynayan herkes, meslek meslek. Kariyerini görmek için bir oyuncuya dokun.</p>
     <div class="chips lid-p" role="tablist">${LB_SIRA.map(k=>`<button class="chip" role="tab" data-act="lbMes" data-k="${k}" aria-pressed="${k===LB.gor}">${esc(LB_AD(k))}</button>`).join('')}</div>
     <p class="muted lid-a">${esc(PN_M[LB.gor].a)} Tabloya girmek için en az ${LB.gor==='scout'?'1 keşif':PN_EN+' '+(LB.gor==='dr'?'vaka':'resmî maç')} gerekir.</p>
