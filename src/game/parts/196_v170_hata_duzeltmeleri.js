@@ -42,7 +42,7 @@ msgHTML=(old=>function(m){const h=old.apply(this,arguments);try{if(h.indexOf('ms
     return r;}}catch(e){}return h;})(msgHTML);
 function v170NavItem(id){try{for(const [,its] of navHam())for(const it of its)if(it[0]===id)return it[2];}catch(e){}return null;}
 ACTX.v170Git=el=>{const k=el.dataset.k;try{if(!$('#modal').hidden)closeModal();}catch(e){}
-  if(k==='bids'){TAB='squad';KTAB='transfer';try{STB.trf='gel';}catch(e){}}
+  if(k==='bids')TAB='trc';
   else if(k==='din'){const a=v170NavItem('din');if(a){TAB=a.tab;if(a.k)KTAB=a.k;}else{TAB='squad';KTAB='iliski';}}
   else if(k==='agent'){TAB='agent';}
   render();window.scrollTo(0,0);};

@@ -78,7 +78,7 @@ const V170_HLP_PR={
   yrd:['Yardımcı antrenör, gözlemci, doktor','Yardımcı antrenör maçı','Teknik ekip meslekleri','Teknik ekip görev panosu'],
   scout:['Yardımcı antrenör, gözlemci, doktor','Gözlem haritası','Gözlemci raporu','Gözlemci ağı','Transferlerim (gözlemci)','Yönetime baskı (gözlemci)'],
   dr:['Yardımcı antrenör, gözlemci, doktor','Doktor gelişimi','Doktor: muayene odası'],
-  sd:['Yeni meslekler: sportif direktör, kulüp başkanı, hakem','Transfer merkezi, kadro planlayıcı, maç analizi','Transfer ve kiralık görüşmeleri','Transfer dönemleri'],
+  sd:['Yeni meslekler: sportif direktör, kulüp başkanı, hakem','Transfer, kadro planlayıcı, maç analizi','Transfer ve kiralık görüşmeleri','Transfer dönemleri'],
   bsk:['Yeni meslekler: sportif direktör, kulüp başkanı, hakem','Yönetim','Finans, kiralıklar, ödüller','Transfer dönemleri'],
   ref:['Yeni meslekler: sportif direktör, kulüp başkanı, hakem','Hakem modu: canlı karar','Hakem: ciddi kararlar ya da tüm kararlar','Hakem hataları: türüne göre eksi puan','Hakem teknolojileri','VAR: monitöre yürüyüş ve nihai karar','VAR ve tartışmalı kararlar','MHK: uyarı, görevden uzaklaştırma, men','Kart kuralları ve cezalar']};
 const V170_HLP_GIR={

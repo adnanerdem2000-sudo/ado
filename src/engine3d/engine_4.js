@@ -5317,7 +5317,8 @@
             var root = a.rM, cyw = Math.cos(a.dYaw), syw = Math.sin(a.dYaw);      // [opt] kök matrisi satır içi: mtrs(root, x, ry, z, 0, yaw, 0, sc, ws) ile aynı
             root[0] = cyw * ws; root[1] = 0; root[2] = -syw * ws; root[3] = 0; root[4] = 0; root[5] = sc; root[6] = 0; root[7] = 0; root[8] = syw * ws; root[9] = 0; root[10] = cyw * ws; root[11] = 0; root[12] = x; root[13] = ry; root[14] = z; root[15] = 1;
             if (!(isFinite(a.gaP) && isFinite(a.ph))) { if (OT.on) { otQ9('vN')[5]++; if (!OT.nan7) OT.nan7 = ['poz öncesi', +CLK.toFixed(3), a.gaP, a.gaC, a.gaD, a.ph, a.spd, a.ac && a.ac.init ? a.ac.k : 0]; } if (!isFinite(a.gaP)) a.gaP = 0; if (!isFinite(a.ph)) a.ph = 0; }      // [v192] adım evresi NaN: poz NaN olmasın
-            a.gaRT = -1; poseFor(a, a.spd, t, mods); if (OT.on && !OT.nan4) { for (var pn9 = 0; pn9 < 39; pn9++) if (pose[pn9] !== pose[pn9]) { OT.nan4 = ['poseFor', pn9, a.ac && a.ac.init ? a.ac.k : 0, a.ac && a.ac.init ? a.ac.mode : -1, a.ac ? +(CLK - a.ac.tc).toFixed(3) : 0, +(a.spd || 0).toFixed(2), +(a.accS || 0).toFixed(2), +(a.yawR || 0).toFixed(2), a.fat9, a.hk9, a.set9, a.bsW9, a.lookX, a.readyK, a.holdK, 'gaP', a.gaP, a.gaC, a.gaD, a.ph, a.gaW, PW_]; break; } } if (a.gaRT === t && (a.gaRX || a.gaRZ)) { root[12] += a.gaRX; root[14] += a.gaRZ; } if (FK_ON) footIK(a, root); if (NC_ON && BK_ON) legNoCross(a); if (GD_ON) ctGround(a, root); if (CT_ON && a.ac && a.ac.k === 18) ctKickIK(a, root); if (V8.kk && a.ac && a.ac.k === 16) ctRecvIK(a, root); if (V8.kk && a.ac && a.ac.k === 12) ctTackleIK(a, root); if (V8.hd && a.ac && a.ac.k === 11) ctHeadIK(a, root); if (V8.kk && (a.carryK || 0) > .3 && !(a.ac && a.ac.init && CLKOK && CLK >= a.ac.t0 && CLK < a.ac.te)) ctDribIK(a, root); if (CT3_ON && a.needHand && (a.holdK || 0) > .05 && !(a.ac && a.ac.init && CLK >= a.ac.t0 && a.ac.k >= 4 && a.ac.k <= 9)) ctGkHoldIK(a, root); else a.hik = 0; if (GKIK_ON && CLKOK && a.ac && a.ac.init && (a.ac.k === 1 || a.ac.k === 2) && !(a.hik > .05)) ctGkSaveIK(a, root); if (V8.fl && FK_ON) fkPin(a, root); if (V8.bd && (a.hk9 || 0) > .05) hk9IK(a, root); { a.bdL9 = pose[0] + pose[3]; a.bdR9 = pose[2]; a.bdK9 = (pose[24] + pose[33]) * .5; a.bdA9 = Math.abs(pose[9] - pose[15]); } if (V8.fl && poseBad8()) { if (OT.on) otQ9('vS')[2]++; if (OT.on && !OT.nan3) OT.nan3 = 'poz NaN: ' + (a.ac && a.ac.init ? 'k' + a.ac.k + ' m' + a.ac.mode : 'aksiyonsuz') + ' fk ' + JSON.stringify(a.fk && a.fk.map(function (q) { return [q.lk, q.sw > 0 ? 1 : 0, q.pp]; })); a.gaRT = -1; poseFor(a, a.spd, t, mods); } bodyDQ(pose, a.dqc);      // [v188] NaN koruması: IK bozduysa IK'sız poz      // [gasp] kalca salinimi kokte
+            if (a.hmW >= 1) { pose.set(a.hmP); bodyDQ(pose, a.dqc); } else {      // [v208] hareket motoru: poz hazır gelir, düzeltme katmanları çalışmaz
+            a.gaRT = -1; poseFor(a, a.spd, t, mods); if (OT.on && !OT.nan4) { for (var pn9 = 0; pn9 < 39; pn9++) if (pose[pn9] !== pose[pn9]) { OT.nan4 = ['poseFor', pn9, a.ac && a.ac.init ? a.ac.k : 0, a.ac && a.ac.init ? a.ac.mode : -1, a.ac ? +(CLK - a.ac.tc).toFixed(3) : 0, +(a.spd || 0).toFixed(2), +(a.accS || 0).toFixed(2), +(a.yawR || 0).toFixed(2), a.fat9, a.hk9, a.set9, a.bsW9, a.lookX, a.readyK, a.holdK, 'gaP', a.gaP, a.gaC, a.gaD, a.ph, a.gaW, PW_]; break; } } if (a.gaRT === t && (a.gaRX || a.gaRZ)) { root[12] += a.gaRX; root[14] += a.gaRZ; } if (FK_ON) footIK(a, root); if (NC_ON && BK_ON) legNoCross(a); if (GD_ON) ctGround(a, root); if (CT_ON && a.ac && a.ac.k === 18) ctKickIK(a, root); if (V8.kk && a.ac && a.ac.k === 16) ctRecvIK(a, root); if (V8.kk && a.ac && a.ac.k === 12) ctTackleIK(a, root); if (V8.hd && a.ac && a.ac.k === 11) ctHeadIK(a, root); if (V8.kk && (a.carryK || 0) > .3 && !(a.ac && a.ac.init && CLKOK && CLK >= a.ac.t0 && CLK < a.ac.te)) ctDribIK(a, root); if (CT3_ON && a.needHand && (a.holdK || 0) > .05 && !(a.ac && a.ac.init && CLK >= a.ac.t0 && a.ac.k >= 4 && a.ac.k <= 9)) ctGkHoldIK(a, root); else a.hik = 0; if (GKIK_ON && CLKOK && a.ac && a.ac.init && (a.ac.k === 1 || a.ac.k === 2) && !(a.hik > .05)) ctGkSaveIK(a, root); if (V8.fl && FK_ON) fkPin(a, root); if (V8.bd && (a.hk9 || 0) > .05) hk9IK(a, root); { a.bdL9 = pose[0] + pose[3]; a.bdR9 = pose[2]; a.bdK9 = (pose[24] + pose[33]) * .5; a.bdA9 = Math.abs(pose[9] - pose[15]); } if (V8.fl && poseBad8()) { if (OT.on) otQ9('vS')[2]++; if (OT.on && !OT.nan3) OT.nan3 = 'poz NaN: ' + (a.ac && a.ac.init ? 'k' + a.ac.k + ' m' + a.ac.mode : 'aksiyonsuz') + ' fk ' + JSON.stringify(a.fk && a.fk.map(function (q) { return [q.lk, q.sw > 0 ? 1 : 0, q.pp]; })); a.gaRT = -1; poseFor(a, a.spd, t, mods); } if (a.hmW > 0) for (var hp9 = 0; hp9 < 39; hp9++) { var hd9 = a.hmP[hp9] - pose[hp9]; pose[hp9] += (hp9 === 1 ? hd9 : Math.atan2(Math.sin(hd9), Math.cos(hd9))) * a.hmW; } bodyDQ(pose, a.dqc); }      // [v188] NaN koruması: IK bozduysa IK'sız poz      // [gasp] kalca salinimi kokte
             if (a.needHand) { if (!a.hR) { a.hR = new Float32Array(3); a.hL = new Float32Array(3); } handsModel(a.dqc); xform(root, gkQ, a.hR); xform(root, gkQ2, a.hL); }   // [gk] avuç noktaları (top elde)
             if (VQ.sh) {                                                     // [vq] temas gölgesi için göğüs + ayak ortası (dünya)
                 if (!a.cP) a.cP = new Float32Array(6);
@@ -5415,7 +5416,15 @@
         }
         /* [v188] görünen topun bu karedeki konumu. Eskiden gölge geçişinden (gölge haritası + temas gölgesi) SONRA hesaplanıyordu: topun gölgesi
            bir kare geride kalıyordu (25 m/sn şutta ~0,8 m). Şimdi aktörlerden sonra, gölgelerden önce (V8.sh). */
+        /* [v208] hareket motorunun topu: eski top yolunun durumu bozulmadan üstüne yazılır, sonraki karede geri alınır */
+        var HMG = { on: 0, x: 0, y: 0, z: 0, held: false, ok: false };
+        function hmBall(st, H) {
+            HMG.on = 0; if (!H) return; var w = st.hmW, q = H.top; HMG.on = 1; HMG.x = GB.x; HMG.y = GB.y; HMG.z = GB.z; HMG.held = GB.held; HMG.ok = GB.ok; if (!GB.ok) w = 1;
+            GB.x += (q.x - GB.x) * w; GB.y += (q.z + .17 - GB.y) * w; GB.z += (q.y - GB.z) * w; if (w > .5) { GB.held = q.elde >= 0; GHB.on = 0; V7X.nb = 0; } GB.ok = true;
+            if (w > .5 && H.top2.on) { GHB.on = 1; GHB.x = H.top2.x; GHB.y = H.top2.z + .17; GHB.z = H.top2.y; GHB.qx = GHB.qy = GHB.qz = 0; GHB.qw = 1; }
+        }
         function ballStep8(v, bx, bz) {
+            if (HMG.on) { HMG.on = 0; GB.x = HMG.x; GB.y = HMG.y; GB.z = HMG.z; GB.held = HMG.held; GB.ok = HMG.ok; GHB.on = 0; }
             var gn9 = OT.on && !OT.nan5 ? function (w) { if (!OT.nan5 && !(isFinite(GB.x) && isFinite(GB.y) && isFinite(GB.z))) OT.nan5 = [w, +CLK.toFixed(3), v.owner, OAB.on ? 1 : 0, OAB.hc ? OAB.hc.k : -1, OAB.hc ? OAB.hc.out : -1, OAB.rt, OAB.tau, OAB.h0, OAB.vz, OAB.ox, OAB.oy, OAB.oz, SPB.on ? 1 : 0, GHB.on ? 1 : 0, GB.held ? 1 : 0, v.bx, v.by, v.bz]; } : null;      // [v192] ölçüm: NaN'ı üreten top adımı
             gkBall(v); if (gn9) gn9('gk');                                   // [gk] görsel top: kalecinin elinde / kestirilen yolda / bırakış sonrası
             spBall(v); if (gn9) gn9('sp');                                   // [sp] duran top: temasa dek noktada, taçta ellerde, bırakışta motor topuna sönen ofset / yay
@@ -5431,6 +5440,7 @@
             if (PEND.length && !progsReady()) return false;                  // [opt] programlar henüz hazır değil
             if (SKN && SKN.job && !(st.clock != null && !st.noAct)) bodyJobStep(4);      // [v133] yakin cekim agi canli oyunda karede uretilmez (bosta / mac oncesi _bodyReady)
             var v = st.v, now = st.now, dt = clamp((now - lastNow) / 1000, .001, .1); lastNow = now;
+            var HM9 = st.hm && st.hmW > 0 && st.hm.top.ok ? st.hm : null;      // [v208] hareket motorunun bu karedeki pozları ve topu
             var t = now / 1000, i, bx = v.bx, bz = v.by;
             FRM[0] = bx; FRM[1] = bz; FRM[2] = dt; FRM[3] = t;                    // [opt] kare değerleri (aktör işlevleri kutulanmış sayı argümanı almaz)
             if (!(S.ball.px > -1e9)) { S.ball.px = bx; S.ball.pz = bz; }
@@ -5554,7 +5564,9 @@
                    , mk = kq >= 0 && kq < 1 ? kq : 0, mc = !!(cel && cel.indexOf(i) >= 0) && !(V7_ON && a.ac && a.ac.k === 20 && CLKOK && CLK >= a.ac.t0 - .3 && CLK < a.ac.te);      // [v187] sevinç jesti sürüyorsa kollar jestte
                 if (mc) a.spd *= .3;
                 MOD_M.kick = mk; MOD_M.celeb = mc;                               // [oa] yeniden kullanılan nesne
-                FRM[4] = a.hScale != null ? a.hScale : .98; actPrep(a, mk || mc ? MOD_M : null, SHD);
+                FRM[4] = a.hScale != null ? a.hScale : .98; a.hmW = 0;
+                if (HM9) { var hr9 = HM9.P[i]; HM9.olcek(i, FRM[4], a.wScale != null ? a.wScale : FRM[4]); if (hr9.var) { a.hmW = st.hmW; a.hmP = hr9.pose; a.dX += (hr9.X - a.dX) * a.hmW; a.dZ += (hr9.Z - a.dZ) * a.hmW; a.dYaw = angLerp(a.dYaw, hr9.yaw, a.hmW); a.rY = (a.rY || 0) * (1 - a.hmW); a.yaw = angLerp(a.yaw, hr9.yaw, a.hmW); } }
+                actPrep(a, mk || mc ? MOD_M : null, SHD);
             }
             if (OLC7.on && CLKOK) olc7Frame(v, dt * ts);      // [v187] ışınlanma / ayak kayması ölçücüsü
             var r = S.ref; r.ok = 0;
@@ -5593,7 +5605,7 @@
                 } else aa.fOk = 0;
             }
             if (V7_ON) { try { v7XUpdate(st, dt, ts, SHD); } catch (e) { V7X.n = 0; V7X.nb = 0; } }      // [v187] top görevlileri, giren / çıkan oyuncu
-            var BS8 = V8.sh ? 1 : 0; if (BS8) { ballStep8(v, bx, bz); gb9Mark(); }      // [v188] top gölgelerden önce
+            var BS8 = V8.sh ? 1 : 0; if (BS8) { ballStep8(v, bx, bz); gb9Mark(); hmBall(st, HM9); }      // [v188] top gölgelerden önce
             if (SHD) {
                 gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFB); gl.viewport(0, 0, SHADOW_SIZE * SHX, SHADOW_SIZE);
                 gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.colorMask(false, false, false, false); gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -5771,7 +5783,7 @@
             }
             // --- top ---
             gl.useProgram(pLit.p); gl.uniformMatrix4fv(pLit.u.uVP, false, VP); light(pLit); gl.uniform1f(pLit.u.uEmis, 0);
-            if (!BS8) { ballStep8(v, bx, bz); gb9Mark(); }      // [v188] eski sıra (V8.sh kapalı): top gölge geçişinden sonra
+            if (!BS8) { ballStep8(v, bx, bz); gb9Mark(); hmBall(st, HM9); }      // [v188] eski sıra (V8.sh kapalı): top gölge geçişinden sonra
             if (R._trace && R._trace.length < 40000) {
                 var trr = [+CLK.toFixed(3), +GB.x.toFixed(3), +GB.y.toFixed(3), +GB.z.toFixed(3), +v.bx.toFixed(3), +v.by.toFixed(3), +v.bz.toFixed(3), GB.held ? 1 : 0, v.owner, OAB.hc ? OAB.hc.k : (OAB.on ? -2 : OAB.ts ? -3 : -1), GB_HOLD, +BJ.sc.toFixed(2)];
                 if (R._traceFeet) {      // [olcum] cizilen pozdan ayak uclari (top sahibi)
@@ -5832,7 +5844,7 @@
             ballDraw(true);
             if (GHB.on) { BL_T[0] = GHB.x; BL_T[1] = ballY(GHB.y); BL_T[2] = GHB.z; BL_Q[0] = GHB.qx; BL_Q[1] = GHB.qy; BL_Q[2] = GHB.qz; BL_Q[3] = GHB.qw; mquat(tmpM, BL_T, BL_Q, BL_S); gl.uniformMatrix4fv(pLit.u.uM, false, tmpM); ballDraw(true); }      // [fiz] oyundan cikan top
             for (var x7b2 = 0; x7b2 < V7X.nb; x7b2++) { BL_T[0] = V7X.ball[x7b2 * 3]; BL_T[1] = V7X.ball[x7b2 * 3 + 1]; BL_T[2] = V7X.ball[x7b2 * 3 + 2]; mquat(tmpM, BL_T, V7_Q, BL_S); gl.uniformMatrix4fv(pLit.u.uM, false, tmpM); ballDraw(true); }      // [v187] görevlinin elindeki top
-            if (st.xb) for (var x7f = 0; x7f + 2 < st.xb.length; x7f += 3) { BL_T[0] = st.xb[x7f]; BL_T[1] = ballY(Math.max(.17, st.xb[x7f + 1])); BL_T[2] = st.xb[x7f + 2]; mquat(tmpM, BL_T, V7_Q, BL_S); gl.uniformMatrix4fv(pLit.u.uM, false, tmpM); ballDraw(true); }      // [v187] çizgi dışında duran eski top
+            if (st.xb && !HM9) for (var x7f = 0; x7f + 2 < st.xb.length; x7f += 3) { BL_T[0] = st.xb[x7f]; BL_T[1] = ballY(Math.max(.17, st.xb[x7f + 1])); BL_T[2] = st.xb[x7f + 2]; mquat(tmpM, BL_T, V7_Q, BL_S); gl.uniformMatrix4fv(pLit.u.uM, false, tmpM); ballDraw(true); }      // [v187] çizgi dışında duran eski top
             if (VQ.mat) gl.uniform1f(pLit.u.uSpec, 0);
             gl.uniform4f(pLit.u.uColor, 1, 1, 1, 1);
             // --- yarı saydam: cam, ağlar ---

@@ -15,7 +15,7 @@ js/1_mac_motoru_2.js
 | <script>
 js/2_arayuz.js
 | </script>
-| <script>window.Ado3D = parent.Ado3D;</script>
+| <script>window.Ado3D = parent.Ado3D; window.AdoHareket = parent.AdoHareket;</script>
 | <script>
 js/3_cekirdek_2d/000_adoball_2d_cekirdek_dom_suz_deterministik.js
 js/3_cekirdek_2d/001_adoball_2d_spiker.js

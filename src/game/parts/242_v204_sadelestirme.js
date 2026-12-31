@@ -15,11 +15,11 @@ function sd4Ne(){try{if(!G||!G.s)return '';if(G.phase!=='season')return G.phase=
 /* [satır adı, üyeler, sekme gösterme] — üyeler menü kimliğidir; tek üye görünüyorsa satır kendi adını taşır */
 const SD4_M={
   Takım:[['Kadro',['kadro','trep','din','soz','plan']],['Taktik ve maç',['taktik','prep','mrep']],['Antrenman',['train','setp']],['Teknik ekip',['ekip']],['Altyapı',['acad','res']]],
-  Transfer:[['Transfer',['trc','trf','loans','tlog']],['Gözlem ağı',['gzl']]],
+  Transfer:[['Transfer',['trf','trc','loans','tlog']],['Gözlem ağı',['gzl']]],
   Rekabet:[['Lig',['league','fix','goal','cup'],1],['Avrupa',['avr']],['İstatistikler',['stats','rdr']],['Transferler',['tlog']],['Ödüller ve efsaneler',['awards','bdo','leg']]],
   Kulüp:[['Yönetim',['board','hist']],['Keşifler',['disc','w50','pr172o']],['Sağlık ekibi',['med','drt']]],
   Kariyer:[['Kariyerim',['career','lcg','sezon','zaman']],['Canlı sıralama',['lider']],['Menajer ve sponsorlar',['agent']],['Yaşam ve mağaza',['life','night']]]};
-const SD4_AD={kadro:'Kadro',trep:'Rapor',din:'Dinamikler',soz:'Sözleşmeler',plan:'Planlayıcı',prep:'Maç hazırlığı',mrep:'Maç analizi',setp:'Duran toplar',acad:'Altyapı',res:'Rezerv takımlar',trc:'Merkez',trf:'Pazar',loans:'Kiralıklar',tlog:'Tüm transferler',
+const SD4_AD={kadro:'Kadro',trep:'Rapor',din:'Dinamikler',soz:'Sözleşmeler',plan:'Planlayıcı',prep:'Maç hazırlığı',mrep:'Maç analizi',setp:'Duran toplar',acad:'Altyapı',res:'Rezerv takımlar',trc:'Görüşmeler',trf:'Oyuncu ara',loans:'Kiralıklar',tlog:'Tüm transferler',
   stats:'İstatistikler',rdr:'Rakip radarı',awards:'Ödüller',bdo:'Ballon d’Or',leg:'Efsaneler',board:'Yönetim',hist:'Kulüp tarihi',disc:'Keşiflerim',w50:'50 yıldız',pr172o:'Önerilerim',career:'Kariyerim',lcg:'Hedefler',sezon:'Sezon özetleri',zaman:'Zaman çizelgesi',life:'Yaşam ve mağaza',night:'Gece hayatı'};
 /* içi boş sayfa menüde görünmez; içi dolunca kendiliğinden gelir */
 const SD4_BOS={sezon:()=>!Object.keys(v165().sz||{}).length&&!Object.keys(G.ssum||{}).length,ssum:()=>true,mrep:()=>!(G.m&&G.m.an&&G.m.an.length),loans:()=>{const m=G.m||{};return !Object.keys(m.lout||{}).length&&!Object.keys(m.loans||{}).length;},

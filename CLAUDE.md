@@ -3,8 +3,9 @@
 Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yorumlar ve commit mesajları da Türkçe.
 
 ## Derle ve test et
-- `bash build.sh` → `dist/futbol-kariyeri.html` (~14,4 milyon bayt, tek dosya; v207). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
+- `bash build.sh` → `dist/futbol-kariyeri.html` (~14,55 milyon bayt, tek dosya; v208). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
 - `node tools/mac_goz.js` ve `node tools/an_goz.js`: 3B görüntünün ölçümü (aşağıda “3B maçta görünen hareket”). `tools/mac3b.js` şu an çalışmıyor (“ABM hazır olmadı”).
+- `node tools/hareket_test.js [--tohum 3] [--sn 240] [--ayrinti]`: maçta görünen hareketin sayısal sınaması (ayak–top uzaklığı, ayak kayması, eklem ve top sıçraması, iç içe geçme); tarayıcısız, ~20 sn. Son satır HAREKET_OK.
 - `node tools/kariyer_sim.js <profil> --sezon 2 --dk 25 [--rapor x.json]` çok sezonluk kariyer simülasyonu (maçlar klasik motorla görüntüsüz); son satır SIM_OK.
 - `node tools/an_test.js [--n 60] [--sc f_ceza,…] [--oz 70] [--sut 0.75] [--file eski.html]` futbolcu anlarını (pozisyon modu) bir bota oynatır: sonuç dağılımı, şut/kurtarış oranları, top ışınlanması; `--fizik` top fiziği sınamaları; `--akis [--hz 90] [--ciz]` ekranda çizilen konumları kare kare ölçer (titreme, iç içe geçme, ani dönüş; `--n 3` ile ~12 sn). Fizik ya da yapay zekâ değişince eski derlemeyle karşılaştır. Son satır ANTEST_OK (~20 sn).
 - `node tools/smoke.js [profil...]` → Playwright ile td, oyuncu, yrd, scout, dr, sd, bsk, ref kariyerlerini başlatıp `fmCont()` ile ilerletir. Son satır `SMOKE_OK` olmalı. Komutları 118 saniyenin altında tut (tüm profiller ~65 sn).
@@ -92,6 +93,16 @@ Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yoru
 - Sezon ortasında yardımcıdan teknik direktörlüğe geçiş `hcOrta` iledir; `staffHC`/`mgrSign` doğrudan çağrılırsa yeni sezon açılır.
 - Hakemde dördüncü ağır ihlal sezon cezasıdır (`mhkSezon`, `M.sz`), men ancak ondan sonra; men edilen aynı karakterle başka mesleğe geçebilir. Yaş sınırı `yasDoldu()` (yönetici 72, personel 70, hakem 55).
 - Canlı sıralamada TD, yardımcı, hakem ve doktor değeri lig katsayısıyla çarpılır (`PN_KT`, `pnKat`; 236). Gözlemci görev raporunda bütçe aşılamaz (027 `scReport`).
+
+## Hareket motoru (v208)
+- 3B maçta görüntüyü `src/engine3d/hareket.js` (`AdoHareket`) üretir. Simülasyon (000) temasları `S.hc` günlüğüne yazar (`hcL`: vuruş, kontrol, sürme, kafa, müdahale, kurtarış; rastgele sayı çekmez, sonuç değişmez). Görüntü simülasyonun ~1,9 sn gerisinden gelir; bu yüzden adımlar, vuruş hazırlığı ve kaleci uçuşu temas anına göre geriye doğru planlanır. Top yalnız temasla yön değiştirir.
+- Akış: `H.it(sim,hc)` her adımda, `H.an(T)` her karede (`H.P[i]` poz ve konum, `H.top`). 005'te `hmKay/hmKur` (ağırlık `HMX.w`, tekrar `S.rp.hb`), motorda `st.hm/st.hmW` (`HM9`). Ağırlık 1 iken eski düzeltme katmanları (ayak kilidi, IK, `oaTS`…) çalışmaz; onlar yalnız gol sevinci, VAR, kart, değişiklik sahnelerinde ve hareket motoru yokken kullanılır. İkisini aynı anda düzeltmeye çalışma.
+- Görünen bir hata varsa eski katmanlara yama ekleme: `node tools/hareket_test.js` ile ölç, nedeni `hareket.js`'te bul. Yeni temas türü eklenince hem `hcL` hem `temas()` sınıflaması güncellenir.
+- Kurgu kesmesi atış öncesinde, ölü topun başında ve şut sonrasında yapılmaz (`hmKesilir`). Hakem kariyerinde karar penceresi pozisyon ekranda bitince açılır (`gecikme()`, 119 `abrGec`).
+
+## Transfer ekranı (v208)
+- Kullanıcı isteği: sade ve süzgeçli. `245_v208_transfer_ekrani.js`: Oyuncu ara (`trTabs`: Pazar, Serbest, İzlediklerim) · Görüşmeler (`viewTrc`) · Tüm transferler (`viewTrl`). Varsayılan liste bütçeye uygun ve gelmek isteyenlerdir; başka süzgeç “Filtrele” içine girer, dışarıya düğme sırası ekleme. Boş bölüm çizilmez.
+- `askPrice` pahalıdır (~0,3 ms): sıralama piyasa değeriyle yapılır, bedel yalnız gösterilecek satırlarda hesaplanır. Eski `trHTML`, `faHTML` ekranda kullanılmaz.
 
 ## Akış ve büyük anlar (v206)
 - `244_v206_akis_ve_buyuk_anlar.js`. **DEVAM sonraki olaya gider** (`akIlerle`): futbolcu, yardımcı, gözlemci, doktor, hakem. Yeni bir mesaj oyuncudan iş bekliyorsa `akMesajMi`'ye ekle, yoksa atlanır. Gün gün ilerleme `setsGet().adim='gun'` ya da `akGun` düğmesi; `mdGo`, tatil (`HOL5`) ve oda eskisi gibi tek gün yürür. Atlanan günlerin özeti `AK_OZ`.

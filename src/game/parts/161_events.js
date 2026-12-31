@@ -43,7 +43,7 @@ document.addEventListener('click',e=>{
     case 'renew':closeModal();renewStart(el.dataset.k);break;
     case 'faGo':faStart(el.dataset.k);break;
     case 'bid':bidAct(el.dataset.id,el.dataset.k);break;
-    case 'goBids':TAB='squad';KTAB='transfer';STB.trf='gel';render();window.scrollTo(0,0);break;
+    case 'goBids':TAB='trc';render();window.scrollTo(0,0);break;
     case 'friendly':friendly();break;
     case 'press':pressAns(+el.dataset.k);break;
     case 'rename':renameMe();break;

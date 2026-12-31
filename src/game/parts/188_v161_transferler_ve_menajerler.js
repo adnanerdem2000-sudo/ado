@@ -132,7 +132,7 @@ XICON.tlog=NI('<path d="M4 7h12l-3-3M20 17H8l3 3"/><circle cx="19" cy="7" r="1.6
 Object.assign(XV,{tlog:()=>viewTrl()});
 xtabs=(old=>function(){const L=old.apply(this,arguments);try{if(G&&G.s&&G.phase!=='tryout'&&!L.some(x=>x[0]==='tlog'))L.push(['tlog','Transferler']);}catch(e){}return L;})(xtabs);
 navCats=(old=>function(){const C=old.apply(this,arguments);try{if(G&&G.s&&G.phase!=='tryout'){const it=['tlog','Transferler',{tab:'tlog'}];const tr=C.find(x=>x[0]==='Transfer');
-    if(tr){const m=tr[1].find(x=>x[0]==='trf');if(m)m[1]='Transfer pazarı';if(!tr[1].some(x=>x[0]==='tlog'))tr[1].push(it);}
+    if(tr){const m=tr[1].find(x=>x[0]==='trf');if(m)m[1]='Oyuncu ara';if(!tr[1].some(x=>x[0]==='tlog'))tr[1].push(it);}
     else if(!C.some(c=>c[1].some(x=>x[0]==='tlog'))){const i=C.findIndex(x=>x[0]==='Rekabet');C.splice(i>=0?i+1:C.length,0,['Transfer',[it]]);}}}catch(e){}return C;})(navCats);
 ACTX.trlSort=el=>{TRLV.sort=el.dataset.k;render();};
 ACTX.trlMore=()=>{TRLV.n+=80;const b=$('#trlList');if(b){const y=+TRLV.y||trlY();b.innerHTML=trlListHTML(trlFilter(trlRows(y)),y);}else render();};

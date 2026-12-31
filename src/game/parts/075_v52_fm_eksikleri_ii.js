@@ -47,7 +47,7 @@ function viewPlan(){const m=G.m,sq=squadOf(G.club),Y=G.s.year,c=myClub();m.plan=
 bidsWeek=(old=>function(){const r=old.apply(this,arguments);try{const m=G.m;if(!m||!m.plan||!inWindow())return r;const L=squadOf(G.club).filter(p=>m.plan[p.k]==='sat'||m.plan[p.k]==='kir');if(!L.length)return r;m.bids=m.bids||[];if(m.bids.length>=5||Math.random()>0.55)return r;
     const p=pick(L);if(m.bids.some(b=>b.k===p.k))return r;const me=myClub(),loan=m.plan[p.k]==='kir';const cands=Object.values(CLUBS).filter(c=>c.id!==G.club&&LEAGUES[c.league]&&!LEAGUES[c.league].youth&&c.str>=p.ovr-(loan?8:5)&&c.str<=p.ovr+8);if(!cands.length)return r;const c=pick(cands);
     if(loan){msg('offer','Kiralık talebi',`${c.name}, ${p.name} oyuncusunu sezon sonuna kadar kiralamak istiyor. Oyuncu kartından “Kiralığa gönder” ile ${c.short} seçeneğini değerlendirebilirsin.`);return r;}
-    const fee=rnd5(pValue(p)*rnd(0.8,1.15),stepOf(pValue(p)));m.bids.push({id:Date.now()%1e7+Math.floor(Math.random()*1000),k:p.k,club:c.id,fee,until:G.s.day+7,cnt:0});msg('offer',`Teklif: ${p.name}`,`${c.name}, satış listendeki ${p.name} için ${eur(fee)} teklif etti. Transfer merkezinden yanıtla.`);}catch(e){console.warn(e);}return r;})(bidsWeek);
+    const fee=rnd5(pValue(p)*rnd(0.8,1.15),stepOf(pValue(p)));m.bids.push({id:Date.now()%1e7+Math.floor(Math.random()*1000),k:p.k,club:c.id,fee,until:G.s.day+7,cnt:0});msg('offer',`Teklif: ${p.name}`,`${c.name}, satış listendeki ${p.name} için ${eur(fee)} teklif etti. Transfer › Görüşmeler ekranından yanıtla.`);}catch(e){console.warn(e);}return r;})(bidsWeek);
 /* ---------- 2) transfer merkezi ---------- */
 ACTX.trcNeg=()=>{try{negOpen();}catch(e){toast('Görüşme açılamadı');}};
 ACTX.trcOffer=el=>{negStart(el.dataset.id,el.dataset.k,el.dataset.t||'tr');};
