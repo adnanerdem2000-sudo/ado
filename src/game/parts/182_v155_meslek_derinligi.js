@@ -59,7 +59,7 @@ mhkApply=(old=>function(R,rt){const M=mhkOf(),m0=M.marks;const r=old.apply(this,
     if(M.marks===2&&j.lvl>0){j.lvl--;j.title=T[j.lvl];if(G.contract)G.contract.role=j.title;M.dem=(M.dem||0)+1;M.hist[0]&&(M.hist[0].dem=1);
       msg('board','MHK: klasman düşürme',`Sicilindeki ikinci ağır ihlal nedeniyle ${j.title} klasmanına düşürüldün. Atamaların bir alt düzeyden yapılacak; sezon sonu değerlendirmede yeniden yükselebilirsin.`);}
     else if(M.marks===2){M.susp=(M.susp||0)+1;msg('board','MHK: ek görevden uzaklaştırma','Zaten en alt klasmanda olduğun için ceza bir maç ek uzaklaştırmaya çevrildi.');}
-    if(M.marks===3){M.kurs=(M.kurs||0)+1;M.susp=(M.susp||0)+1;msg('board','MHK: zorunlu kural kursu',`Sicilindeki üçüncü ağır ihlal: Hakem Gelişim Kursu’na (IFAB kuralları, VAR protokolü) katılman zorunlu. Kurs süresince ${M.susp} maç görev verilmeyecek. Bir ağır ihlal daha meslekten men demek.`);}}catch(e){console.warn(e);}return r;})(mhkApply);
+    if(M.marks===3){M.kurs=(M.kurs||0)+1;M.susp=(M.susp||0)+1;msg('board','MHK: zorunlu kural kursu',`Sicilindeki üçüncü ağır ihlal: Hakem Gelişim Kursu’na (IFAB kuralları, VAR protokolü) katılman zorunlu. Kurs süresince ${M.susp} maç görev verilmeyecek. ${M.sz?'Bir ağır ihlal daha meslekten men demek.':'Bir ağır ihlal daha sezonun kalanında görev verilmemesi demek.'}`);}}catch(e){console.warn(e);}return r;})(mhkApply);
 /* hakemin kulübü yok: atandığı ligin "takımı" yalnız takvim için tutulur; kulübün sonuç pencereleri ve maç raporları gösterilmez */
 function v155Quiet(fn){const o=openModal,om=msg;openModal=function(){};msg=function(t){if(t==='report')return;return om.apply(this,arguments);};try{return fn();}finally{openModal=o;msg=om;}}
 staffMatch=(old=>function(){if(isRef()){const a=arguments,s=this;return v155Quiet(()=>old.apply(s,a));}return old.apply(this,arguments);})(staffMatch);
@@ -93,7 +93,7 @@ function viewRefBan(){const j=refJob(),M=mhkOf(),all=j.rlog||[],avg=all.length?a
    <div class="strip"><div><b>${j.seasons||0}</b><span>Sezon</span></div><div><b>${all.length}</b><span>Maç</span></div><div><b>${all.length?dec(avg,2):'-'}</b><span>Not ort.</span></div><div><b>${M.marks}/4</b><span>Sicil</span></div></div><p class="muted" style="margin:0 0 6px">Son klasman: <b>${esc(j.title)}</b></p>
    <p class="muted">Men kararı kesindir; kokart ve klasman hakları düşer. Kariyer geçmişin ve maç raporların arşivde kalır.</p></section>
    ${M.hist&&M.hist.length?`<section class="panel"><p class="sub-h"><span>Sicil geçmişi</span></p><ul class="cupres">${M.hist.slice(0,8).map(x=>`<li><span>${esc(x.y||'')}</span><b>${x.n||0} maç uzaklaştırma${x.dem?' · klasman düşürme':''}</b><em class="res-l">${x.rt?dec(x.rt,1):''}</em></li>`).join('')}</ul></section>`:''}
-   <div class="day-ctas v155-banb"><button class="btn" data-act="newCareer">Yeni kariyer başlat · başka bir meslek seç</button><button class="btn" data-act="navGo" data-tab="refs">Maç raporlarım</button></div>`;}
+   <div class="day-ctas v155-banb"><button class="btn" data-act="newCareer">Yeni kariyer başlat (yeni karakter)</button><button class="btn" data-act="navGo" data-tab="refs">Maç raporlarım</button></div>${soz72MesPanel()}`;}
 fmCont=(old=>function(){try{if(isRef()&&G.phase==='retired'){toast('Hakemlik kariyerin MHK kararıyla sona erdi');return;}}catch(e){}return old.apply(this,arguments);})(fmCont);
 viewRetired=(old=>function(){try{if(isRef()&&G.job&&(G.job.dismissed||(G.job.mhk&&G.job.mhk.marks>=4)))return viewRefBan();}catch(e){console.warn(e);}return old.apply(this,arguments);})(viewRetired);
 
@@ -158,7 +158,7 @@ V155_DEC.yr_req=(ev,k)=>{const j=stG(),p=pByKey(ev.pk);if(!p)return '';const rea
   if(k==='evet'){j.tr=clamp((j.tr||60)+(ready?3:-3),0,100);try{p.ovr=Math.min(potOf(p),p.ovr+(ready?1:0));}catch(e){}msg('coach','Genç oyuncu kadroda',ready?`${p.name} maç kadrosuna alındı; hoca tavsiyenden memnun.`:`${p.name} hazır değildi; ilk idmanlarda zorlandı. Hoca tavsiyeni sorguluyor.`);return ready?'Hoca güveni +3':'Hoca güveni −3';}
   if(k==='hayir'){j.tr=clamp((j.tr||60)+(ready?-1:1),0,100);return 'Genç oyuncu bekleyecek';}return 'Karar ertelendi';};
 V155_DEC.sc_dead=(ev,k)=>{const j=stG(),t=j.task;if(!t||t.done)return '';
-  if(k==='oner'){const done=new Set((j.reps||[]).map(r=>r.k)),L=(j.short||[]).filter(x=>!done.has(x)).map(pByKey).filter(Boolean);const c=L.filter(p=>p.pos===t.pos).sort((a,b)=>potOf(b)-potOf(a))[0]||L[0];
+  if(k==='oner'){const done=new Set((j.reps||[]).map(r=>r.k)),L=(j.short||[]).filter(x=>!done.has(x)).map(pByKey).filter(Boolean);const uy=L.filter(p=>p.pos===t.pos).sort((a,b)=>potOf(b)-potOf(a)),c=uy.find(p=>p.age<=t.age&&pValue(p)<=t.bud)||uy[0]||L[0];
     if(!c){t.done=true;j.rep=clamp((j.rep||0)-3,0,100);stBoard(-4);msg('board','Rapor teslim edilemedi','Gözlem listende önerilecek oyuncu yoktu. Yönetim görevi başkasına verdi.');return 'Listede aday yok · itibar −3';}
     try{scReport(c.k);}catch(e){console.warn(e);}const t2=j.task;if(t2===t&&!t.done){t.v155=0;if(t.due<=G.s.day)t.due=G.s.day+3;}return `${c.name} önerildi`;}
   if(k==='sure'){t.due+=14;t.v155=0;stBoard(-3);return 'Ek süre: 14 gün · yönetim −3';}

@@ -69,7 +69,7 @@ const yon = (u, o) => fetch(u, Object.assign({ headers: { Authorization: 'Bearer
   await C.git(); ok('yeniden açılışta oturum sürüyor', await C.evaluate(async () => { HS.tok = null; await hsDb('GET', 'bilgi/' + hsS().uid); return hsGoogle(); }));
   /* silme, çıkış, hesap silme */
   await A.evaluate(s => { save(); G = null; W.step = 'list'; render(); slotDel(s); }, sid); ok('silinen kariyer buluttan da silindi', await bekle(async () => !(await veri('kayit/' + uid)) && !(await veri('bilgi/' + uid))));
-  await A.kariyer('Deneme', 'İki', TD); await A.evaluate(async () => { G.pn.t.td = [6, 2, 4]; save(); await new Promise(r => setTimeout(r, 1000)); await lbYayin(true); await hbHepsi(); }); ok('teknik direktör tablosu', ((await veri('tablo/td/' + uid)) || {}).s > 1.6, ((await veri('tablo/td/' + uid)) || {}).s);
+  await A.kariyer('Deneme', 'İki', TD); await A.evaluate(async () => { G.pn.t.td = [6, 2, 4]; delete G.pn.ks; save(); await new Promise(r => setTimeout(r, 1000)); await lbYayin(true); await hbHepsi(); }); ok('teknik direktör tablosu', /* 20 puan / 12 maç × Süper Lig katsayısı 0,9 (v205); ks silinince eski kayıt gibi yeniden kurulur */ Math.abs((((await veri('tablo/td/' + uid)) || {}).s || 0) - 1.5) < 0.02, ((await veri('tablo/td/' + uid)) || {}).s);
   await A.evaluate(() => ACTX.hsHesap()); await A.waitForTimeout(300); await A.screenshot({ path: S + '/h7.png' }); await A.click('[data-act=hsSil]'); await A.click('[data-act=hsSil]');
   ok('hesap silinince sunucuda hiçbir şey kalmadı', await bekle(async () => !JSON.stringify(await veri('')).includes(uid))); ok('kariyer cihazda duruyor', await A.evaluate(() => slotsList().length) === 1);
   /* uygulama: tarayıcıdaki giriş sayfasının şifrelediği sonuç uygulamaya döner */

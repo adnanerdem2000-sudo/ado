@@ -121,7 +121,7 @@ nextDay=(old=>function(){const out=old.apply(this,arguments);try{if(isTD()&&G.ph
    ===================================================================== */
 let V163_ID=0;
 const v163Nest=(svg,x,y,w,h)=>String(svg).replace(/<svg\b([^>]*?)\swidth="[^"]*"\s+height="[^"]*"/,'<svg$1').replace('<svg',`<svg x="${x}" y="${y}" width="${w}" height="${h}"`);
-function v163Tro(cid){let n=0;try{const I=(typeof CLUB_INFO!=='undefined'&&CLUB_INFO[cid])||{};n=(I.kupalar||[]).reduce((a,t)=>a+(+t[1]||0),0);}catch(e){}try{n+=(G.trophies||[]).filter(t=>t.club===cid&&!/\(TD\)/.test(t.name||'')).length;}catch(e){}return n;}
+function v163Tro(cid){let n=0;try{const I=(typeof CLUB_INFO!=='undefined'&&CLUB_INFO[cid])||{};n=(I.kupalar||[]).reduce((a,t)=>a+(+t[1]||0),0);}catch(e){}try{n+=(G.trophies||[]).filter(t=>t.club===cid&&!/\((TD|Sportif direktör|Başkan|Yardımcı antrenör|Gözlemci|Doktor)\)/.test(t.name||'')).length;}catch(e){}return n;}
 function v163Cup(x,y,s,col){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-6 0h12l-1.2-2.6h-3v-4.4c4.6-1 7-4.6 7-10.4h-15.6c0 5.8 2.4 9.4 7 10.4v4.4h-3z" fill="${col}"/><path d="M-7.8-15.5c-3 0-3.6 4.6 0 5.6M7.8-15.5c3 0 3.6 4.6 0 5.6" fill="none" stroke="${col}" stroke-width="1.3"/></g>`;}
 /* ofis: arka plan (pencere + stadyum, taktik tahtası, raf ve kupalar), ortada oturan kişi, önde masa */
 function v163OfficeSVG(c,face,o){const id='o'+(++V163_ID),c1=c.c1||'#a3122a',c2=c.c2||'#ffffff',nT=v163Tro(c.id),shown=Math.min(nT,8);o=o||{};

@@ -13,7 +13,7 @@ pMetaX=(old=>function(p){const M=old(p),D=p&&LOOKS[p.name];if(D)M.h=D[0];return 
 /* ---------- gözlemci: reddedilen talepte yönetime baskı ---------- */
 ACTX.scPush=el=>{const j=stG(),k=el.dataset.k,r=(j.rq||[]).find(x=>x.k===k&&x.st==='red'&&!x.push);if(!r)return;const p=pByKey(k);if(!p)return;r.push=1;
   const my=myClub(),B=Math.max(150000,clubBudget(my)*0.12*VALF/EUR_TL),price=pValue(p),bud=/bütçe/.test(r.why||''),gap=Math.max(0,(price-B)/B),n=(j.pushN||0);j.pushN=n+1;
-  let ch=bud?clamp(0.82-gap*3.4,0,0.82):0.22;ch+=(j.bd-50)/220+(j.rep-40)/320+(r.rep&&r.rep.acc>=70?0.08:r.rep&&r.rep.acc<45?-0.1:0)-n*0.08;ch=clamp(ch,0.02,0.88);
+  let ch=bud?clamp(0.82-gap*3.4,0,0.82):0.22;ch+=(j.bd-50)/220+(j.rep-40)/320+(r.rep&&r.rep.acc>=70?0.08:r.rep&&r.rep.acc<45?-0.1:0)-n*0.08;ch=bud&&gap>0.5?0:clamp(ch,0.02,0.88);
   if(Math.random()<ch){const cid=scCid(p),sc=CLUBS[cid],role=squadRoles(cid)[p.k];stBoard(-1.5);
     if((role==='Yıldız'||role==='Kaptan')&&Math.random()<0.35){r.st='basarisiz';r.why=`yönetim ikna oldu ama ${sc.short} oyuncuyu satmaya yanaşmadı`;msg('board','Baskı işe yaradı ama...',`${p.name}: ${r.why}.`);save();render();return;}
     G.tx=G.tx||{};G.tx[p.k]=G.club;txNote(p.k,G.club,typeof price==='number'&&price<1e10?price:undefined);syncStr(G.club);syncStr(cid);j.kn[p.k]=4;r.st='tamam';r.real=p.ovr;r.why=bud?`zorlu bir pazarlıkla bütçenin ${eur(Math.max(0,price-B))} üstüne çıkıldı`:'ısrarın sonucu yönetim onay verdi';const diff=p.ovr-r.est;j.rqOk=(j.rqOk||0)+1;

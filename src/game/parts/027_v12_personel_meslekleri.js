@@ -4,14 +4,14 @@ const STF={yrd:{n:'Yardımcı antrenör',r:['Altyapı antrenörü','Yardımcı a
   dr:{n:'Takım doktoru',r:['Fizyoterapist','Takım doktoru','Sağlık şefi','Sağlık direktörü'],ic:'🩺'}};
 const isStaff=()=>!!G&&G.mode==='staff';
 function jobInit(){const j=G.job;j.kn=j.kn||{};j.short=j.short||[];j.reps=j.reps||[];j.cases=j.cases||[];j.inj=j.inj||{};j.log=j.log||[];j.task=j.task||null;j.wk=j.wk||{};j.prog=j.prog||'orta';return j;}
-function staffOffers(lvl,n){const tmax=Math.min(9,4+lvl*1.4+(G.job.rep>60?1:0)),tmin=Math.max(3,tmax-2.5);
-  const cands=Object.values(CLUBS).filter(c=>{const L=LEAGUES[c.league];return !L.youth&&L.tier<=tmax&&L.tier>=tmin&&c.id!==G.club;}).map(c=>({c,w:LEAGUES[c.league].cc==='TR'?2.5:1}));
+function staffOffers(lvl,n){const tmax=Math.min(9,4+lvl*1.4+(G.job.rep>60?1:0),tirTavan()),tmin=Math.max(3,tmax-2.5),my=(LEAGUES[(CLUBS[G.club]||{}).league]||{}).tier||0;
+  const cands=Object.values(CLUBS).filter(c=>{const L=LEAGUES[c.league];return !L.youth&&L.tier<=tmax&&L.tier>=tmin&&c.id!==G.club;}).map(c=>({c,w:(LEAGUES[c.league].cc==='TR'?2.5:1)*(LEAGUES[c.league].tier>my?3:1)}));
   const out=[];for(let i=0;i<n&&cands.length;i++){const x=wpick(cands.map(q=>[q,q.w]));cands.splice(cands.indexOf(x),1);out.push(x.c.id);}return out;}
 function startStaffCareer(type){G.mode='staff';G.staff=type;G.prof=type;G.s.year=2025;G.phase='off';G.summary=null;G.mustMove=true;
   G.job={lvl:0,title:STF[type].r[0],rep:10,pts:0,tr:60,offers:[],seasons:0};jobInit();if(type==='yrd')G.lic={lv:'C',exp:0};
   G.job.offers=staffOffers(0,3);msg('board',`${STF[type].n} kariyeri başlıyor`,`${PN()} için ilk iş teklifleri geldi. Bir kulüp seç ve ${STF[type].r[0].toLowerCase()} olarak işe başla.`);save();TAB='hub';render();window.scrollTo(0,0);}
 function staffSign(id){const c=CLUBS[id],j=jobInit();closeModal();const first=G.club!==id;G.club=id;j.offers=[];G.mustMove=false;
-  G.contract={years:2,wage:Math.round(LEAGUES[c.league].wage*(0.35+j.lvl*0.18)/50)*50,role:j.title};G.phase='season';newSeason(G.s.year+1);applyBoosts();j.pts=0;j.tr=Math.max(j.tr,55);j.inj={};j.cases=[];j.task=null;
+  G.contract={years:2,wage:Math.round(LEAGUES[c.league].wage*(0.35+j.lvl*0.18)/50)*50,role:j.title};G.phase='season';newSeason(G.s.year+1);applyBoosts();stSifir(j);j.tr=Math.max(j.tr,55);j.inj={};j.cases=[];j.task=null;
   if(G.staff==='scout')scTaskNew();msg('board',`${c.name} ile anlaştın`,`${j.title} olarak ${c.name} bünyesine katıldın. Teknik direktör: ${coachOf(id).n}.`);save();TAB='hub';render();window.scrollTo(0,0);}
 /* ortak: kulübün maçı otomatik oynanır */
 function staffBonus(){const j=jobInit();let b=0;if(G.staff==='yrd'){const w=j.wk[G.s.week]||{};b+=((w.tr?w.trOk?1.6:0.3:0)*(1+(UP('yr_koni')?0.15:0)+(UP('yr_tahta')?0.1:0))+(w.an?w.anOk?2:0.3:0)*(1+(UP('yr_laptop')?0.2:0)))*(UP('yr_drone')?1.25:1);}
@@ -33,7 +33,7 @@ function staffCup(){const cu=cupToday();if(!cu)return;const {c:k,r}=cu,me=myClub
   openModal(`<h3>${esc(k.name)} · ${esc(r.n)}</h3><div class="res-board"><div class="team">${crestSVG(me,38)}<b>${esc(me.name)}</b></div><div class="res-score">${gu}-${go}</div><div class="team">${crestSVG(opp,38)}<b>${esc(opp.name)}</b></div></div><ul class="notes">${notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul><button class="cta" data-act="closeModal">Devam</button>`);}
 function staffAdvance(){let g=0;while(g++<60&&G.phase==='season'&&(typeof mpStep!=='function'||mpStep())){const t=dayType(G.s.day);if(t==='mac'||t==='kupa')break;staffDay();nextDay();}save();render();window.scrollTo(0,0);}
 function staffSeasonEnd(){const j=jobInit(),pos=tablePos(),c=myClub(),yl=seasonLabel(G.s.year);G.phase='off';coachSeasonEnd();qualNext();j.seasons++;if(G.lic)G.lic.exp++;
-  let score=0;if(G.staff==='yrd')score=(j.pts*1.4+(j.tr-50)*0.6)*(UP('yr_kurs')?1.15:1);else if(G.staff==='scout')score=(j.hits||0)*14+(j.repsN||0)*3+(j.rqOk||0)*12;else score=(j.correct||0)*5-(j.wrong||0)*4-(j.reinj||0)*6+(j.healed||0)*2;
+  const score=stPuan(j);if(pos===1&&G.staff!=='ref')G.trophies.push({year:yl,name:`${curLeague().short} Şampiyonluğu (${ST_AD[G.staff]})`,club:G.club});
   const prom=score>=26+j.lvl*8&&j.lvl<STF[G.staff].r.length-1;j.rep=clamp(j.rep+score*0.35,0,100);
   G.history.push({year:yl,age:G.p.age,club:G.club,league:G.s.league,pos:'ST',apps:0,goals:0,assists:0,rsum:0});
   let txt=`${c.name} ligi ${pos}. sırada bitirdi. Sezon değerlendirmen: ${Math.round(score)} puan.`;
@@ -42,9 +42,9 @@ function staffSeasonEnd(){const j=jobInit(),pos=tablePos(),c=myClub(),yl=seasonL
   if(G.staff==='yrd'&&j.lvl>=STF.yrd.r.length-1&&score>=30){j.hc=mgrJobOffers(Math.round(j.rep*0.6),2);txt+=' Bazı kulüpler seni teknik direktör olarak istiyor!';}
   if(G.staff==='yrd'&&G.co&&G.co[G.club]&&G.co[G.club].since===G.s.year+1&&Math.random()<0.5){G.mustMove=true;txt+=` Yeni teknik direktör ${G.co[G.club].n} kendi ekibini kuruyor; sözleşmen yenilenmedi.`;}
   G.contract.years--;if(G.contract.years<=0)G.mustMove=true;
-  G.summary={yl,pos,league:G.s.league,club:G.club,awards:prom?[j.title]:[],apps:0,goals:0,assists:0,avg:0,staff:true,score:Math.round(score)};
+  G.summary={yl,pos,league:G.s.league,club:G.club,awards:[...(pos===1&&G.staff!=='ref'?['Şampiyonluk']:[]),...(prom?[j.title]:[])],apps:0,goals:0,assists:0,avg:0,staff:true,score:Math.round(score)};
   msg('board',`${yl} sezonu değerlendirmesi`,txt);archSave();}
-function staffNew(){if(G.mustMove)return toast('Önce bir teklifi kabul etmelisin');const j=jobInit();G.p.age++;G.phase='season';newSeason(G.s.year+1);applyBoosts();licTick&&G.lic&&licTick();j.pts=0;j.wk={};j.correct=0;j.wrong=0;j.reinj=0;j.healed=0;j.hits=0;j.repsN=0;j.rqOk=0;j.rqN=0;if(G.staff==='scout'){netXP(0);if(!j.task)scTaskNew();}retireNews();save();TAB='hub';render();window.scrollTo(0,0);}
+function staffNew(){if(G.mustMove)return toast('Önce bir teklifi kabul etmelisin');const j=jobInit();G.p.age++;G.phase='season';newSeason(G.s.year+1);applyBoosts();licTick&&G.lic&&licTick();stSifir(j);if(G.staff==='scout'){netXP(0);if(!j.task)scTaskNew();}retireNews();save();TAB='hub';render();window.scrollTo(0,0);}
 function staffHC(id){const j=jobInit();if(!G.lic)G.lic={lv:'B',exp:0};if(['C','B'].includes(G.lic.lv))G.lic.lv='A';G.mode='mgr';G.prof='td';G.m={club:null,conf:60,tac:'dengeli',xi:null,budget:0,st:{w:0,d:0,l:0,gf:0,ga:0},rep:Math.round(j.rep*0.6),offers:[],sacked:false};mgrInit();G.trophies.push({year:seasonLabel(G.s.year),name:'Teknik direktörlüğe terfi',club:G.club});mgrSign(id);}
 /* ---------- yardımcı antrenör ---------- */
 const YR_TR={hucum:'Hücum organizasyonu',savunma:'Savunma yerleşimi',duran:'Duran toplar',kondisyon:'Kondisyon ve tempo'},YR_AN={kanat:'Kanat atakları',merkez:'Merkezden oyun',duran:'Duran toplar',kontra:'Kontra ataklar'};
@@ -67,7 +67,7 @@ function scTaskNew(){const j=jobInit(),c=myClub(),pos=pick(Object.keys(SC_POS)),
 function scGo(lid){const j=jobInit();if(j.trip)return toast('Zaten yoldasın');const far=LEAGUES[lid].cc!==curLeague().cc;j.trip={lid,days:far?(UP('sc_ucus')?2:3):1};if(far)G.p.money=Math.max(0,G.p.money-0);toast(`${LEAGUES[lid].short} gözlemine çıktın (${j.trip.days} gün)`);save();render();}
 function scReport(k){const j=jobInit(),t=j.task,p=pByKey(k);if(!t||t.done||!p)return;const cid=(G.tx&&G.tx[k])||p.home,price=pValue(p);
   let fit=0;const notes=[];if(p.pos===t.pos)fit+=3;else notes.push('mevki uymuyor');if(p.age<=t.age)fit+=2;else notes.push('yaş sınırı aşıldı');if(price<=t.bud)fit+=2;else notes.push('bütçe aşıldı');const pt=potOf(p);fit+=pt>=myClub().str+3?2:pt>=myClub().str-2?1:0;
-  j.repsN=(j.repsN||0)+1;t.done=true;const ok=fit>=6;j.reps.unshift({k,y:seasonLabel(G.s.year),ok,ovr:p.ovr,pot:pt,club:cid});
+  j.repsN=(j.repsN||0)+1;t.done=true;const ok=fit>=6&&price<=t.bud*1.1;/* v205: mevki, yaş ve potansiyel tutunca bütçe hiç sorulmuyordu */j.reps.unshift({k,y:seasonLabel(G.s.year),ok,ovr:p.ovr,pot:pt,club:cid});
   if(ok){G.tx=G.tx||{};G.tx[k]=G.club;txNote(k,G.club,typeof price==='number'&&price<1e10?price:undefined);syncStr(G.club);syncStr(cid);j.hits=(j.hits||0)+1;j.rep=clamp(j.rep+4,0,100);msg('board','Raporun kabul edildi',`${p.name} için hazırladığın rapor yönetimi ikna etti. Oyuncu ${eur(price)} bedelle kadromuza katıldı.`);}
   else msg('board','Rapor reddedildi',`Yönetim ${p.name} önerisini uygun bulmadı (${notes.join(', ')||'beklenen kalitede değil'}).`);
   setTimeout(()=>{if(G&&G.staff==='scout'&&G.phase==='season')scTaskNew();save();render();},10);save();render();}
@@ -106,9 +106,9 @@ function viewStaffOff(){const j=jobInit(),s=G.summary,c=myClub();
   const offers=(j.offers||[]).map(id=>{const k=CLUBS[id];return `<div class="offer"><div class="offer-head">${crestSVG(k,40)}<div><b>${esc(k.name)}</b><span>${LEAGUES[k.league].name}</span></div></div>${visLine(k)}<button class="cta sm" data-act="stSign" data-id="${id}">${esc(j.title)} olarak anlaş</button></div>`;}).join('');
   const hc=(j.hc||[]).map(id=>{const k=CLUBS[id];return `<div class="offer"><div class="offer-head">${crestSVG(k,40)}<div><b>${esc(k.name)}</b><span>${LEAGUES[k.league].name} · Teknik direktörlük</span></div><span class="pill good">TD</span></div><button class="cta sm" data-act="stHC" data-id="${id}">Teknik direktör ol</button></div>`;}).join('');
   return `${staffCard()}${s?`<section class="panel"><p class="sub-h"><span>Sezon değerlendirmesi</span><span>${s.yl}</span></p><div class="strip"><div><b>${s.pos}.</b><span>Sıra</span></div><div><b>${s.score}</b><span>Puan</span></div><div><b>${Math.round(j.rep)}</b><span>İtibar</span></div><div><b>${j.lvl+1}</b><span>Kademe</span></div><div><b>${G.contract.years}</b><span>Yıl</span></div></div></section>`:''}
-  ${hc?`<h2 class="h">Teknik direktörlük teklifleri</h2>${hc}`:''}${offers?`<h2 class="h">İş teklifleri</h2>${offers}`:''}
-  ${G.mustMove?'':`<button class="cta big" data-act="stNew"><span>Yeni sezona başla</span><small>${esc(c.name)} ile devam</small></button>`}${G.staff==='yrd'?licPanel():''}
-  ${G.p.age+1>=55?`<button class="btn" data-act="mgrRetire">Emekli ol</button>`:''}`;}
+  ${yasDoldu()?yasNot():''}${hc&&!yasDoldu()?`<h2 class="h">Teknik direktörlük teklifleri</h2>${hc}`:''}${offers&&!yasDoldu()?`<h2 class="h">İş teklifleri</h2>${offers}`:''}
+  ${G.mustMove||yasDoldu()?'':`<button class="cta big" data-act="stNew"><span>Yeni sezona başla</span><small>${esc(c.name)} ile devam</small></button>`}${G.staff==='yrd'?licPanel():''}
+  ${G.p.age+1>=55||yasDoldu()?`<button class="btn" data-act="mgrRetire">Emekli ol</button>`:''}`;}
 function viewStaffClub(){const c=myClub(),cs=cstate(G.club);return `<h2 class="h">Kulüp</h2><section class="panel"><div class="club-hd">${crestSVG(c,52)}<div><h3>${esc(c.name)}</h3><span>${curLeague().name}</span></div></div>${visLine(c)}</section>
   <button class="btn" data-act="ccard" data-id="${G.club}">Teknik direktör kartı · ${esc(coachOf(G.club).n)}</button><button class="btn" data-act="squad" data-id="${G.club}">Takım kadrosu ve oyuncu kartları</button>
   <section class="panel"><p class="sub-h"><span>Sözleşmen</span></p><dl class="offer-terms"><div><dt>Görev</dt><dd>${esc(G.job.title)}</dd></div><div><dt>Maaş</dt><dd>${wgHU(G.contract.wage)}</dd></div><div><dt>Süre</dt><dd>${G.contract.years} yıl</dd></div><div><dt>Bütçe</dt><dd>${money(clubBudget(c))}</dd></div></dl></section>`;}

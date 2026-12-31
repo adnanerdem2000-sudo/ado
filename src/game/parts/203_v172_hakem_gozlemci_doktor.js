@@ -58,7 +58,7 @@ function pr172Peers(){const j=refJob(),V=pr172J(),key=G.s.year+'-'+(j.lvl|0)+'-'
   if(!V.peers||V.pk!==key){const r=srng('pr172p'+key+(G.p.name||''));r();const used=new Set([PN()]),L=[];for(let i=0;i<14;i++){let n,g=0;do{n=PR172_AD[Math.floor(r()*20)]+' '+PR172_SOY[Math.floor(r()*20)];}while(used.has(n)&&g++<40);used.add(n);L.push({n,q:Math.round((r()*2-1)*100)/100});}V.peers=L;V.pk=key;}
   const W=(G.s.results||[]).length;return V.peers.map((P,i)=>{let s=0;for(let w=0;w<W;w++){const r=srng('pr172w'+key+'-'+i+'-'+w);r();const u=r()+r()+r()-1.5;s+=clamp(2.5+P.q*1.0+u*2.2,-3,5);}return {n:P.n,pts:Math.round(s*2)/2};});}
 function pr172Rank(){const V=pr172J(),L=pr172Peers().concat([{n:PN(),pts:V.pts,me:1}]).sort((a,b)=>b.pts-a.pts||(b.me?1:0)-(a.me?1:0));const me=L.findIndex(x=>x.me)+1,N=L.length;
-  return {L,me,N,up:L[2]?L[2].pts:0,down:L[N-3]?L[N-3].pts:0,pts:V.pts};}
+  return {L,me,N,k:refTerfi(),up:L[refTerfi()-1]?L[refTerfi()-1].pts:0,down:L[N-3]?L[N-3].pts:0,pts:V.pts};}
 /* ---------- 4. hakem ve VAR görevleri ---------- */
 const PR172_TA={uyar:['İlk kez teknik alandan çıktı; uyarınca hemen geri çekiliyor','Kollarını açıp itiraz ediyor ama hakaret yok','Yedek kulübesine dönüp söyleniyor'],
   sari:['Daha önce sözlü uyarı almıştı, yine teknik alanın dışında','Su şişesini yere fırlatıp karara itiraz ediyor','Yardımcı hakeme ısrarla bağırıyor, sakinleşmiyor'],
@@ -136,7 +136,7 @@ mdStopT=(old=>function(t){try{if(isRef()&&t==='kupa')return (refJob().lvl|0)>=1;
 /* ---------- kademeli ceza: ilk ağır ihlal yazılı uyarı; 8 başarılı görev sicilden bir ihlal siler ---------- */
 mhkApply=(old=>function(R,rt){try{if(isRef()&&R){const M=mhkOf(),V=pr172J(),big=R.big||0,ab=R.abuse||0,heavy=ab>=1||big>=2||rt<6.4;
       if(heavy&&!M.marks&&!M.pr172fw){M.pr172fw=1;M.warn=(M.warn||0)+1;V.cl=0;const F=R.F,mt=F&&CLUBS[F.h]&&CLUBS[F.a]?`${CLUBS[F.h].name} – ${CLUBS[F.a].name}`:'Son maç';
-        msg('board','MHK: yazılı uyarı',`${mt} maçındaki yönetimin MHK'de incelendi (${[big?big+' ciddi hata':'',ab?'gerekçesiz kart':'',`gözlemci notu ${dec(rt,1)}`].filter(Boolean).join(', ')}). Sicilinde ağır ihlal olmadığı için bu kez yazılı uyarıyla yetinildi. Bir sonraki ağır ihlal görevden uzaklaştırma getirir; ardından klasman düşürme, kurs ve en son men gelir.`);return;}
+        msg('board','MHK: yazılı uyarı',`${mt} maçındaki yönetimin MHK'de incelendi (${[big?big+' ciddi hata':'',ab?'gerekçesiz kart':'',`gözlemci notu ${dec(rt,1)}`].filter(Boolean).join(', ')}). Sicilinde ağır ihlal olmadığı için bu kez yazılı uyarıyla yetinildi. Bir sonraki ağır ihlal görevden uzaklaştırma getirir; ardından klasman düşürme, kurs, sezon cezası ve en son men gelir.`);return;}
       if(heavy)V.cl=0;else if(rt>=7.8){V.cl=(V.cl||0)+1;if(V.cl>=8&&M.marks>0&&M.marks<4){M.marks--;V.cl=0;msg('board','MHK: sicil iyileşti',`Art arda 8 başarılı görevin ardından sicilindeki bir ağır ihlal silindi. Sicil: ${M.marks}/4.`);}}}}catch(e){console.warn('pr172 mhk',e);}
   return old.apply(this,arguments);})(mhkApply);
 /* ---------- atama ve MHK paneli (182 refObsHTML yerine) ---------- */
@@ -145,7 +145,7 @@ function pr172Upcoming(n){const out=[];if(!G.s||!G.s.cal)return out;const M=mhkO
     if(t==='mac'){if(susp>0){susp--;out.push({d,ban:1});continue;}const A=pr172Asg(d);out.push(Object.assign({d},A||{none:1}));}
     else if(t==='kupa'&&!susp){const A=pr172CupAsg(d);if(A)out.push(Object.assign({d},A));}}
   return out;}
-function pr172Ladder(M){const st=['Yazılı uyarı','Görevden uzaklaştırma','Klasman düşürme','Kurs ve uzaklaştırma','Men'],cur=M.marks>=4?4:M.marks>=3?3:M.marks>=2?2:M.marks>=1?1:(M.pr172fw||M.warn)?0:-1;
+function pr172Ladder(M){const st=['Yazılı uyarı','Görevden uzaklaştırma','Klasman düşürme','Kurs ve uzaklaştırma','Sezon cezası','Men'],cur=M.marks>=4?5:M.sz?4:M.marks>=3?3:M.marks>=2?2:M.marks>=1?1:(M.pr172fw||M.warn)?0:-1;
   return `<div class="v155-ladder pr172-ladder">${st.map((s,i)=>`<span class="${i<=cur?'on':''}">${s}</span>`).join('')}</div>`;}
 function pr172RowHTML(x){const RT=REF_TN||{};const role=x.ban?'':`<b class="pr172-rol r-${x.role}">${PR172_ROL[x.role]||''}</b> `;
   return `<li><span>${pr172Day(x.d)}</span><b>${x.ban?'⛔ Görev yok (MHK cezası)':x.none?'Atama bekleniyor':`${role}${esc((CLUBS[x.h]||{}).name||'')} – ${esc((CLUBS[x.a]||{}).name||'')}`}</b><em>${x.ban||x.none?'':x.cup?esc(x.cup):x.uefa?'UEFA':esc((LEAGUES[x.lid]||{}).short||'')}</em></li>`;}
@@ -157,20 +157,20 @@ refObsHTML=function(){const j=refJob(),M=mhkOf(),V=pr172J(),up=pr172Upcoming(3),
   return `<section class="panel v155-ref pr172-mhk"><p class="sub-h"><span>Atamalar ve MHK</span><span>${esc(j.title)}</span></p>
    <p class="sub-h" style="margin:4px 0 6px"><span>Sıradaki görevler</span><span>Her lig haftası bir atama</span></p><ul class="cupres v155-up">${up.map(pr172RowHTML).join('')||'<li><b>Sezon bitti</b></li>'}</ul>
    <p class="sub-h" style="margin:12px 0 6px"><span>Klasman yarışı</span><span>${top?'En üst klasman':`Terfi: ${esc(T[j.lvl+1]||'')}`}</span></p>
-   <div class="strip pr172-strip"><div><b>${dec(rk.pts,1)}</b><span>MHK puanı</span></div><div><b>${rk.me}/${rk.N}</b><span>Sıralama</span></div><div><b>${rk.me<=3?'✓':dec(gap,1)}</b><span>${top?'İlk 3’e':'Terfiye'} kalan</span></div><div><b>${(nn.orta||0)}·${(nn.dort||0)+(nn.var||0)}</b><span>Orta · 4./VAR</span></div></div>
+   <div class="strip pr172-strip"><div><b>${dec(rk.pts,1)}</b><span>MHK puanı</span></div><div><b>${rk.me}/${rk.N}</b><span>Sıralama</span></div><div><b>${rk.me<=rk.k?'✓':dec(gap,1)}</b><span>${top?`İlk ${rk.k} için`:'Terfiye'} kalan</span></div><div><b>${(nn.orta||0)}·${(nn.dort||0)+(nn.var||0)}</b><span>Orta · 4./VAR</span></div></div>
    <div class="st-goals"><div class="st-g"><span>Terfi hattı (3.)</span><i><em style="width:${pct}%" class="${rk.me<=3?'ok':''}"></em></i><b>${dec(rk.pts,1)} / ${dec(rk.up,1)}</b></div></div>
-   <p class="muted" style="margin:6px 0 0">Sezon sonunda MHK değerlendirir: klasmanında ilk 3 bir üst klasmana çıkar${j.lvl>0?', son 2 bir alt klasmana düşer':''}. Orta hakemlikte not 8,3+ = +3, 8,6+ = +4, 7,0 altı eksi puan; 4. hakem ve VAR görevleri +0,5…+2; kupa ×1,25, Avrupa ×1,5. Kural semineri ve fiziksel test de puan getirir.</p>
+   <p class="muted" style="margin:6px 0 0">Sezon sonunda MHK değerlendirir: klasmanında ilk ${rk.k} bir üst klasmana çıkar${j.lvl>0?', son 2 bir alt klasmana düşer':''}. Orta hakemlikte not 8,3+ = +3, 8,6+ = +4, 7,0 altı eksi puan; 4. hakem ve VAR görevleri +0,5…+2; kupa ×1,25, Avrupa ×1,5. Kural semineri ve fiziksel test de puan getirir.</p>
    ${brk}
    <p class="sub-h" style="margin:12px 0 6px"><span>MHK sicili</span><span>${M.marks}/4${M.susp>0?` · ${M.susp} maç ceza`:''}</span></p>${pr172Ladder(M)}
-   <p class="muted" style="margin:6px 0 0">Ceza kademelidir: ilk ağır ihlal yazılı uyarı, sonrakiler görevden uzaklaştırma, klasman düşürme, kurs; men ancak dördüncü sicil ihlalinde. Art arda 8 başarılı görev sicilden bir ihlali siler.</p>
+   <p class="muted" style="margin:6px 0 0">Ceza kademelidir: ilk ağır ihlal yazılı uyarı, sonrakiler görevden uzaklaştırma, klasman düşürme, kurs, dördüncü ihlalde sezon cezası (itiraz hakkın var). Men ancak sezon cezasından sonra sicilin yeniden dolarsa gelir. Art arda 8 başarılı görev sicilden bir ihlali siler.</p>
    <div class="day-ctas"><button class="btn" data-act="navGo" data-tab="refs">Klasman sıralaması ve raporlar</button></div></section>`;};
 /* maç raporları sayfası: sıralama + görev türleri */
 viewRefs=(old=>function(){if(!isRef()||!G.s)return old.apply(this,arguments);try{const j=refJob(),V=pr172J(),rk=pr172Rank(),M=mhkOf(),nn=V.n||{};
-    const rows=rk.L.map((x,i)=>`<li class="${x.me?'pr172-me':''} ${i<3?'pr172-upz':i>=rk.N-2&&j.lvl>0?'pr172-dnz':''}"><span>${i+1}.</span><b>${esc(x.n)}${x.me?' (sen)':''}</b><em>${dec(x.pts,1)}</em></li>`).join('');
+    const rows=rk.L.map((x,i)=>`<li class="${x.me?'pr172-me':''} ${i<rk.k?'pr172-upz':i>=rk.N-2&&j.lvl>0?'pr172-dnz':''}"><span>${i+1}.</span><b>${esc(x.n)}${x.me?' (sen)':''}</b><em>${dec(x.pts,1)}</em></li>`).join('');
     const logs=(j.rlog||[]).map(x=>`<li><span>${x.y}${x.uefa?' · UEFA':x.cup?' · '+esc(x.cup):''}</span><b><b class="pr172-rol r-${x.rol||'orta'}">${PR172_ROL[x.rol||'orta']}</b> ${esc((CLUBS[x.h]||{}).short||'')} – ${esc((CLUBS[x.a]||{}).short||'')}<small style="display:block;color:var(--chalk-3);font-size:11.5px">${(x.log||[]).filter(l=>l[2]==='hatalı').length} hatalı karar · ${(x.log||[]).length} görev/pozisyon</small></b><em class="${x.rt>=8.3?'res-w':x.rt<7?'res-l':''}">${dec(x.rt,1)}</em></li>`).join('');
     const ph=(V.ph||[]).slice(0,10).map(x=>`<li><span>${pr172Day(x.d)}</span><b>${esc(x.why||'')}</b><em class="${x.p>=0?'res-w':'res-l'}">${x.p>=0?'+':''}${dec(x.p,1)}</em></li>`).join('');
     return `<h2 class="h">Maç raporları</h2><section class="panel"><p class="sub-h"><span>${esc(seasonLabel(G.s.year))} · ${esc(j.title)} klasmanı</span><span>${rk.me}./${rk.N}</span></p>
-      <p class="muted" style="margin:0 0 8px">Yeşil bölge (ilk 3) sezon sonunda bir üst klasmana çıkar${j.lvl>0?'; kırmızı bölge (son 2) düşer':''}. Diğer hakemler aynı klasmandaki meslektaşların.</p><ul class="cupres pr172-rank">${rows}</ul></section>
+      <p class="muted" style="margin:0 0 8px">Yeşil bölge (ilk ${rk.k}) sezon sonunda bir üst klasmana çıkar${j.lvl>0?'; kırmızı bölge (son 2) düşer':''}. Diğer hakemler aynı klasmandaki meslektaşların.</p><ul class="cupres pr172-rank">${rows}</ul></section>
       <section class="panel"><p class="sub-h"><span>Bu sezon görevlerin</span><span>${(nn.orta||0)+(nn.dort||0)+(nn.var||0)} görev</span></p><div class="strip"><div><b>${nn.orta||0}</b><span>Orta hakem</span></div><div><b>${nn.dort||0}</b><span>4. hakem</span></div><div><b>${nn.var||0}</b><span>VAR</span></div><div><b>${(nn.kupa||0)+(nn.uefa||0)}</b><span>Kupa/Avrupa</span></div></div>
       ${ph?`<p class="sub-h" style="margin:10px 0 6px"><span>MHK puan hareketleri</span></p><ul class="cupres">${ph}</ul>`:''}</section>
       ${V.rev?pr172RevHTML():''}
@@ -216,7 +216,7 @@ V155_DEC.pr172_sem=(ev,k)=>{const Q=PR172_SEM[ev.qi]||[];const ok=k===ev.ans;if(
 staffSeasonEnd=(old=>function(){if(!isRef())return old.apply(this,arguments);let st=null;try{st=pr172Rank();const j=refJob();j.rgood=0;j.rbad=0;}catch(e){console.warn(e);}
   const r=old.apply(this,arguments);try{if(st)pr172RefEnd(st);}catch(e){console.warn('pr172 sezon sonu',e);}return r;})(staffSeasonEnd);
 function pr172RefEnd(st){const j=refJob(),V=pr172J(),T=STF.ref.r,yl=seasonLabel(G.s.year),M=mhkOf();let res='stay';
-  if(st.me<=3&&j.lvl<T.length-1){j.lvl++;res='up';}else if(st.me>=st.N-1&&j.lvl>0){j.lvl--;res='down';}
+  if(st.me<=st.k&&j.lvl<T.length-1){j.lvl++;res='up';}else if(st.me>=st.N-1&&j.lvl>0){j.lvl--;res='down';}
   if(res!=='stay'){j.title=T[j.lvl];if(G.contract){G.contract.role=j.title;G.contract.wage=Math.round(G.contract.wage*(res==='up'?1.3:0.8)/50)*50;}}
   if(res==='up'){G.trophies.push({year:yl,name:`Terfi: ${j.title}`,club:G.club});if(G.summary)G.summary.awards=[j.title];if(j.lvl>=3&&!G.trophies.some(t=>/FIFA kokartı/.test(t.name)))G.trophies.push({year:yl,name:'FIFA kokartı',club:G.club});}
   j.rep=clamp((j.rep||0)+clamp((st.N/2-st.me)*0.8,-6,6),0,100);if(G.summary)G.summary.score=Math.round(st.pts);

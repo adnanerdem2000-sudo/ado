@@ -52,7 +52,7 @@ TFF 1. Lig 160 bin · TFF 2. Lig 45 bin · TFF 3. Lig 18 bin.
   en çok %15 değişir; sezon içinde maaş bütçesini zorlayan kulüp açık verebilir, gelir uzun vadede kulübün ölçeğine yaklaşır.
 - **Teknik direktör, yönetici, personel, hakem (v172, varsayım):** taban ligin oyuncu başı ortalamasıdır (yukarıdaki tablo);
   görev oranları kaynak değil, eski oyun modelinin oranlarıdır: TD = ortalama × kulüp zenginliği^2,5 (0,75–1,5 aralığı → ×0,49–×2,76)
-  × itibar (0,75–1,25); sportif direktör ×0,6, başkan ×0,4; yardımcı antrenör/gözlemci/doktor kademeye göre TD'nin %25–76'sı;
+  × itibar (0,75–1,25); sportif direktör ×0,6, başkan ×0,4; yardımcı antrenör/gözlemci/doktor kademeye göre TD'nin %25–76'sı, bunun da yardımcıda 0,4, gözlemci ve doktorda 0,2 katı (v205);
   hakem kulüpten bağımsız, personel oranının %30'u, lig ortalaması yerine √(lig ort. × Süper Lig ort.) ile. Türkiye'de taban
   asgari ücret. Ekranda bu kişiler için ayrı "tahmini" işareti yok (kendi sözleşmen); yapay zekâ oyuncu maaşlarının yanında
   "tahmini" yazar ve üzerine gelince lig ortalamasının kaynağı (ya da ortalamanın da tahmini olduğu) görünür.

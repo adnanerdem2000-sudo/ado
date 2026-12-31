@@ -102,14 +102,14 @@ finData=(old=>function(){const F=old.apply(this,arguments);try{if(G.mode!=='mgr'
 /* ---------- v172: teknik direktör, yönetici, personel ve hakem maaşı aynı modelde ----------
    Taban, ligin oyuncu başı ortalama maaşıdır (WG_LG, kaynak: src/game/MAAS_KAYNAKLARI.md). Görev oranları kaynak değil oyun
    varsayımıdır (eski modelin oranları korundu): TD = lig ortalaması × kulüp zenginliği^2,5 × itibar; sportif direktör ×0,6, başkan
-   ×0,4; yardımcı antrenör, gözlemci, doktor kademeye göre TD'nin %25–76'sı; hakem kulüpten bağımsız, personel oranının %30'u ve lig
+   ×0,4; yardımcı antrenör, gözlemci, doktor kademeye göre TD'nin %25–76'sının beşte ikisi (yardımcı) ya da beşte biri (gözlemci, doktor); hakem kulüpten bağımsız, personel oranının %30'u ve lig
    ortalamasının Süper Lig'e göre karekökü (hakem ücretleri ligler arasında oyuncu maaşları kadar açılmaz).
    Türkiye'de taban asgari ücret. Ekranda "tahmini" yazar. */
-const WG_ROLEK={td:1,sd:.6,bsk:.4};
+const WG_ROLEK={td:1,sd:.6,bsk:.4},WG_PER={yrd:.4,scout:.2,dr:.2,ref:.3};/* v205: personel aynı ölçekteydi, büyük kulüpte doktor yılda 5 mn € alıyordu; oranlar kaynak değil oyun varsayımı */
 function wgStaffAnnual(prof,c,lvl,rep){if(!c)return WG_ASGARI;const L=LEAGUES[c.league]||{},key=wgKey(c.league),tr=(L.cc||'TR')==='TR';
   const ref=prof==='ref',ck=ref?1:wgClubK(c),repK=clamp(0.75+(rep==null?50:rep)/200,0.75,1.25);
   let base=L.youth?WG_ASGARI*1.5:WG_AM[key]?WG_AM[key]*3:wgLg(c.league).a;if(ref&&!L.youth&&!WG_AM[key])base=Math.sqrt(base*WG_LG.sl.a);/* hakem ücreti lig zenginliğiyle daha az değişir: Süper Lig ortalamasına göre karekök ölçek */let w=base*Math.pow(ck,2.5)*repK;
-  if(WG_ROLEK[prof])w*=WG_ROLEK[prof];else w*=(0.35+0.18*(lvl||0))/1.4*(ref?0.3:1);
+  if(WG_ROLEK[prof])w*=WG_ROLEK[prof];else w*=(0.35+0.18*(lvl||0))/1.4*(WG_PER[prof]||1);
   const floor=WG_AM[key]?WG_AM[key]:tr?WG_ASGARI:wgMin(c.league);return Math.max(floor,w);}
 /* oyuncunun kendi sözleşmesi dışındaki meslekler: şu anki görev ve kulüpten yıllık maaş */
 function wgMyStaffAnnual(cid){const c=CLUBS[cid||G.club];if(!c)return 0;if(G.mode==='mgr'){const role=(G.m&&G.m.role)||'td';return wgStaffAnnual(role,c,0,G.m&&G.m.rep);}

@@ -185,8 +185,9 @@ function mhkApply(R,rt){const M=mhkOf(),big=R.big||0,ab=R.abuse||0,F=R.F;let lvl
   const mt=F&&CLUBS[F.h]&&CLUBS[F.a]?`${CLUBS[F.h].name} – ${CLUBS[F.a].name}`:'son maç';
   if(lvl===2){M.marks++;const n=1+(big>=3?1:0)+(ab?1:0)+(rt<6?1:0);M.susp=(M.susp||0)+n;M.hist.unshift({y:seasonLabel(G.s.year),d:G.s.day,n,big,ab,rt});if(M.hist.length>20)M.hist.length=20;
     const why=[big?`${big} ciddi hata`:'',ab?'gerekçesiz kırmızı kart':'',rt<6.4?`gözlemci notu ${dec(rt,1)}`:''].filter(Boolean).join(', ');
-    if(M.marks>=4){const j=refJob();j.dismissed=1;msg('board','MHK: hakemlikten men',`${mt} maçındaki yönetimin (${why}) sicilindeki ${M.marks}. ağır ihlal oldu. Merkez Hakem Kurulu, ${PN()}'in hakem kadrosundan çıkarılmasına karar verdi. Hakemlik yolculuğun burada sona erdi.`);G.refEnd=1;}
-    else msg('board',M.marks===3?'MHK: son uyarı ve görevden uzaklaştırma':'MHK: ciddi uyarı ve görevden uzaklaştırma',`${mt} maçındaki yönetimin MHK'de incelendi: ${why}. ${n} maç görev verilmeyecek. Sicil: ${M.marks}/4.${M.marks===3?' Bir ağır ihlal daha meslekten men demek.':''}`);}
+    if(M.marks>=4&&!M.sz)mhkSezon(M,mt,why);
+    else if(M.marks>=4){const j=refJob();j.dismissed=1;msg('board','MHK: hakemlikten men',`${mt} maçındaki yönetimin (${why}) sicilindeki ${M.marks}. ağır ihlal oldu. Merkez Hakem Kurulu, ${PN()}'in hakem kadrosundan çıkarılmasına karar verdi. Hakemlik yolculuğun burada sona erdi.`);G.refEnd=1;}
+    else msg('board',M.marks===3?'MHK: son uyarı ve görevden uzaklaştırma':'MHK: ciddi uyarı ve görevden uzaklaştırma',`${mt} maçındaki yönetimin MHK'de incelendi: ${why}. ${n} maç görev verilmeyecek. Sicil: ${M.marks}/4.${M.marks===3?(M.sz?' Bir ağır ihlal daha meslekten men demek.':' Bir ağır ihlal daha sezonun kalanında görev verilmemesi demek.'):''}`);}
   else if(lvl===1){M.warn++;msg('board','MHK gözlemci uyarısı',`${mt} maçında${big?' bir ciddi hata':' kararlarda tutarsızlık'} görüldü (not ${dec(rt,1)}). Bu bir uyarıdır; sicile işlenmedi.`);}}
 refFinish=(old=>function(){const R=REF;const r=old.apply(this,arguments);try{if(R&&isRef()){const j=refJob(),rt=j.rlog&&j.rlog[0]?j.rlog[0].rt:R.rt;mhkApply(R,rt);}}catch(e){console.warn('MHK',e);}return r;})(refFinish);
 /* rapor kapanınca meslekten men uygulanır */

@@ -253,6 +253,7 @@ game/parts/239_v201_bulut_kayit.js
 game/parts/240_v202_tirmanis.js
 game/parts/241_v203_oyuncu_karti.js
 game/parts/242_v204_sadelestirme.js
+game/parts/243_v205_meslek_dengesi.js
 game/parts/234_v198_topa_vur.js
 game/parts/150_takvim_ligin_gercek_takim_sayisina_gore.js
 game/parts/151_yonetim_tesis_stadyum_talepler.js

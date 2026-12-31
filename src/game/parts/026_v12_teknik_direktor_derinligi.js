@@ -11,7 +11,7 @@ function licPanel(){const l=licOf(),L=LIC[l.lv],c=licCan();
   return `<section class="panel lic-card"><p class="sub-h"><span>Antrenörlük lisansı</span><span>${L.n}</span></p><div class="lic-steps">${['C','B','A','P'].map(k=>`<i class="${k===l.lv?'on':['C','B','A','P'].indexOf(k)<['C','B','A','P'].indexOf(l.lv)?'done':''}">${LIC[k].n.replace('UEFA ','')}</i>`).join('')}</div>
   <p class="muted" style="margin:8px 0">${LIC_LG[l.lv]} seviyesinde çalışabilirsin. ${l.course?`<b>${LIC[L.next].n}</b> kursundasın; lisans ${l.course.y} yazında gelecek.`:L.next?`Sonraki: ${LIC[L.next].n} · ${L.exp} sezon deneyim (sende ${l.exp}), itibar ${L.rep}+, ücret ${money(L.fee)}.`:'En üst lisansa sahipsin.'}</p>
   ${c?`<button class="btn" data-act="licGo" ${c.ok?'':'disabled'}>${LIC[L.next].n} kursuna kaydol</button>`:''}</section>`;}
-{const _j=mgrJobOffers;mgrJobOffers=function(rep,n){const mx=licMax(),mt=Math.min(rep>78?9:rep>64?8:rep>50?7:rep>36?6:rep>22?5:rep>12?4:3,mx);
+{const _j=mgrJobOffers;mgrJobOffers=function(rep,n){const mx=licMax(),mt=Math.min(rep>78?9:rep>64?8:rep>50?7:rep>36?6:rep>22?5:rep>12?4:3,mx,tirTavan());
   const cands=Object.values(CLUBS).filter(c=>{const L=LEAGUES[c.league];return !L.youth&&L.tier<=mt&&L.tier>=Math.max(3,mt-2)&&c.id!==(G.m&&G.m.club)&&(G.mode!=='mgr'||c.id!==G.club);}).map(c=>({c,w:Math.exp(-Math.abs(LEAGUES[c.league].tier-mt+0.5))*(LEAGUES[c.league].cc==='TR'?2.5:1)}));
   const out=[];for(let i=0;i<n&&cands.length;i++){const x=wpick(cands.map(q=>[q,q.w]));cands.splice(cands.indexOf(x),1);out.push(x.c.id);}return out;};}
 function startManagerCareer(){G.mode='mgr';G.prof='td';G.lic={lv:'C',exp:0};G.s.year=2025;G.phase='off';G.mustMove=true;G.summary=null;
