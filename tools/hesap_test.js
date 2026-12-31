@@ -24,7 +24,7 @@ const yon = (u, o) => fetch(u, Object.assign({ headers: { Authorization: 'Bearer
   /* 1) ilk açılış */
   const A = await ac(); ok('ilk açılışta giriş ekranı', await A.evaluate(() => W.step === 'giris' && !!document.querySelector('.hs-g:not(:disabled)') && !!document.querySelector('.hs-m'))); await A.screenshot({ path: S + '/h1.png' });
   await A.click('.hs-m'); await A.fill('#hsAdi', 'Kanat4821'); await A.screenshot({ path: S + '/h2.png' }); await A.click('[data-act=hsAdTamam]');
-  ok('misafir → başlangıç ekranı', await A.evaluate(() => W.step === 'list' && /Kanat4821/.test(document.querySelector('.hs-s').textContent)));
+  ok('misafir → başlangıç ekranı', await A.evaluate(() => W.step === 'list' && /Kanat4821/.test(document.querySelector('.grs-ben').getAttribute('aria-label'))));
   ok('arkadaşla oynama hiçbir yerde yok', await A.evaluate(() => !document.querySelector('[data-act=mpJoinOpen]')));
   await A.kariyer('Deneme', 'Bir', FUT);
   ok('oda düğmesi ve ayarı yok', await A.evaluate(() => { openSettings(); const r = !document.querySelector('.mp-pill,.mp-set') && !!document.querySelector('.hs-a'); closeModal(); return r; }));

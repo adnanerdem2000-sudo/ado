@@ -5,7 +5,7 @@ function sesCarpan(){return Math.pow(sesYuzde()/100,1.6);}/* kulağa doğrusal g
 /* bir pencerenin ses API'lerini ana ses düzeyine bağla: AudioContext.destination ana kazanç düğümüne, medya öğelerinin volume'u çarpana */
 function adoSesYama(win){try{if(!win||win.__adoSes)return;win.__adoSes=1;
     const B=win.BaseAudioContext||win.AudioContext||win.webkitAudioContext;const P=B&&B.prototype;const d=P&&(Object.getOwnPropertyDescriptor(P,'destination')||(win.AudioContext&&Object.getOwnPropertyDescriptor(win.AudioContext.prototype,'destination')));
-    if(d&&d.get){const og=d.get;Object.defineProperty(P,'destination',{configurable:true,enumerable:true,get(){if(this.__adoMg)return this.__adoMg;const real=og.call(this);try{const g=this.createGain();g.gain.value=sesCarpan();g.connect(real);
+    if(d&&d.get){const og=d.get;Object.defineProperty(P,'destination',{configurable:true,enumerable:true,get(){if(this.__adoMg)return this.__adoMg;const real=og.call(this);if(this.__adoMuzik)return real;try{const g=this.createGain();g.gain.value=sesCarpan();g.connect(real);
           /* createGain().connect(destination) gibi zincirlerde ana düğüm de AudioDestinationNode gibi davranır */
           try{Object.defineProperty(g,'maxChannelCount',{get(){return real.maxChannelCount;}});}catch(e){}
           this.__adoMg=g;SESV.gain.push(new WeakRef(g));return g;}catch(e){return real;}}});}

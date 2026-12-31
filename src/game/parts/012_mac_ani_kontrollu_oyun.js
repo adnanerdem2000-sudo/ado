@@ -5,7 +5,7 @@ const HAIRC=['#120b07','#2b1a10','#4a2f18','#7a5230','#c9a15a','#1d1d1d'];
 const HSTY=['short','short','buzz','side','curly','bald'];
 const MG={S:null,ctx:null,dpr:1,W:0,H:0,f:300,cy0:0,cam:{x:34,y:20},raf:0,last:0,acc:0,crowd:[],vig:null,sky:null,shake:0,padK:null,joyOn:false};
 const IN={jx:0,jy:0,btn:{a:false,b:false,c:false,d:false},t0:{a:0,b:0,c:0,d:0},q:[],keys:new Set()};
-function vib(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(_){}}
+function vib(p){try{if(navigator.vibrate&&setsGet().tit!==0)navigator.vibrate(p);}catch(_){}}
 function press(b){if(IN.btn[b])return;IN.btn[b]=true;IN.t0[b]=performance.now();IN.q.push({b,type:'d'});vib(8);}
 function release(b){if(!IN.btn[b])return;IN.btn[b]=false;IN.q.push({b,type:'u',hold:(performance.now()-IN.t0[b])/1000});}
 function resetInput(){IN.jx=IN.jy=0;IN.btn.a=IN.btn.b=IN.btn.c=IN.btn.d=false;IN.q.length=0;IN.keys.clear();document.querySelectorAll('.pbtn.on').forEach(b=>b.classList.remove('on'));}

@@ -4703,7 +4703,7 @@
         refState: function () { var r = S.ref; return r ? { x: r.x, y: r.y, fx: r.fx, fy: r.fy, vx: r.vx, vy: r.vy } : null; },
         varScene: function () { var v = S.vs; return v ? { phase: v.phase, kind: v.kind, reason: v.m.reason, outcome: v.m.outcome, t: v.t, tt: v.tt, skip: v.skip, reveal: v.reveal, after: v.after.map(function (e) { return e.type; }), score: v.score, mon: !!v.mon, tone: v.info.tone } : null; },
         hudRect: function () { return S.hudRect || null; }, camZ: function () { return S.cam.z; },
-        view: { set: setView, get: function () { return { view: S.view, cam3: S.cam3, use3: S.use3, gfx: S.gfx, gfxEff: effGfx() }; }, renderer: function () { return S.r3; }, supported: function () { return !!(G.Ado3D && Ado3D.supported()); } },
+        view: { set: setView, gfx: function (t) { if (t !== 'auto' && !GFX_LBL[t]) return; S.gfx = t; S.gfxAuto = ''; S.r3low = false; S.r3fs = 0; S.r3fsum = 0; savePrefs(); applyGfx(); syncOptUI(); }, get: function () { return { view: S.view, cam3: S.cam3, use3: S.use3, gfx: S.gfx, gfxEff: effGfx() }; }, renderer: function () { return S.r3; }, supported: function () { return !!(G.Ado3D && Ado3D.supported()); } },
         // Futbolcu Veritabanı ekranında boy/kilo/ten rengi kaydedildiğinde ado.js'in çağırdığı köprü: 3B sahne zaten
         // kuruluysa (S.r3 var) DB2D'den GÜNCEL değerlerle yeniden hesaplanmış kadroyu S.r3.refreshAppearance'a verir
         // - R3.setMatch'in AKSİNE sahne/kamera/oyuncu konumu BOZULMADAN, maç devam ederken bile uygulanır. 3B henüz
