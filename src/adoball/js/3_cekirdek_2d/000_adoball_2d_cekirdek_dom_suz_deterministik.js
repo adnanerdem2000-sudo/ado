@@ -479,6 +479,9 @@
         var RA = mulberry(((opts.seed || 1) ^ 0x3c6ef372) >>> 0);
         function gaussA() { return (RA() + RA() + RA() + RA() - 2) * 1.732; }
         function avp(k, d) { return opts.params && opts.params[k] != null ? +opts.params[k] : d; }      // [av] ince ayar anahtarı (laboratuvar; DEFAULTS dışında)
+        // [v209] AV_RCH: temas ancak gerçek top erişimdeyken sayılır (0 = eski: sanal top, süre dolunca uzaktan vuruş, 1,8 m'den kafa). RC_V vuruş, RC_K ilk kontrol, RC_H kafa (gövde merkezinden m)
+        var RCH = avp('AV_RCH', 1) > 0, RC_V = avp('AV_RCV', 1.05), RC_K = avp('AV_RCK', 1), RC_H = avp('AV_RCHD', 1.1), RC_G = avp('AV_RCG', 2.1);
+        function topU(p) { return hyp(B.x - p.x, B.y - p.y); }
         if (AV_SHOT) { KY_MIN = PRM.AV_SMIN; KY_LON = PRM.AV_SLON; AC_HSH = PRM.AV_HSH; GK_S0 = PRM.AV_GKS0; SHOT_SD = avp('AV_SSD', AV_CLK ? (AV_TLF ? .145 : .17) : .29); AC_SBL = avp('AV_SBL', AV_BLK ? (AV_CLK ? 1.75 : 1.5) : .75); AC_SBR = avp('AV_SBR', AV_BLK ? (AV_CLK ? 2.4 : 2.1) : 1.35); KY_SW = avp('AV_KSW', 1.7); }
         if (AV_PASS) { PP_C0 = PRM.AV_PC0; PP_HH = PRM.AV_PHH; PASS_MISS = PRM.AV_PMISS; INT_SLACK = PRM.AV_ISLK; }
         if (AV_MOVE) { MV_BRK = avp('AV_BRK', 5.5); MV_LAT0 = avp('AV_LAT0', 5.2); MV_LATV = avp('AV_LATV', .1); AIS_EFF = avp('AV_EFF', .25); }
@@ -1461,6 +1464,8 @@
             var dx = a[0] - b[0], dy = a[1] - b[1];
             return (a[0] < .3 && dx < -.06) || (a[0] > PW - .3 && dx > .06) || (a[1] < .3 && dy < -.06) || (a[1] > PH - .3 && dy > .06);
         }
+        // [v209] t sn'de alınan yol: şimdiki hızdan (hedef yönündeki bileşen v0) acc ile vm'ye çıkarak
+        function kosYol(v0, vm, acc, t) { if (t <= 0) return 0; v0 = Math.min(Math.max(0, v0), vm); var ta = (vm - v0) / acc; return t < ta ? v0 * t + .5 * acc * t * t : v0 * ta + .5 * acc * ta * ta + vm * (t - ta); }
         function interceptFor(p) {
             p.tInt = 99;
             // rakip takım pas atıldıktan sonra kısa bir tepki süresi kadar geç başlar; hedefi de tam bilmez
@@ -1478,7 +1483,7 @@
                 var t = i * .2, dx = traj[i][0] - p.x, dy = traj[i][1] - p.y, d = hyp(dx, dy) || .001;
                 var away = Math.max(0, -(p.vx * dx + p.vy * dy) / d);          // hedefe ters yöndeki hız: önce durup dönmesi gerekir (momentum)
                 var need = d + away * away / p.acc;
-                if (need <= vI * spd * Math.max(0, t - react) + slack) { p.tInt = t; p.ix = traj[i][0]; p.iy = traj[i][1]; return; }
+                if (need <= (RCH && (!opp || avp('AV_RCO', 1) > 0) ? kosYol((p.vx * dx + p.vy * dy) / d, vI * avp('AV_RCI', .92), p.acc, t - react) + (opp ? avp('AV_RCR', .6) : avp('AV_RCS', .4)) : vI * spd * Math.max(0, t - react) + slack)) { p.tInt = t; p.ix = traj[i][0]; p.iy = traj[i][1]; return; }
             }
             p.ix = traj[trajEnd][0]; p.iy = traj[trajEnd][1]; p.tInt = 40 + hyp(p.x - p.ix, p.y - p.iy) / p.maxV;
         }
@@ -1860,7 +1865,7 @@
                     else { var shk = 1 - Math.exp(-DT / SH_TAU); p.shX += (sh[0] - p.shX) * shk; p.shY += (sh[1] - p.shY) * shk; }
                     p.shT = S.t; sh = [p.shX, p.shY];
                 }
-                if (AV_TKR && B.owner && B.owner.team !== p.team && tkGoing(p, B.owner) && S.mode === 'live') { p.tx = clamp(gbx(), 1, PW - 1); p.ty = clamp(gby(), 1, PH - 1); p.sf = 1; continue; }      // [v190] AV_TKR: müdahale hamlesi: topa uzanır
+                if (AV_TKR && B.owner && B.owner.team !== p.team && tkGoing(p, B.owner) && S.mode === 'live') { p.tx = clamp(RCH ? B.x + B.vx * .15 : gbx(), 1, PW - 1); p.ty = clamp(RCH ? B.y + B.vy * .15 : gby(), 1, PH - 1); p.sf = 1; continue; }      // [v190] AV_TKR: müdahale hamlesi: topa uzanır
                 var dr = D && D[p.id];
                 if (dr && dr.kind !== 'mark') { p.tx = clamp(dr.tx, 1, PW - 1); p.ty = clamp(dr.ty, 1, PH - 1); p.sf = dr.sf; continue; }
                 var tx = sh[0], ty = sh[1], sf = .6;
@@ -2083,10 +2088,10 @@
                 var p = S.players[i]; if (p.off) continue;
                 for (var j = i + 1; j < 22; j++) {
                     var q = S.players[j]; if (q.off) continue;
-                    var dx = q.x - p.x, dy = q.y - p.y, d = hyp(dx, dy), md = p.team === q.team ? .62 : .56;
+                    var dx = q.x - p.x, dy = q.y - p.y, d = hyp(dx, dy), md = RCH ? (p.team === q.team ? .7 : .64) : p.team === q.team ? .62 : .56;
                     if (d >= md) continue;
                     if (d < .001) { dx = 1; dy = 0; d = 1e-3; if (MV_SEP) dx = d; }      // [move] MV_SEP: birim normal
-                    var nx = dx / d, ny = dy / d, ov = (md - d) * .5;      // yumuşak gövde: örtüşmenin yarısı her adımda giderilir (sert sıçrama yok)
+                    var nx = dx / d, ny = dy / d, ov = (md - d) * (RCH ? .7 : .5);      // yumuşak gövde: örtüşmenin yarısı her adımda giderilir (sert sıçrama yok)
                     var mp = p.a.str + 40, mq = q.a.str + 40;
                     if (AV_PHY) { mp = (p.phK || (p.phK = phyK(p))).P; mq = (q.phK || (q.phK = phyK(q))).P;      // [v190] AV_PHY: omuz omuza — kütle (boy) · güç · denge
                         if (p.team !== q.team && (B.owner === p || B.owner === q || hyp(B.x - (p.x + q.x) / 2, B.y - (p.y + q.y) / 2) < 2) && hyp(p.vx, p.vy) > 2.5 && hyp(q.vx, q.vy) > 2.5 && (p.vx * q.vx + p.vy * q.vy) > 0 && !(p.duel && p.duel.kind === 'omuz' && S.t - p.duel.t < .8)) {      // yan yana koşarken çarpışma: zayıf olan sendeler
@@ -2156,7 +2161,7 @@
             if (!cands.length) { if (!BALL3D) { B.vx *= .12; B.vy *= .12; } return; }      // [ball] 3B: kimse yoksa top düşmeye devam eder ve seker
             var best = null, bw = -1, fAir = S.forceAir != null ? S.players[S.forceAir] : null; S.forceAir = null;
             if (fAir && (fAir.off || hyp(fAir.x - hi.x, fAir.y - hi.y) > 3.6)) fAir = null; else if (fAir && cands.indexOf(fAir) < 0) cands.push(fAir);      // [v186] zorla gol kurgusu: golcü düelloyu kazanır (iniş noktasına yetiştiyse)
-            cands.forEach(function (q) { var gkH = gkHands(q); var w = (CURVE ? Math.exp(.028 * ((gkH ? 90 + ((q.a.gk_air || 70) - 70) * .6 : q.a.hea * .55 + q.a.str * .3 + q.a.pac * .15 + hgtK(q)) - 70)) * 60 : (q.a.hea * .5 + q.a.str * .3 + q.a.pac * .1 + (gkH ? 40 : 0))) / (1 + hyp(q.x - hi.x, q.y - hi.y) * .55) * (.6 + .8 * R()); if (AICAL && gkH && inBox(q.x, q.y, 1 - q.team)) w *= AC_GKW; /* [aical] kaleci elleriyle */ if (KF_GKW && gkH && hyp(q.x - hi.x, q.y - hi.y) < 2) w *= KF_GKW; /* [kafa] topun altindaki kaleci elleriyle */ if (gkH && hyp(q.x - hi.x, q.y - hi.y) > 8) w = 0; if (AV_AIR && !gkH) { var vt = (q.vx * (hi.x - q.x) + q.vy * (hi.y - q.y)) / (hyp(hi.x - q.x, hi.y - q.y) || 1); w *= clamp(1 + avp('AV_AIM', .25) * clamp(vt / 6, 0, 1) + avp('AV_AIH', .008) * ((q.a.h || 180) - 180), .7, 1.5); } /* [av2] AV_AIR: topa koşarak gelen ve uzun boylu oyuncu düelloda öne geçer */
+            cands.forEach(function (q) { var gkH = gkHands(q); if (RCH && q !== fAir && hyp(q.x - hi.x, q.y - hi.y) > (gkH ? RC_G : RC_H)) return; var w = (CURVE ? Math.exp(.028 * ((gkH ? 90 + ((q.a.gk_air || 70) - 70) * .6 : q.a.hea * .55 + q.a.str * .3 + q.a.pac * .15 + hgtK(q)) - 70)) * 60 : (q.a.hea * .5 + q.a.str * .3 + q.a.pac * .1 + (gkH ? 40 : 0))) / (1 + hyp(q.x - hi.x, q.y - hi.y) * .55) * (.6 + .8 * R()); if (AICAL && gkH && inBox(q.x, q.y, 1 - q.team)) w *= AC_GKW; /* [aical] kaleci elleriyle */ if (KF_GKW && gkH && hyp(q.x - hi.x, q.y - hi.y) < 2) w *= KF_GKW; /* [kafa] topun altindaki kaleci elleriyle */ if (gkH && hyp(q.x - hi.x, q.y - hi.y) > 8) w = 0; if (AV_AIR && !gkH) { var vt = (q.vx * (hi.x - q.x) + q.vy * (hi.y - q.y)) / (hyp(hi.x - q.x, hi.y - q.y) || 1); w *= clamp(1 + avp('AV_AIM', .25) * clamp(vt / 6, 0, 1) + avp('AV_AIH', .008) * ((q.a.h || 180) - 180), .7, 1.5); } /* [av2] AV_AIR: topa koşarak gelen ve uzun boylu oyuncu düelloda öne geçer */
                 if (AV_PHY) { var JK = q.phK || (q.phK = phyK(q)), jsp = hyp(q.vx, q.vy), jr = gkH ? JK.head * 1.32 + .3 : JK.head + JK.jmp + (jsp > 3 ? .05 : 0), jz = hdZ != null ? hdZ : 2, jd = jr - jz; w = jd < -.3 ? -1 : w * (jd < -.2 ? .15 : clamp(1 + .9 * clamp(jd, -.2, .35), .8, 1.3)); if (!gkH && w > 0) w *= clamp(1 + .005 * (JK.tim - 70), .85, 1.15); q.jump = { t: S.t, z: Math.round(Math.min(jr, jz + .1) * 100) / 100, h: Math.round(JK.jmp * 100) / 100, ball: Math.round(jz * 100) / 100 }; }      // [v190] AV_PHY: erişim (boy + sıçrama) ve zamanlama; erişimin 30 cm+ üstündeki topa hiç kimse vuramaz (top yoluna devam eder) · görüntü: q.jump
                 if (w > bw) { bw = w; best = q; } });
             if (AV_PHY && (fAir || best)) cands.forEach(function (q) { if (q === (fAir || best)) { var op = null; cands.forEach(function (z) { if (z.team !== q.team && (!op || hyp(z.x - q.x, z.y - q.y) < hyp(op.x - q.x, op.y - q.y))) op = z; }); q.duel = { t: S.t, kind: 'hava', won: true, op: op ? op.id : -1 }; } else q.duel = { t: S.t, kind: 'hava', won: false, op: (fAir || best).id }; });      // [v190] görüntü: hava düellosu sonucu
@@ -2509,6 +2514,7 @@
             C.v = m; C.w = m >= v0 ? Math.max(0, w0 - CR_SPIN * (m - v0)) : Math.min(w0, m);
             C.tau = 0; C.Tt = Tt; C.n++; C.k = kind; C.tp = C.tl; C.tl = S.t; C.pend = 0; o.tPh = 0;
         }
+        function topKac(o) { B.owner = null; o.cd = .1; B.last = o; S.lastTeam = o.team; o.dribble = false; o.think = 0; o.cr = null; S.dbg.kac = (S.dbg.kac || 0) + 1; }      // [v209] sahip topa yetişemedi
         function carryPhys(o) {
             var C = o.cr, opx = B.x, opy = B.y, osp = hyp(o.vx, o.vy);
             if (C && S.t - C.ls > DT * 1.5) C = o.cr = null;      // sahiplik kesildi (gain disi yoldan yeniden alindi): ilk dokunus yeniden
@@ -2535,7 +2541,7 @@
             var reach = fwd > -.12 && fwd < CR_REACH + .05 * osp && Math.abs(lat) < .55 && B.z < .5;
             if (C.pend) {      // ilk dokunus: top ayaga ulasinca (ya da yanindan geciyorsa) yonlendirilir
                 var rv = (B.vx - o.vx) * rx + (B.vy - o.vy) * ry;      // > 0: top oyuncudan uzaklasiyor (en yakin gecis geride kaldi)
-                if (dist < KR_FT || (reach && fwd < .75 && dist < KR_FT + .15) || rv >= 0 || C.tau > 1) crTouch(o, C, 2, dx, dy, osp, fwd);      // [motor] ilk dokunus: top ayaga gelince ya da en yakin geciste (kopru karsilama hareketini ayni kuralla zamanlar)
+                if (dist < KR_FT || (reach && fwd < .75 && dist < KR_FT + .15) || ((rv >= 0 || C.tau > 1) && (!RCH || dist < RC_K))) crTouch(o, C, 2, dx, dy, osp, fwd); else if (RCH && (C.tau > 2.5 || dist > 3)) { topKac(o); return; }      // [motor] ilk dokunus: top ayaga gelince ya da en yakin geciste (kopru karsilama hareketini ayni kuralla zamanlar)
             } else if (osp < 1) {      // yavas / duran: top tabanla ayagin onunde tutulur (.4 m, en cok 1.5 m/sn ile)
                 var tx = o.x + o.fx * .4, ty = o.y + o.fy * .4, ex = tx - B.x, ey = ty - B.y, el = hyp(ex, ey), sm = Math.min(el, 1.5 * DT), kx = el > 1e-4 ? ex / el * sm : 0, ky = el > 1e-4 ? ey / el * sm : 0;
                 if (dist < .9) { B.x += kx; B.y += ky; B.vx = o.vx + kx / DT; B.vy = o.vy + ky / DT; C.v = hyp(B.vx, B.vy); C.w = C.v; if (C.k !== 3) { C.k = 3; C.tp = C.tl; C.tl = S.t; C.n++; } C.tau = 0; C.Tt = .6; }      // [motor] uzaktaki top cekilmez: oyuncu topa yurur (carrySteer)
@@ -2567,6 +2573,9 @@
             var w = C.pend ? clamp((d - .45) / .5, 0, 1) : clamp(Math.max((lat - .35) / .35, (fwd - 1.3) / .6, fwd < -.05 ? 1 : 0), 0, 1);
             if (w <= 0) return;
             var lead = clamp(d / 6, .1, .45), bx = B.x + B.vx * lead, by = B.y + B.vy * lead;
+            if (RCH && d > .8) {      // [v209] kaçan topa yetişir: hedef topun ilerisi (varış freni oyuncuyu topun arkasında aynı hızda bırakıyordu)
+                var kx = bx - p.x, ky = by - p.y, kl = hyp(kx, ky) || 1, il = clamp((d - .8) * 10, 0, 7); bx += kx / kl * il; by += ky / kl * il; w = Math.max(w, clamp((d - .8) / .4, 0, 1)); p.sf = Math.max(p.sf, clamp(.8 + (d - .8) * .3, .8, 1));
+            }
             p.tx = clamp(p.tx + (bx - p.tx) * w, 1, PW - 1); p.ty = clamp(p.ty + (by - p.ty) * w, 1, PH - 1);
             if (w > .5) p.sf = Math.max(p.sf, .8);
         }
@@ -2705,6 +2714,7 @@
                 if (B.z > BL_CTRLZ && !gkHands) continue;      // top alınamayacak yükseklikte
                 var d = hyp(q.x - B.x, q.y - B.y), R0 = v > 16 ? .8 : 1.0; if (q.role === 'GK') R0 += .5;
                 if (S.pass && S.pass.active && S.pass.to === q && v < 14) R0 = REC_R;
+                if (RCH && q.role !== 'GK' && d < R0 && d > RC_K) { var gvx9 = B.vx - q.vx, gvy9 = B.vy - q.vy, gv9 = hyp(gvx9, gvy9); if (gv9 > 1.5 && ((q.x - B.x) * gvx9 + (q.y - B.y) * gvy9 <= 0 || Math.abs((q.x - B.x) * gvy9 - (q.y - B.y) * gvx9) / gv9 > RC_K + .1)) continue; }      // [v209] top yanından geçiyor: almış sayılmaz, peşinden koşar
                 if (d < R0 && d / R0 + R() * .25 < cd) { cd = d / R0 + R() * .25; cand = q; }
             }
             if (cand) {
@@ -2717,6 +2727,11 @@
                     var pdn = nearestOpp(cand).d, qk = cand.a.dri * .5 + cand.a.pas * .3 + cand.a.bal * .2;
                     var ph = clamp((TC_HEAVY + TC_HV * Math.max(0, v - 8) + (pdn < 2 ? .05 : pdn < 4 ? .015 : 0) + (B.z > .35 ? .04 : 0)) * K(qk, .5), 0, .6);
                     var fsf = S.forceSafe != null && cand.id === S.forceSafe && cand.team === S.forceGoal; if (fsf) ph = 0; if (AV_DEC && S.pass && S.pass.gkSafe && S.pass.to === cand) ph = 0;      // [v188] AV_DEC: kalecinin elle verdiği top boştaki arkadaşın ayağında kalır      // [v187] zorla gol kurgusu: golcünün ilk dokunuşu temiz
+                    if (RCH && !fsf && topU(cand) > RC_K && (B.vx - cand.vx) * (cand.x - B.x) + (B.vy - cand.vy) * (cand.y - B.y) > 0) {      // [v209] top daha ayağa gelmedi: kaçıracaksa ayağa gelince kaçırır
+                        if (cand.hvT != null && S.t - cand.hvT < .6) return;
+                        if (R() < ph) { cand.hvT = S.t; return; } gain(cand); cand.ftGap = clamp(.3 + v * .06 * K(qk, .4), .4, 1.6); cand.tPh = 0; return;
+                    }
+                    if (RCH && cand.hvT != null) { if (S.t - cand.hvT < .8) ph = 1; cand.hvT = null; }
                     if (AV_OUT2 && !fsf) {      // [av2] AV_OUT2: çizgiye doğru giden top çizgi kenarında kontrol edilemez (ayaktan seker, oyun dışı): taçların ve kornerlerin büyük kısmı böyle
                         var dlY = Math.min(B.y, PH - B.y), voY = B.y < CY ? -B.vy : B.vy, dlX = Math.min(B.x, PW - B.x), voX = B.x < CX ? -B.vx : B.vx, oL = avp('AV_O2L', 2), pl = 0;
                         if (dlY < oL && voY > .8) pl = Math.max(pl, (1 - dlY / oL) * clamp(voY / 5, .25, 1));
@@ -3000,13 +3015,13 @@
         //   Süre dolarsa hamle kontrollü düşer: savunmacı aşılmış sayılır (adam eksiltmede başarılı çalım). Görüntü: p.tkGo {t, o, res, kind}, p.slStart (kaymanın başladığı an).
         function tkRoll(d, o, base, g) {
             var pw = tackleP(d, o, base), pf = (.032 + .0003 * (60 - d.a.tac + 30)) * FOUL_K * (inBox(o.x, o.y, o.team) ? .15 : 1), r = R();
-            pw = clamp(pw * g.w, .02, .8); pf *= TK_FOUL * g.f * (AV_MOVE ? avp('AV_FOUL', AV_CAL ? (AV_CLK ? 1.05 : 2) : 1.55) : 1) * avp('AV_TKF', 1);
+            pw = clamp(pw * g.w, .02, .8); pf *= TK_FOUL * g.f * (AV_MOVE ? avp('AV_FOUL', AV_CAL ? (AV_CLK ? 1.05 : 2) : 1.55) : 1) * avp('AV_TKF', RCH ? 1.55 : 1);
             if (inBox(o.x, o.y, o.team)) { pf *= .65; pw *= .9; }
             if (S.forceFoul != null && S.forceFoul.by === o.id && o.team === S.forceGoal && S.mode === 'live') return 'foul';      // [v187] zorla gol kurgusu: golcüye faul
             if (AV_FGR && S.forceSafe != null && o.id === S.forceSafe && o.team === S.forceGoal && S.mode === 'live') return 'beaten';      // [v188] kurgunun topçusu sıyrılır
             return r < pw ? 'tackle' : r < pw + pf ? 'foul' : 'beaten';
         }
-        function tkHit(d, o, res, sl, dd) { var rch = tkReach(d, sl); return res === 'beaten' || dd <= rch || (res === 'foul' && hyp(d.x - o.x, d.y - o.y) <= rch + avp('AV_TKL', .3)); }
+        function tkHit(d, o, res, sl, dd) { var rch = tkReach(d, sl); if (RCH && res !== 'beaten') return res === 'tackle' ? hyp(d.x - B.x, d.y - B.y) <= rch : hyp(d.x - o.x, d.y - o.y) <= (sl ? 1.5 : 1.15); return res === 'beaten' || dd <= rch || (res === 'foul' && hyp(d.x - o.x, d.y - o.y) <= rch + avp('AV_TKL', .3)); }
         function tkStart(d, o, g, base, kind, sl, dd) {      // true: top sahipliği değişti / oyun durdu (çağıran döngüden çıkar)
             var res = tkRoll(d, o, base, g), pg = { t: S.t, o: o.id, res: res, base: base, kind: kind, sl: !!sl };
             if (sl) d.slStart = S.t;
@@ -3036,7 +3051,7 @@
                     if (pg.o !== o.id || S.mode !== 'live') d.tkGo = null;      // topçu değişti: hamle iptal
                     else {
                         if (tkHit(d, o, pg.res, pg.sl, dd)) { d.tkGo = null; S.dbg.tkC = (S.dbg.tkC || 0) + 1; if (tkApply(d, o, pg, pg.res)) return; continue; }
-                        if (S.t - pg.t >= avp('AV_TKT', .6)) { d.tkGo = null; S.dbg.tkT = (S.dbg.tkT || 0) + 1; if (tkApply(d, o, pg, 'beaten')) return; continue; }      // yetişemedi: hamle düşer, savunmacı aşılır
+                        if (S.t - pg.t >= avp('AV_TKT', RCH ? .8 : .6)) { d.tkGo = null; S.dbg.tkT = (S.dbg.tkT || 0) + 1; if (tkApply(d, o, pg, 'beaten')) return; continue; }      // yetişemedi: hamle düşer, savunmacı aşılır
                         continue;
                     }
                 }
@@ -3349,6 +3364,7 @@
                 if (ctlOn(o)) ctlOwner(o);
                 else if (o.think > 0) o.think -= DT;
                 else if (TOUCH && o.role !== 'GK' && ((AV_KCK && TC_PHYS && o.cr ? hyp(B.x - o.x, B.y - o.y) > tkReach(o, false) : (o.gapNow || 0) > .8) || (TC_PHYS && o.cr && o.cr.pend) || (TC_RCV && B.z > .3)) && (o.waitT = (o.waitT || 0) + DT) < (AV_KCK ? avp('AV_KWT', 1) : .5)) { }      // [v190] AV_KCK: gerçek top erişimin dışındaysa karar ertelenir      // [touch] top ayaktan açık: bir sonraki dokunuşu bekler
+                else if (RCH && TC_PHYS && o.role !== 'GK' && o.cr && topU(o) > RC_V) { o.waitT += DT; if (o.waitT > avp('AV_RCW', 2.5)) { o.waitT = 0; topKac(o); } }      // [v209] süre doldu ama top erişimde değil: vurulmaz; hiç yetişemezse top serbest
                 else { o.waitT = 0; decide(o); }
             }
             assignTargets(); ctlMove(); movePlayers(); gaitStep(); ballStep();      // [motor] adim evresi
