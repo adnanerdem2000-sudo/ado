@@ -77,6 +77,7 @@ fxStart=(old=>function(o){if(!abUse(o))return old.apply(this,arguments);
   setTimeout(()=>{if(FX!==S)return;abEnsure(()=>{if(FX===S)abSetup(S);});},0);return r;})(fxStart);
 function abSetup(S){const W=ABM.win;if(!W)return;try{window.ADO_HAVA=havaSec(S.U.id,S.O.id,S.wx);}catch(e){}/* v199: maçın saati ve havası */const H=W.ABH;
   const usE=S.o&&(S.o.usHome||S.o.neutral)?0:1;ABM.s0=usE===0?0:1;          /* motor takımı 0 = ev sahibi; s0: motor 0'ın FX tarafı */
+  W.__abKulube=usE;/* v210: kulübe açısı oyuncunun takımının yedek kulübesinden bakar */
   const sides=ABM.s0===0?[S.U,S.O]:[S.O,S.U];
   /* kayıtları kur */
   const db=H.db();for(let i=db.length-1;i>=0;i--)if(db[i].id>=1000000)db.splice(i,1);

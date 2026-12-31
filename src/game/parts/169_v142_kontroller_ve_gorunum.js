@@ -283,13 +283,7 @@ function drawFarGoal(c){const D=107;c.strokeStyle='rgba(255,255,255,.22)';c.line
 drawShadow=function(c,e){const P=proj(e.x,e.y,0);if(!P)return;const s=P.s,S=MG.S;if(P.y<-30||P.y>MG.H+40||P.x<-80||P.x>MG.W+80)return;const sp=MG.shSpr;
   if(sp){if(s>7&&!(e.slide>0||e.down>0)){c.globalAlpha=0.16;const L=1.5*(e.hgt||1);for(const [dx,dy] of [[0.7,-0.7],[-0.7,-0.7],[0.75,0.6],[-0.75,0.6]]){const Q=proj(e.x+dx*L,e.y+dy*L,0);if(!Q)continue;
         const ax=Q.x-P.x,ay=Q.y-P.y,len=Math.hypot(ax,ay);c.save();c.translate((P.x+Q.x)/2,(P.y+Q.y)/2);c.rotate(Math.atan2(ay,ax));c.drawImage(sp,-len*0.62,-s*0.12,len*1.24,s*0.24);c.restore();}}
-    c.globalAlpha=0.62;c.drawImage(sp,P.x-s*0.48,P.y-s*0.17,s*0.96,s*0.34);c.globalAlpha=1;}
-  if(e.isC){const rx=s*0.62,ry=s*0.24,t=S.t;c.lineWidth=6;c.strokeStyle='rgba(255,186,48,.22)';c.beginPath();c.ellipse(P.x,P.y,rx,ry,0,0,7);c.stroke();
-    c.lineWidth=2.2;c.strokeStyle='#ffc23d';c.beginPath();c.ellipse(P.x,P.y,rx,ry,0,0,7);c.stroke();
-    const st=S.stam;c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.14)';c.beginPath();c.ellipse(P.x,P.y,rx*1.3,ry*1.3,0,0,7);c.stroke();
-    c.strokeStyle=st>0.5?'#6fd3ff':st>0.25?'#ffd166':'#ff6b5e';c.beginPath();c.ellipse(P.x,P.y,rx*1.3,ry*1.3,0,-Math.PI/2,-Math.PI/2+Math.max(0.01,st)*Math.PI*2);c.stroke();
-    const fm=Math.hypot(e.fx,e.fy)||1,Q=proj(e.x+e.fx/fm*1.05,e.y+e.fy/fm*1.05,0);if(Q){const ax=Q.x-P.x,ay=Q.y-P.y,l=Math.hypot(ax,ay)||1,ux=ax/l,uy=ay/l,k=Math.max(4,s*0.13),pu=0.85+0.15*Math.sin(t*6);
-      c.fillStyle=`rgba(255,194,61,${pu.toFixed(2)})`;c.beginPath();c.moveTo(Q.x+ux*k,Q.y+uy*k*0.5);c.lineTo(Q.x-uy*k*0.8-ux*k*0.4,Q.y+ux*k*0.4-uy*k*0.2);c.lineTo(Q.x+uy*k*0.8-ux*k*0.4,Q.y-ux*k*0.4-uy*k*0.2);c.closePath();c.fill();}}};
+    c.globalAlpha=0.62;c.drawImage(sp,P.x-s*0.48,P.y-s*0.17,s*0.96,s*0.34);c.globalAlpha=1;}};
 function drawStreak(c,e){const sp=Math.hypot(e.vx,e.vy);if(sp<6.4||e.slide>0||e.down>0)return;const P=proj(e.x,e.y,0),Q=proj(e.x-e.vx*0.17,e.y-e.vy*0.17,0);if(!P||!Q||P.s<9)return;
   const k=Math.min(1,(sp-6.4)/2.4),h=1.12*(e.hgt||1);c.strokeStyle=e.kit.shirt;c.lineCap='round';c.lineWidth=Math.max(1,P.s*0.05);c.globalAlpha=0.3*k;c.beginPath();
   for(const z of [0.55,0.95,1.3]){c.moveTo(P.x+(Q.x-P.x)*0.25,P.y-z*P.s*h);c.lineTo(Q.x,Q.y-z*Q.s*h);}c.stroke();c.globalAlpha=1;}

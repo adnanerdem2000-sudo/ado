@@ -1,5 +1,5 @@
 /* ================= v111: oyuncu karakteristikleri (Football Manager "player traits") =================
-   Profilde görünür, maç motorunda davranışı değiştirir (ab/sim.js [trait]) ve sahada halka + bildirim + anlatımla görünür. */
+   Profilde görünür, maç motorunda davranışı değiştirir (ab/sim.js [trait]) ve sahada bildirim + anlatımla görünür. */
 const TRAITS={
   arakos:{n:'Sık sık araya koşu yapar',s:'Araya koşu',ic:'🏃',col:'#3fe0ff',d:'Savunma çizgisinin arkasına sürekli koşu atar; ara paslar onu arar.',c:['{n} savunmanın arkasına sızdı!','{n} yine araya koştu, ofsayt çizgisinde.','{n} stoperlerin arasından derine koşuyor.']},
   toplakos:{n:'Topla beraber sık sık koşar',s:'Topla koşar',ic:'⚽',col:'#ffc93c',d:'Pas yerine topu sürmeyi tercih eder; boş alan gördüğünde topla ilerler.',c:['{n} topu ayağına aldı, sürüyor…','{n} topla birlikte ileri çıktı.','{n} bir kez daha topu kendisi taşıyor.']},
@@ -57,12 +57,10 @@ showClub=(old=>function(){PF_BACK=null;return old.apply(this,arguments);})(showC
 /* kulüp sayfası kilit oyuncular listesinde karakteristik simgeleri */
 cpBody=(old=>function(id,tab){let h=old.apply(this,arguments);try{if(tab==='gen'||tab==='alt'){const sq=squadOf(id),by={};sq.forEach(p=>by[p.k]=p);
   h=h.replace(/<li data-act="pcard" data-id="([^"]+)" data-k="([^"]+)">([\s\S]*?)<b>([^<]*)<\/b>/g,(m,cid,k,pre,nm)=>{const p=by[k];const L=p?pTraits(p):[];return `<li data-act="pcard" data-id="${cid}" data-k="${k}">${pre}<b>${nm}${L.length?` <span class="trt-ic">${L.map(x=>`<i title="${esc(TRAITS[x].n)}">${TRAITS[x].ic}</i>`).join('')}</span>`:''}</b>`;});}}catch(e){}return h;})(cpBody);
-/* ---------- sahada görünürlük: halka + bildirim + anlatım ---------- */
-const TRV={last:{},com:-99,ring:null};
+/* ---------- sahada görünürlük: bildirim + anlatım ---------- */
+const TRV={last:{},com:-99};
 function trShow(ei,k){const W=ABM.win,sim=ABM.sim;if(!W||!sim||!TRAITS[k])return;const q=sim.players[ei];if(!q||q.off)return;const key=ei+k,now=sim.t;if(TRV.last[key]!=null&&now-TRV.last[key]<25)return;TRV.last[key]=now;
   const t=TRAITS[k],fp=abFxP(ei),nm=fp?(fp.sur||fp.name):(q.short||q.name);
-  /* halka: 2,6 sn */
-  W.__abTr=[{id:ei,col:t.col}];clearTimeout(TRV.ring);TRV.ring=setTimeout(()=>{try{W.__abTr=null;}catch(e){}},2600);
   /* bildirim (iframe içinde) */
   try{const D=W.document;let box=D.getElementById('abh-trt');if(!box){box=D.createElement('div');box.id='abh-trt';box.style.cssText='position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;font-family:Inter,system-ui,sans-serif';D.body.appendChild(box);}
     try{let cv=null,best=0;D.querySelectorAll('canvas').forEach(c=>{const rr=c.getBoundingClientRect();if(rr.width*rr.height>best&&rr.width>0){best=rr.width*rr.height;cv=rr;}});if(cv){box.style.top=Math.max(8,cv.top+52)+'px';box.style.left=(cv.left+cv.width/2)+'px';}}catch(e){}

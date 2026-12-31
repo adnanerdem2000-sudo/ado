@@ -618,9 +618,7 @@ function drawGoalBack(c){const S=MG.S,n=S.net,D=-2,TZ=2.1,bul=(x,z)=>n?n.a*1.1*M
   c.stroke();}
 function drawPosts(c){c.strokeStyle='#f7f7f7';c.lineCap='round';segW(c,GL,0,0,GL,0,GH,0.13);segW(c,GR,0,0,GR,0,GH,0.13);segW(c,GL,0,GH,GR,0,GH,0.13);}
 function drawShadow(c,e){const P=proj(e.x,e.y,0);if(!P)return;const s=P.s,S=MG.S;
-  c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(P.x+s*0.12,P.y,s*0.42,s*0.15,0,0,7);c.fill();
-  if(e.isC){c.lineWidth=2;c.strokeStyle='rgba(255,179,32,.95)';c.beginPath();c.ellipse(P.x,P.y,s*0.62,s*0.24,0,0,7);c.stroke();
-    if(S.stam<0.995){c.strokeStyle='rgba(111,183,255,.95)';c.lineWidth=3;c.beginPath();c.ellipse(P.x,P.y,s*0.8,s*0.32,0,-Math.PI/2,-Math.PI/2+Math.max(0.01,S.stam)*Math.PI*2);c.stroke();}}}
+  c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(P.x+s*0.12,P.y,s*0.42,s*0.15,0,0,7);c.fill();}
 function drawHairBack(c,e,x,y,r){const s=e.hs;if(!s)return;c.fillStyle=e.hair;
   if(s==='afro'){c.beginPath();c.arc(x,y-r*0.28,r*1.36,0,7);c.fill();}
   else if(s==='long'){c.beginPath();c.moveTo(x-r*1.02,y-r*0.3);c.quadraticCurveTo(x-r*1.28,y+r*1.3,x-r*0.7,y+r*1.7);c.lineTo(x+r*0.7,y+r*1.7);c.quadraticCurveTo(x+r*1.28,y+r*1.3,x+r*1.02,y-r*0.3);c.closePath();c.fill();}
@@ -744,15 +742,16 @@ function drawBall(c,b){const P=proj(b.x,b.y,b.z+0.11);if(!P)return;const r=Math.
 function drawBallShadow(c,b){const P=proj(b.x,b.y,0);if(!P)return;const r=Math.max(2.2,0.115*P.s*1.25)*(1+Math.min(1,b.z/4)*0.3);c.fillStyle=`rgba(0,0,0,${(0.38/(1+b.z*0.4)).toFixed(3)})`;c.beginPath();c.ellipse(P.x+b.z*0.5,P.y,r*1.05,r*0.5,0,0,7);c.fill();}
 function drawParts(c){for(const p of MG.S.parts){const P=proj(p.x,p.y,p.z);if(!P)continue;const s=Math.max(1.5,p.sz*P.s);c.fillStyle=p.col;c.globalAlpha=Math.min(1,p.life*2);c.fillRect(P.x-s/2,P.y-s/2,s,s*(p.conf?0.6:1));}c.globalAlpha=1;}
 function bubble(c,e,txt){const P=proj(e.x,e.y,2.45);if(!P)return;c.font='800 11px "Barlow Semi Condensed",sans-serif';const w=c.measureText(txt).width+12;c.fillStyle='rgba(242,239,228,.95)';rr(c,P.x-w/2,P.y-20,w,17,6);c.fill();c.fillStyle='#17241c';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,P.x,P.y-11.5);}
-function drawOverlay(c){const S=MG.S,b=S.ball,ce=S.hero,W=MG.W;if(S.phase==='replay')return rpOverlay(c);if(S.pressing&&S.pressT)ring(c,S.pressT.x,S.pressT.y,0.8,'rgba(255,179,32,.9)',2.2);
+function drawOverlay(c){const S=MG.S,b=S.ball,ce=S.hero,W=MG.W;if(S.phase==='replay')return rpOverlay(c);
   for(const t of actMates()){const P=proj(t.x,t.y,1);if(!P||(P.x>=4&&P.x<=W-4))continue;const d=P.x<4?-1:1,x=d<0?11:W-11,y=clamp(P.y,96,MG.H*0.55);
     c.fillStyle=t.kit.shirt;c.strokeStyle='#ffffff';c.lineWidth=1.5;c.beginPath();c.moveTo(x+d*7,y);c.lineTo(x-d*5,y-8);c.lineTo(x-d*5,y+8);c.closePath();c.fill();c.stroke();}
   if(S.mode==='atk'&&S.phase==='play'&&b.owner===ce){const t=passPick();if(t){const P=proj(t.x,t.y,2.35);if(P){const s=Math.max(5,P.s*0.32);c.fillStyle='rgba(255,255,255,.95)';c.strokeStyle='rgba(0,0,0,.4)';c.lineWidth=1;c.beginPath();c.moveTo(P.x,P.y+s);c.lineTo(P.x-s,P.y-s*0.5);c.lineTo(P.x+s,P.y-s*0.5);c.closePath();c.fill();c.stroke();}}}
   if(S.mode==='air'&&S.kicked&&S.drop&&b.kind==='cross')ring(c,S.drop.x,S.drop.y,0.9,'rgba(255,179,32,.9)',2.2);
   /* v191: ADAMIN / MARKÖRÜN / PRES! etiketleri kaldırıldı (sahada yalnız top sahibinin adı) */
   const P=proj(ce.x,ce.y,2.3+(ce.z||0));
-  {const ow=b.owner&&!b.held?b.owner:null,onm=ow?(ow===ce?PF():ow.pname?String(ow.pname).split(' ').slice(-1)[0]:''):'',Q=onm?proj(ow.x,ow.y,2.3+(ow.z||0)):null;      /* v191: ad etiketi yalnız top ayağındaki oyuncuda (sarı oyuncu adı yok), beyaz yazı koyu yarı saydam zemin */
-    if(Q){c.font='700 12px "Barlow Semi Condensed",sans-serif';c.textAlign='center';c.textBaseline='alphabetic';const ON=trUp(onm).slice(0,14),w=c.measureText(ON).width+14;c.fillStyle='rgba(8,13,23,.68)';rr(c,Q.x-w/2,Q.y-15,w,17,8.5);c.fill();c.fillStyle='#f2f6fb';c.fillText(ON,Q.x,Q.y-2);}}
+  /* v210: oyuncu altında halka yok. Ad: top kimdeyse onda (ayarla herkeste); yönettiğin futbolcununki hep yazar, dayanıklılığı bitince kızarır */
+  {const hep=isimHep(),ow=b.owner&&!b.held?b.owner:null;c.textAlign='center';c.textBaseline='alphabetic';for(const e of hep?S.all:ow&&ow!==ce?[ow,ce]:[ce]){const nm=e===ce?PF():e.pname?String(e.pname).split(' ').slice(-1)[0]:'',Q=nm?proj(e.x,e.y,2.3+(e.z||0)):null;if(!Q||Q.x<-30||Q.x>W+30)continue;
+      const on=e===ow||e===ce,fs=on?12:10;c.font=`700 ${fs}px "Barlow Semi Condensed",sans-serif`;const ON=trUp(nm).slice(0,14),w=c.measureText(ON).width+(on?14:8);c.fillStyle=on?'rgba(8,13,23,.68)':'rgba(8,13,23,.42)';rr(c,Q.x-w/2,Q.y-fs-3,w,fs+5,(fs+5)/2);c.fill();c.fillStyle=e===ce&&S.stam<0.28?'#ff8a84':'#f2f6fb';c.fillText(ON,Q.x,Q.y-2);}}
   if(P){c.font='800 12px "Barlow Semi Condensed",sans-serif';c.textAlign='center';c.textBaseline='alphabetic';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.6)';
     if(S.cond<25){c.font='800 10px "Barlow Semi Condensed",sans-serif';c.strokeText('YORGUN',P.x,P.y+10);c.fillStyle='#ff8a84';c.fillText('YORGUN',P.x,P.y+10);}
     if(S.C.knock){c.font='800 10px "Barlow Semi Condensed",sans-serif';const yy=P.y+(S.cond<25?21:10);c.strokeText('AĞRILI',P.x,yy);c.fillStyle='#ff8a84';c.fillText('AĞRILI',P.x,yy);}

@@ -118,14 +118,14 @@
     var mode = 'classic';
     function newVirt() { return { '0.5': 0, 1: 0, 2: 0, 4: 0 }; }
     var S = { sim: null, feed: null, sid: -1, running: false, hold: null, speed: SPEEDS[1], acc: 0, prev: [], prevB: { x: 0, y: 0 }, raf: 0, last: 0,
-        skip: false, keyHit: false, halfPending: false, focus: null, trail: [], ov: { dec: false, ctl: false, trail: false, names: false }, cols: ['#e60023', '#00a3ff'],
+        skip: false, keyHit: false, halfPending: false, focus: null, trail: [], ov: { dec: false, ctl: false, trail: false }, cols: ['#e60023', '#00a3ff'],
         eng2db: [], db2eng: {}, pst: {}, dirty: false, ratingTimer: 0, statTimer: 0, hover: null, seed: 0, boot: false, dist: [],
         preset: 1, smart: true, replayOn: true, zoom: false, pace: 1, raw: false, rpCount: 0, virt: { wide: newVirt(), key: newVirt() },
         watch: 'wide', keyUntil: -1, rt: null, rtDisp: [], xiKey: '', xiBall: -2, xiHl: -1, tab: 'key',
         ring: { n: 0, buf: new Float32Array(RING * FS) }, rp: null, goalInfo: null, lastShot: null, cam: { x: 52.5, y: 34, z: 1, tx: 0, ty: 0 },
         ref: null, vs: null, refCard: null, pumpAt: 0, varCount: 0, cards: { y: 0, r: 0 }, penVar: null, penShotVar: false, hoverRef: false,
         tac: [tacZero(), tacZero()], tacOk: [false, false], tacOpen: false, tacPurpose: '', tacResume: false, tacBefore: null, tacOpener: null,
-        view: '2d', viewSet: false, cam3: 'bcast', camStyle: 'std', gfx: 'auto', gfxAuto: '', use3: false, r3: null, r3fail: false, r3key: '', r3size: '', gc: null, gg: null, lastV: null };
+        view: '2d', viewSet: false, cam3: 'bcast', gfx: 'auto', gfxAuto: '', use3: false, r3: null, r3fail: false, r3key: '', r3size: '', gc: null, gg: null, lastV: null };
 
     function loadPrefs() {
         try {
@@ -133,12 +133,11 @@
             if (o.replay === false) S.replayOn = false; if (o.smart === false) S.smart = false; if (o.zoom === true) S.zoom = true;
             if (o.speed != null && SPEEDS[String(o.speed)]) S.preset = +o.speed;
             if (o.watch === 'key' || o.watch === 'fm') S.watch = o.watch;
-            if (o.view === '3d' || o.view === '2d') { S.view = o.view; S.viewSet = true; } if (o.cam3 === 'full' || o.cam3 === 'bcast') S.cam3 = o.cam3;
-            if (o.camStyle === 'std' || o.camStyle === 'low' || o.camStyle === 'high') S.camStyle = o.camStyle;
+            if (o.view === '3d' || o.view === '2d') { S.view = o.view; S.viewSet = true; } if (o.cam3 === 'kulube') S.cam3 = 'kulube';      // [v210] iki açı: yayın ve kulübe (eski 'full' tercihi yayına döner)
             if (o.gfx === 'auto' || o.gfx === 'low' || o.gfx === 'mid' || o.gfx === 'high') S.gfx = o.gfx;                       // 3B görüntü kalitesi (yalnızca bu anahtarın YENİ alanı - fm_*_v16'ya dokunmaz)             // yayın kamerası açısı: 3B Yayın modunda kullanılan öntanımlı/alçak/geniş açı tercihi (yalnızca bu YENİ anahtara ait alan - fm_*_v16'ya dokunmaz)
         } catch (e) { }
     }
-    function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify({ replay: S.replayOn, smart: S.smart, zoom: S.zoom, speed: S.preset, watch: S.watch, view: S.view, cam3: S.cam3 === 'loca' ? 'bcast' : S.cam3, camStyle: S.camStyle, gfx: S.gfx })); } catch (e) { } }
+    function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify({ replay: S.replayOn, smart: S.smart, zoom: S.zoom, speed: S.preset, watch: S.watch, view: S.view, cam3: S.cam3, gfx: S.gfx })); } catch (e) { } }
     loadPrefs();
     if (!S.viewSet) { try { S.view = (G.Ado3D && Ado3D.supported() && Ado3D.hw() && !(navigator && navigator.webdriver)) ? '3d' : '2d'; } catch (e) { S.view = '2d'; } }        // ilk açılışta 3B (destek varsa); otomasyon (test) tarayıcılarında 2B
 
@@ -175,7 +174,7 @@
         DL.on = 0; DL.q.length = 0; DL.fz = 0; DL.dT = sim.t; S.goalPend = null; S.scHold = null;      // [v135] gosterim gecikmesi yeni macta sifirdan
         CRD.on = 0; CRD.pon = 0; CRD.own = -1; CRD.n = 0; CRD.tl = CRD.tp = -9; GPH.fill(0); GPHP.fill(0); GCK.fill(0); GSP.fill(0);      // [carry]
         for (var yi0 = 0; yi0 < 22; yi0++) YAW[yi0] = Math.atan2(sim.players[yi0].fx, sim.players[yi0].fy);      // [fiz]
-        S.running = false; S.hold = null; S.acc = 0; S.skip = false; S.halfPending = false; S.focus = null; S.trail = []; S.boot = false;
+        S.running = false; S.hold = null; S.acc = 0; S.skip = false; S.halfPending = false; S.trail = []; S.boot = false;
         var cols = (G.ado && ado.pairColors) ? ado.pairColors(h, a) : ['#e60023', '#00a3ff'];
         S.cols = cols; S.tnames = [h.name, a.name];
         S.speed = SPEEDS[S.preset]; S.raw = false; S.pace = 1; S.rp = null; S.goalInfo = null; S.vs = null; S.refCard = null; S.pumpAt = 0; S.varCount = 0; S.cards = { y: 0, r: 0 }; S.penVar = null; S.penShotVar = false; S.hoverRef = false; S.lastShot = null; S.ring.n = 0; S.virt = { wide: newVirt(), key: newVirt() };
@@ -851,17 +850,6 @@
         var d = sim.dead, want = !!SQ.card || now < SQ.blk; if (!want || d.timer + DT < d.wait - .05) { SQ.blk0 = 0; return false; }
         if (!SQ.blk0) SQ.blk0 = now; if (now - SQ.blk0 > 9000) return false; return true;
     }
-    function sqCam(v, now) {      /* [v186] kart gösterilirken kamera hakemi ve oyuncuyu aynı dar kadraja alır; kırmızıda ilk ~2,8 sn çıkan oyuncuyu izler (ofsayt kesmesi önceliklidir) */
-        if (S.arCut && S.r3.cutCam && !S.r3.sqCut) return;
-        var rc = S.refCard, ow = S.offWalk, id = -1, walk = 0, ls = Math.max(.5, liveSpeed());
-        if (rc && now < rc.until && rc.id >= 0 && sqOn()) id = rc.id;
-        if (ow && now >= ow.go && now < ow.go + 2800 / ls) { id = ow.id; walk = 1; }
-        if (id < 0 || !(v.x[id] > -20)) { if (S.r3.sqCut) { S.r3.cutCam = null; S.r3.sqCut = 0; } return; }
-        var px = v.x[id], py = v.y[id], rx = walk ? px + (ow.fx || 0) * 2 : v.rx, ry = walk ? py + (ow.fy || 0) * 2 : v.ry, mx = (px + rx) / 2, my = (py + ry) / 2, dx = rx - px, dy = ry - py, dl = Math.hypot(dx, dy);
-        var nx = dl > .3 ? -dy / dl : 0, ny = dl > .3 ? dx / dl : 1; if (ny < 0) { nx = -nx; ny = -ny; }      // yayın tarafından (ana kamera tarafı)
-        var ds = 8.5 + .45 * Math.min(dl, 12);
-        S.r3.cutCam = { eye: [mx + nx * ds, 2.4, my + ny * ds], at: [mx, 1.15, my], fov: 30 }; S.r3.sqCut = 1;
-    }
     function obE(o) { var t = S.viewT; return t + offAt(t) - o.t - offAt(o.t); }      // [v197] çizgiyi geçeli kaç sn oldu (ölü topta sıçrayan maç saati sayılmaz: top yoluna devam ederken kayboluyordu)
     function outBallLive(v) {      /* [v186] taç / aut / kornerde top çizgiyi geçince ~1,3 sn yoluna devam eder (yerçekimi, sekme, çim sürtünmesi, reklam panosu); kamera onu izler, sonra motor 'yeni top'u gösterir */
         var o = SQ.ob; if (!o) return false; var e = obE(o); if (e < 0) return false; if (e > 1.3 || !sqOn()) { SQ.ob = null; return false; }
@@ -1015,7 +1003,6 @@
     }
     function onLine(l) {
         try { $('match-time').innerText = fmt(S.sim.t); addTicker(l.text); fmLine(l.text, l); } catch (e) { warn('anlatım', e); }
-        S.focus = { ids: l.ids, until: performance.now() + 2600 };
     }
 
     function onSimEvent(ev) {
@@ -1180,7 +1167,7 @@
     /* [yan] yan hakemler */
     var AR_K = { tau: .22, kv: 2.6, vmax: 7.6, acc: 5.5, off1: 2.0, off2: 4.2, sig: 2.2, run1: 4.6, run0: 3.8 }, AR_FO = [PW / 2 - 3.4, PH + 1.9];
     function arMk(x, ly, half) { return { x: x, y: ly, px: x, py: ly, vx: 0, vy: 0, tx: x, ly: ly, half: half, fx: 0, fy: ly < 0 ? 1 : -1, fc: 0, fp: 0, fT: -9, oT: -9, ox: x, op: 0, dk: null, run: 0 }; }
-    function arInit() { S.ar = [arMk(PW * .62, -1.1, 1), arMk(PW * .38, PH + 1.1, -1)]; }
+    function arInit() { var yk = G.__abKulube === 0; S.ar = [arMk(PW * .62, yk ? PH + 1.1 : -1.1, 1), arMk(PW * .38, yk ? -1.1 : PH + 1.1, -1)]; }      // [v210] kulübe tarafındaki yan hakem, oyuncunun kulübesinin olmadığı yarıda koşar (kulübe açısını kapatmasın)
     function arLine(sim, a) {      // kendi yarisinda ofsayt cizgisi: ikinci son savunmaci ya da top (kale cizgisine yakin olan), orta cizgiden geri gelmez
         var h = a.half, b1 = -1e9, b2 = -1e9, i, p, u, tm = -1, B = sim.ball;
         for (i = 0; i < 2; i++) if (sim.teams[i].dir === -h) tm = i;
@@ -1202,7 +1189,6 @@
         var sim = S.sim; if (!S.ar || !sim) return;
         var a = ev.x > PW / 2 ? S.ar[0] : S.ar[1], dy = Math.abs(ev.y - a.ly);
         a.oT = Math.max(ev.t, sim.t - .2); a.ox = ev.x; a.op = dy < PH / 3 ? -1 : dy > PH * 2 / 3 ? 1 : 0;
-        if (HK_ON) S.arCut = { t0: performance.now(), i: a === S.ar[0] ? 0 : 1 };      /* [hakem] yayin kesmesi */
     }
     function arStep(sim) {
         if (!S.ar) arInit();
@@ -1987,7 +1973,7 @@
         if (!w) return;
         dpr = Math.min(2, G.devicePixelRatio || 1);
         var k = (w - 2 * M) / PW, cw = w;
-        var room = 0, bc = !!(S.use3 && (S.cam3 === 'bcast' || S.cam3 === 'loca') && S.r3);      /* [v158] loca da kabı doldurur */      // [ui22] 3B Yayın: tuval kabı doldurur
+        var room = 0, bc = !!(S.use3 && S.r3);      // [ui22] 3B: tuval kabı doldurur
         if (G.innerWidth >= 700 || G.innerHeight < G.innerWidth) {          // sahayı ekran yüksekliğine sığdır (aşağı kaydırmadan izlenebilsin) [ui2] 960x600 gibi küçük pencerelerde ve yatay telefonda da
             var pv = $('view-2d'), below = pv && pv.offsetHeight ? Math.max(0, pv.offsetHeight - wrap.offsetHeight) : 60;
             var top = wrap.getBoundingClientRect().top + (G.scrollY || 0); room = G.innerHeight - Math.min(top, G.innerHeight * .55) - below - 30;
@@ -2159,6 +2145,16 @@
         g.font = LB3.f1; g.fillStyle = col || '#f2f6fb'; g.fillText(text, x0 + px + m[1] + gap, y0 + h / 2 + .5);
         g.restore(); g.textBaseline = 'alphabetic';
     }
+    var ISIM = { t: -1e9, v: 'top' };
+    function isimHep() { var n = performance.now(); if (n - ISIM.t > 800 || n < ISIM.t) { ISIM.t = n; try { ISIM.v = localStorage.getItem('fk_isim_v210') === 'hep' ? 'hep' : 'top'; } catch (e) { } } return ISIM.v === 'hep'; }      // [v210] isim ayarı oyunun Ayarlar ekranıyla ortaktır
+    function isimYaz(v) { ISIM.v = v; ISIM.t = performance.now(); try { localStorage.setItem('fk_isim_v210', v); } catch (e) { } }
+    var LBK = { fs: 0, f: '', w: null };
+    function labelK(text, x, y, z) {      // [v210] "herkesin ismi" etiketi: küçük, gölgesiz (22 etiket telefonda da ucuz)
+        z = z || 1; var fs = Math.max(9, Math.round(K * .92)) / z; if (LBK.fs !== fs) { LBK.fs = fs; LBK.f = '600 ' + fs + 'px ' + fd(); LBK.w = Object.create(null); }
+        g.font = LBK.f; var w = LBK.w[text]; if (w == null) w = LBK.w[text] = g.measureText(text).width;
+        g.fillStyle = 'rgba(8,13,23,.46)'; g.fillRect(x - w / 2 - 4 / z, y - fs - 3 / z, w + 8 / z, fs + 4 / z);
+        g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = 'rgba(242,246,251,.92)'; g.fillText(text, x, y - 2 / z);
+    }
     function label(text, x, y, col) {
         var z = ZC, fs = Math.max(10, Math.round(K * 1.25)) / z;
         if (LBF.fs !== fs) { LBF.fs = fs; LBF.f = '700 ' + fs + 'px ' + fd(); LBF.w = Object.create(null); }
@@ -2222,22 +2218,21 @@
     }
     /* oyuncular + hakem + top. o.sc: monitör penceresinin ölçeği (piksel boyutları buna bölünür, oyuncular ana sahadaki kadar büyük görünür) */
     function drawActors(v, o) {
-        var sim = S.sim, sc = o.sc || 1, u = 1 / sc, now = performance.now(), foc = o.live ? (S.focus && now < S.focus.until ? S.focus.ids : []) : [], Rm = Math.max(8.5, 1.55 * K), R0 = Rm * u, R = R0, i, j, ringCol,
+        var sim = S.sim, sc = o.sc || 1, u = 1 / sc, now = performance.now(), hep = isimHep(), ad = false, Rm = Math.max(8.5, 1.55 * K), R0 = Rm * u, R = R0, i, j,
             wd = o.live && dlOl() && sim.mode === 'dead' && !S.vs && sim.dead && sim.dead.kind === 'freekick' && sim.dead.wall ? sim.dead.wall.ids : null;      // barajdaki oyuncular bitişik durur: belirteçleri küçültülür (üst üste binmesin)
         drawRef(v, o); drawAR2(v, o);
         for (i = 0; i < 22; i++) {
             if (v.x[i] < -20) continue;                                             // oyundan atılan oyuncu sahanın dışına park edilir, çizilmez (tekrar karelerinde atılmadan önceki kareler çizilir)
             R = wd && wd.indexOf(i) >= 0 ? R0 * .66 : R0;
-            var p = sim.players[i], x = v.x[i], y = v.y[i], col = S.cols[p.team], isF = foc.indexOf(p.id) >= 0, hov = o.live && S.hover === i, own = v.owner === i;
-            ringCol = null; if (o.rings) for (j = 0; j < o.rings.length; j++) if (o.rings[j].id === i) ringCol = o.rings[j].col;
+            var p = sim.players[i], x = v.x[i], y = v.y[i], col = S.cols[p.team], hov = o.live && S.hover === i, own = v.owner === i;
+            ad = false; if (o.adlar) for (j = 0; j < o.adlar.length; j++) if (o.adlar[j].id === i) ad = true;
             g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(X(x) + 2 * u, Y(y) + 3 * u, R * .95, R * .75, 0, 0, 7); g.fill();
-            if (isF || hov || ringCol) { g.strokeStyle = ringCol || '#ffc93c'; g.lineWidth = 2.5 * u; g.beginPath(); g.arc(X(x), Y(y), R + (4 + (isF || ringCol ? 2 * Math.sin(now / 120) : 0)) * u, 0, 7); g.stroke(); }
             g.fillStyle = col; g.beginPath(); g.arc(X(x), Y(y), R, 0, 7); g.fill();
-            g.strokeStyle = own ? '#fff' : 'rgba(255,255,255,.55)'; g.lineWidth = (own ? 2.6 : 1.3) * u; g.stroke();
+            g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.3 * u; g.stroke();
             g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 2 * u; g.beginPath(); g.moveTo(X(x) + v.fx[i] * (R + .5 * u), Y(y) + v.fy[i] * (R + .5 * u)); g.lineTo(X(x) + v.fx[i] * (R + 4.5 * u), Y(y) + v.fy[i] * (R + 4.5 * u)); g.stroke();
             g.fillStyle = inkOn(col); g.font = '700 ' + (Math.max(8, Math.round(Rm * .78)) * u) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
             g.fillText(p.db ? (p.db.lbl || p.db.pos) : ROLE(p.role), X(x), Y(y) + .5 * u); g.textBaseline = 'alphabetic';
-            if (isF || ringCol || (o.live && own) || hov || (S.ov.names && !o.sc)) label(p.short || p.name, X(x), Y(y) + R + 2 * u, ringCol || (isF ? '#ffc93c' : '#fff'));
+            if (ad || own || hov) label(p.short || p.name, X(x), Y(y) - R - 18 * u, '#fff'); else if (hep && !o.sc) labelK(p.short || p.name, X(x), Y(y) - R - u, ZC);      // [v210] ad oyuncunun üstünde, halka yok
         }
         var z = v.bz * K * .7, bx = v.bx, by = v.by, br = Math.max(3.4, .62 * K) * u;
         g.fillStyle = 'rgba(255,255,255,.14)'; g.beginPath(); g.arc(X(bx), Y(by) - z, br * 2.6, 0, 7); g.fill();          // top halesi: yavaş oynatmada topu gözden kaçırma
@@ -2327,7 +2322,7 @@
         g.strokeStyle = '#c9f23d'; g.lineWidth = 1.5 * u; g.stroke();
         g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 1.6 * u; g.beginPath(); g.moveTo(rx + v.rfx * (R + .5 * u), ry + v.rfy * (R + .5 * u)); g.lineTo(rx + v.rfx * (R + 3.6 * u), ry + v.rfy * (R + 3.6 * u)); g.stroke();
         if (R * sc >= 7.6) { g.fillStyle = '#c9f23d'; g.font = '800 ' + Math.max(7 * u, R * .95) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('H', rx, ry + .5 * u); g.textBaseline = 'alphabetic'; }
-        if (o.live && S.ov.names) label('Hakem', rx, ry + R + 2 * u, '#c9f23d');
+        if (o.live && isimHep()) label('Hakem', rx, ry + R + 2 * u, '#c9f23d');
     }
     /* incelenen pozisyonun yeri: sarı kesik halka */
     function drawIncident() {
@@ -2552,14 +2547,13 @@
     }
     function setView(k) {
         if (k === '2d') S.view = '2d';
-        else if (k === 'bcast' || k === 'full' || k === 'loca') { if (!(G.Ado3D && Ado3D.supported()) || S.r3fail) return; S.view = '3d'; S.cam3 = k; if (S.r3) S.r3.resetCam && S.r3.resetCam(); }
+        else if (k === 'bcast' || k === 'kulube' || k === 'loca') {      /* [v210] loca (başkan, SD) yayın açısını kullanır; loca camı ve sesi üst katmandadır */ if (!(G.Ado3D && Ado3D.supported()) || S.r3fail) return; S.view = '3d'; S.cam3 = k === 'kulube' ? k : 'bcast'; if (S.r3) S.r3.resetCam && S.r3.resetCam(); }
         else return;
         savePrefs(); applyView();
     }
     function syncViewUI() {
-        document.body.classList.toggle('ab-3d-full', !!S.use3 && S.cam3 === 'full');       // taktik kamerada yakın kamera düğmesi anlamsız
         var sup = !!(G.Ado3D && Ado3D.supported()) && !S.r3fail;
-        [['v3-bcast', S.use3 && S.cam3 === 'bcast', 'Yayın kamerası: topu yandan, TV yayını gibi izler'], ['v3-full', S.use3 && S.cam3 === 'full', 'Taktik kamera: tüm sahayı yüksekten, açılı gösterir'], ['v3-2d', !S.use3, 'Kuş bakışı 2B görünüm (klasik saha)']].forEach(function (x) {
+        [['v3-bcast', S.use3 && S.cam3 === 'bcast', 'Yayın kamerası: sahanın yarısını yandan ve yüksekten gösterir'], ['v3-kulube', S.use3 && S.cam3 === 'kulube', 'Yedek kulübesinin önünden, teknik direktörün gözünden'], ['v3-2d', !S.use3, 'Kuş bakışı 2B görünüm (klasik saha)']].forEach(function (x) {
             var b = $(x[0]); if (!b) return; b.classList.toggle('on', !!x[1]); b.setAttribute('aria-pressed', x[1] ? 'true' : 'false');
             if (x[0] !== 'v3-2d') { b.disabled = !sup; b.title = !sup ? 'Bu tarayıcı 3B (WebGL2) desteklemiyor: 2B görünüm kullanılıyor' : S.r3lost ? '3B grafik bağlamı kaybedildi: geri gelince 3B görünüme dönülür (tıklayarak yeniden dene)' : x[2]; } else b.title = x[2];
         });
@@ -2639,12 +2633,10 @@
         });
     }
     /* [opt] 3B sahne durum havuzu: halkalar, kamera/duran top/top sürme nesneleri, gol sevinci listesi, izdüşüm çıktısı - karede yeniden kullanılır */
-    var RG = { trail: null, trailLive: false, trailW: .3, arr: [], n: 0, v: null, none: [], cel: { ids: [] }, dead: { kind: '', x: 0, y: 0, ax: 0, dir: 1, bx: NaN, by: NaN }, carry: { id: -1, type: 'carry' }, pj: { x: 0, y: 0, w: 0 }, hex: Object.create(null),
+    var RG = { trail: null, trailLive: false, trailW: .3, arr: [], n: 0, v: null, cel: { ids: [] }, dead: { kind: '', x: 0, y: 0, ax: 0, dir: 1, bx: NaN, by: NaN }, carry: { id: -1, type: 'carry' }, pj: { x: 0, y: 0, w: 0 }, hex: Object.create(null),
         st: { now: 0, v: null, cam: { mode: 'bcast', zoom: 1, replay: false, vs: false, dead: null, style: 'std' }, rings: null, ringN: 0, hasGround: false, tscale: 1, celeb: null, refPose: null, refCard: null, varOn: false, crowdPulse: 0, crowdSide: .5, carry: null, clock: null, ready: null, voff: null, hand: -1, noAct: false } };
-    var RG_W = [1, 1, 1], RG_HOT = [1, .79, .24], RG_RED = [.9, .14, .23], RG_YEL = [1, .82, .13], RG_REF = [.79, .95, .24];
     function hexC(h) { var c = RG.hex[h]; if (!c) c = RG.hex[h] = hexRGB(h); return c; }
     function ringPut(x, z, r, col, a) { var q = RG.arr[RG.n]; if (!q) q = RG.arr[RG.n] = { x: 0, z: 0, r: 0, col: null, a: 0 }; q.x = x; q.z = z; q.r = r; q.col = col; q.a = a; RG.n++; }
-    function ringAt(id, col, r, a) { var v = RG.v; if (id >= 0 && v.x[id] > -20) { var ac4 = S.r3.actor && HMX.w < 1 ? S.r3.actor(id) : null; ringPut(ac4 && ac4.dX != null ? ac4.dX : v.x[id], ac4 && ac4.dZ != null ? ac4.dZ : v.y[id], r, col, a); } }      // [sp] görünen konumda (duran top koşusu, kaleci plonjonu)
     function renderScene3D(v, o) {
         var R3 = S.r3, sim = S.sim, now = (o.live && S.fNow) || performance.now(), live = !!o.live,      // [v133] canli: rAF kare saati (sim ara degeriyle ayni saat, kamera titremez)
             i, j, p, key = S.sid + '|' + S.seed;
@@ -2660,15 +2652,9 @@
         g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
         var dd = (live && S.ov.dec) ? decCalc() : null, has = groundLayer(v, o, live, dd);
         // zemin halkaları (odak, fare, top sahibi, VAR/tekrar vurguları, kart gören oyuncu)
-        var rings = RG.arr, foc = live ? (S.focus && now < S.focus.until ? S.focus.ids : RG.none) : RG.none; RG.n = 0; RG.v = v;   // [opt] halka havuzu: kare başına nesne/dizi/kapanış yok
-        if (live && v.owner >= 0) ringAt(v.owner, RG_W, .62, .26);      // [ui37] kucuk, soluk
-        for (i = 0; i < foc.length; i++) ringAt(foc[i], RG_HOT, 1.35 + .12 * Math.sin(now / 120), .95);
-        if (live && S.hover != null && S.hover >= 0 && S.hover < 22) ringAt(S.hover, RG_HOT, 1.3, .95);
-        if (o.rings) for (i = 0; i < o.rings.length; i++) ringAt(o.rings[i].id, hexC(o.rings[i].col), 1.4 + .12 * Math.sin(now / 120), .95);
+        var rings = RG.arr; RG.n = 0; RG.v = v;   // [opt] halka havuzu: kare başına nesne/dizi/kapanış yok
         if (live && G.__abSpot) ringPut(G.__abSpot.x, G.__abSpot.y, .9 + .1 * Math.sin(now / 200), hexC(G.__abSpot.col || '#3fe0ff'), .55);      /* [port] Pro: önerilen konum */
         var rc = S.refCard, cardOn = live && rc && now < rc.until;
-        if (cardOn && rc.id >= 0) ringAt(rc.id, rc.kind === 'R' ? RG_RED : RG_YEL, 1.5 + .15 * Math.sin(now / 130), Math.min(1, (rc.until - now) / 300));
-        if (live && S.hoverRef && v.rx != null) ringPut(v.rx, v.ry, 1.3, RG_REF, .95);
         // gol kutlaması: golü atan ve yakınındaki takım arkadaşları kollarını kaldırır
         var cel = null;
         if (live && S.hold === 'goal' && !S.goalPend && S.goalInfo && S.goalInfo.scorer >= 0 && !S.goalInfo.own && v.x[S.goalInfo.scorer] > -20 && !(S.goalPulseT0 != null && now - S.goalPulseT0 < 1300)) {      /* [v183] kamera önce topu ağda gösterir (~1,3 sn), sonra golcüye döner (eskiden top çizgiyi geçer geçmez golcüye dönüyordu: file hiç görünmüyordu) */
@@ -2692,10 +2678,6 @@
             var gAge = (now - S.goalPulseT0) / 1000;
             if (gAge >= 0 && gAge < 4.5) { crowdPulse = gAge < .15 ? gAge / .15 : Math.max(0, 1 - (gAge - .15) / 4); crowdSide = v.bx < PW / 2 ? 0 : 1; }
         }
-        // duran top kamerası: yalnızca canlı oyunda (tekrarda değil, refTarget()'taki gibi) ve VAR sahnesi
-        // yokken - kamera yönetmeni önceliği full/VAR > gol kutlaması (ado3d.js içinde cel0 ile) > bu > yayın
-        var dd0 = (live && !vs && S.hold !== 'goal' && !(SQ.ob && obE(SQ.ob) < 1.3) && sim.mode === 'dead' && sim.dead && (!DL.on || v.dead)) ? sim.dead : null, deadCam = null;      /* [v183] gol beklemesinde başlama vuruşu kamerası yok: motor gol adımında ölü topu (orta nokta) kurar, kamera top ağdayken orta yuvarlağa kaçıyordu */
-        if (dd0) { var ddir = sim.teams[dd0.team].dir; deadCam = RG.dead; deadCam.kind = dd0.kind; deadCam.x = dd0.x; deadCam.y = dd0.y; deadCam.ax = ddir === 1 ? PW : 0; deadCam.dir = ddir; if (dd0.kind === 'corner') spCornerSpot(sim, dd0, deadCam); else deadCam.bx = deadCam.by = NaN; }     // [sp] kornerde planlı top noktası
         // top sürme: canlı top sahibinin (kaleci hariç - eldeki top ayaktaki top değildir) sürekli koşu tarzını değiştirir; takeon = rakibi çalımlama girişimi (motor: player.dribble/dribType)
         var carry = null, G3 = S.gk;
         // [gk] kaleci: aksiyon saati, hazır duruş, elde top, görsel ofset (penaltı çizgisi / aut koşusu); VAR'ın donmuş karesinde aksiyon yok
@@ -2705,16 +2687,8 @@
         // [v132] tekrarda da (kayıtlı görünen top sürme açıkken) top sürme koşusu ve dokunuş eşlemesi; kalecinin elindeki top hariç
         if (v.owner >= 0 && (live || v.dOn)) { var ownerP = sim.players[v.owner]; if (ownerP && (ownerP.role !== 'GK' || (live ? (G3 && G3.hand !== v.owner) : gkHand !== v.owner))) { carry = RG.carry; carry.id = v.owner; carry.type = (live && ownerP.dribble && ownerP.dribType === 'takeon') ? 'takeon' : 'carry'; } }
         var ST3 = RG.st, CM3 = ST3.cam;                                    // [opt] çizim durumu nesnesi karede yeniden doldurulur
-        CM3.mode = live ? S.cam3 : 'bcast'; CM3.zoom = S.cam.z; CM3.replay = !live; CM3.vs = !!vs; CM3.dead = deadCam; CM3.style = S.camStyle;
+        CM3.mode = S.cam3; CM3.kulTk = G.__abKulube ? 1 : 0; CM3.replay = !live; CM3.vs = !!S.vs; CM3.odak = kamOdak(v, now, live, cel);      // [v210] tek açı: sahneler yalnız bakılan yeri değiştirir
         ST3.now = now; ST3.v = v; ST3.rings = rings; ST3.ringN = RG.n; ST3.hasGround = has; ST3.tscale = ts; ST3.celeb = cel; ST3.refPose = refPose; ST3.refCard = cardOn ? rc.kind : null; ST3.refCardT = cardOn ? (now - (rc.until - 2600)) / 1000 : -1;
-        if (S.r3) {      /* [hakem] ofsayt: bayrakli yan hakeme kisa yayin kesmesi */
-            var arc = S.arCut, cutOn = !!(live && arc && !S.vs && !S.rp && now - arc.t0 > 200 && now - arc.t0 < 2600 && S.ar && S.ar[arc.i] && (S.ar[arc.i].fc === 1 || (arc.e && now - arc.e < 450)));      /* bayrak dik kaldikca (sim saati) + .45 sn */
-            if (cutOn && arc && S.ar[arc.i].fc !== 1 && !arc.e) arc.e = now; if (arc && S.ar && S.ar[arc.i] && S.ar[arc.i].fc !== 1 && !arc.e && now - arc.t0 > 200) arc.e = now;
-            if (cutOn) { var aa = S.ar[arc.i], sgo = aa.ly < 0 ? 1 : -1, alo = aa.x < PW / 2 ? 1 : -1; S.r3.cutCam = { eye: [aa.x + alo * 3.2, 1.55, aa.y + sgo * 5.6], at: [aa.x, 1.3, aa.y], fov: 32 }; }
-            else if (S.r3.cutCam) S.r3.cutCam = null;
-            if (arc && (now - arc.t0 > 2700 || (arc.e && now - arc.e > 500))) S.arCut = null;
-        } if (S.r3 && live && !vs && !S.rp) try { sqCam(v, now); } catch (e) { } if (S.r3 && V7.on) try { v7Cam(v, now, live); } catch (e) { }
-        if (S.r3 && S.r3.cutCam && live && !vs && !S.rp && !V7.sub && !V7.half && (DL.on ? !(DLV && DLV.dead) : sim.mode === 'live')) { S.r3.cutCam = null; S.r3.sqCut = 0; S.r3.v7Cut = 0; V7.fcam = null; }      /* [v199] oyun görüntüde başladıysa yakın plan biter: kamera topa döner (kart/faul planı canlı oyunda topu kadrajdan çıkarıyordu) */
         ST3.hm = hmw > 0 ? HMX.A || HMX.H : null; ST3.hmW = hmw; ST3.varOn = !!vs; ST3.crowdPulse = crowdPulse; ST3.crowdSide = crowdSide; ST3.carry = carry;
         ST3.trail = RG.trail; ST3.trailLive = RG.trailLive; ST3.trailW = RG.trailW;
         ST3.clock = G3 ? (live ? S.viewT + (DL.on ? offAt(S.viewT) : S.clkOff || 0) : S.viewT + (fmr && fmr.off || 0)) : null; ST3.ready = G3 ? G3.ready : null; ST3.voff = G3 ? G3.voff : null; ST3.hand = gkHand; ST3.noAct = noAct;
@@ -2725,11 +2699,15 @@
         var ok = R3.render(ST3);
         if (!ok) return false;
         // ekran katmanı: isimler, karar etiketleri, hakem işaretleri
+        var hep = isimHep(), ben = o.adlar && o.adlar.length;      // [v210] oyuncu altında halka yok; ad: yalnız top ayağındaki oyuncu ya da (ayar) herkes
         for (i = 0; i < 22; i++) {
             if (v.x[i] < -20) continue; p = sim.players[i];
-            var isF = foc.indexOf(p.id) >= 0, hov = live && S.hover === i, own = v.owner === i, ringCol = null;
-            if (o.rings) for (j = 0; j < o.rings.length; j++) if (o.rings[j].id === i) ringCol = o.rings[j].col;
-            if (own && i !== gkHand && !v.dead && !(live && !DL.on && sim.mode === 'dead')) { var ac3 = R3.actor ? R3.actor(i) : null, t = R3.projectTo ? R3.projectTo(RG.pj, ac3 && ac3.dX != null ? ac3.dX : v.x[i], 2.05 + (ac3 && ac3.rY ? Math.min(0, ac3.rY) : 0), ac3 && ac3.dZ != null ? ac3.dZ : v.y[i]) : R3.project(ac3 && ac3.dX != null ? ac3.dX : v.x[i], 2.05 + (ac3 && ac3.rY ? Math.min(0, ac3.rY) : 0), ac3 && ac3.dZ != null ? ac3.dZ : v.y[i]); if (t) label3(p.short || p.name, null, t.x, t.y - 25, '#f2f6fb', S.cols ? S.cols[p.team] : null); }      // [gk] görünen konum      /* [v191] 3B yayın / taktik kamerası: ad etiketi YALNIZ top ayağında olan oyuncuda (canlı oyunda topa sahipken; pas havada, ölü top, kaleci elinde değil), beyaz yazı koyu yarı saydam zemin. Odak (sarı), üzerine gelme, halka (olay/pres/markaj) ve 'tüm adlar' etiketleri 3B'de yok; 2B rozetler değişmedi */
+            if (i === gkHand && !hep && !ben) continue; var own = v.owner === i, ad = false;
+            if (own && i !== gkHand && !v.dead && !(live && !DL.on && sim.mode === 'dead')) ad = true;      // top ayağında
+            else if (o.adlar) for (j = 0; j < o.adlar.length; j++) if (o.adlar[j].id === i) ad = true;      // yönettiğin oyuncu (ve pas önerisi)
+            if (!ad && !hep) continue;
+            var ac3 = R3.actor ? R3.actor(i) : null, aX = ac3 && ac3.dX != null ? ac3.dX : v.x[i], aZ = ac3 && ac3.dZ != null ? ac3.dZ : v.y[i], aY = 2.05 + (ac3 && ac3.rY ? Math.min(0, ac3.rY) : 0), t = R3.projectTo ? R3.projectTo(RG.pj, aX, aY, aZ) : R3.project(aX, aY, aZ);
+            if (t) { if (ad) label3(p.short || p.name, null, t.x, t.y - 25, '#f2f6fb', S.cols ? S.cols[p.team] : null); else labelK(p.short || p.name, t.x, t.y - 5); }
         }
         if (v.rx != null) {
             var tr = R3.projectTo ? R3.projectTo(RG.pj, v.rx, 2.1, v.ry) : R3.project(v.rx, 2.1, v.ry);
@@ -2839,7 +2817,7 @@
         var fi0 = Math.min(Math.floor(F.fc), F.f1), ffa = fi0 < F.f1 ? F.fc - fi0 : 0, ft0 = ringT(fi0);
         S.viewT = ffa > 0 ? ft0 + (ringT(fi0 + 1) - ft0) * ffa : ft0;      // [fm] aksiyon saati kareler arasinda da akar (konumlarla ayni ara deger)
         if (F.cut) { F.cut = 0; r3Cut(); }      // [v132] kurgu kesmesi: top + aktörler + kamera
-        camStep(dt || .016, v, S.zoom ? (W < 520 ? 2.1 : 1.75) : 1.35);
+        camStep(dt || .016, v, S.use3 ? 1 : S.zoom ? (W < 520 ? 2.1 : 1.75) : 1.35);
         renderAny(v, { live: false, rings: null });
         g.setTransform(dpr, 0, 0, dpr, 0, 0); ZC = 1;
         var mg = W < 560 ? 8 : 12, y0 = mg + (S.tabB || 0), t1 = 'ÖNEMLİ AN', t2 = (FM_LBL[F.kind] || '') + ' · ' + minOf(F.ev ? F.ev.t : S.viewT) + '\'';
@@ -3150,12 +3128,8 @@
         var vs = S.vs, mo = vs && vs.mon, R3 = S.r3;
         if (!mo || !S.use3 || !R3 || R3.lost || vs.phase !== 'watch' || vs.skip) return false;
         var t = vs.t, fa = Math.min(mo.f1, mo.f0 + t * mo.fps), tHold = (mo.f1 - mo.f0) / mo.fps, la = mo.lines ? Math.max(0, Math.min(1, (t - tHold) / .45)) : 0;
-        HMX.va = fa; var v = ringView(fa, vs.n1, PV3), L = mo.lines, win = mo.win, cx = win.wx + win.ww / 2, cy = win.wy + win.wh / 2, gl3, i0 = Math.min(Math.floor(fa), vs.n1);
-        if (L) gl3 = { ex: L.ox, ey: 7.2, ez: cy + 22, ax: L.ox, ay: .7, az: cy, fov: 30 };                  // ofsayt: taç çizgisinden çizgiye dik bakış
-        else { var tx = cx * .45 + v.bx * .55, tz = cy * .45 + v.by * .55; gl3 = { ex: tx, ey: 6.4, ez: tz + 14.5, ax: tx, ay: .8, az: tz, fov: 32 }; }
-        var c = vs.cam3; if (!c) c = vs.cam3 = Object.assign({}, gl3);
-        else { var k = 1 - Math.exp(-(dt || .016) / .45); for (var key in gl3) c[key] += (gl3[key] - c[key]) * k; }
-        R3.varCam = { eye: [c.ex, c.ey, c.ez], at: [c.ax, c.ay, c.az], fov: c.fov };
+        HMX.va = fa; var v = ringView(fa, vs.n1, PV3), L = mo.lines, win = mo.win, cx = win.wx + win.ww / 2, cy = win.wy + win.wh / 2, i0 = Math.min(Math.floor(fa), vs.n1);
+        vs.odak = L ? { x: L.ox, y: cy } : { x: cx * .7 + v.bx * .3, y: cy * .7 + v.by * .3 };      // [v210] inceleme de seçili açıdan izlenir
         var vt0 = S.viewT, vff = i0 < vs.n1 ? Math.max(0, fa - i0) : 0, vtA = S.ring.buf[(i0 % RING) * FS];
         S.viewT = vff > 0 ? vtA + (S.ring.buf[((i0 + 1) % RING) * FS] - vtA) * vff : vtA;            // [gk] tekrar saati (kayıtlı sim zamanı) · [v132] kareler arasında ara değerli (aksiyonlar takılmaz)
         if (!vs.rpx || fa < (vs.rpx.fa || 0) - 1) { vs.rpx = { gk: null, off: 0, fa: fa }; r3Cut(); }      // [v132] ilk kare / döngü başı: aksiyonlar günlükten yeniden kurulur, kurgu kesmesi
@@ -3188,12 +3162,6 @@
     function draw(alpha, dt) {
         if (!g || !W) resize(); if (!g || !W) return; fmGapCls(false);
         if (S.vs && S.vs.phase === 'watch' && drawVar3D(dt)) return;                                // [var3d] inceleme tekrarı 3B
-        if (S.r3 && S.r3.varCam) S.r3.varCam = null;
-        if (S.vs && S.vs.user && S.use3 && S.r3 && S.vs.phase !== 'watch' && S.ref) {      /* [v57] hakem takip kamerası */
-            var vs2 = S.vs, r2 = S.ref, g2 = { ex: r2.x - 3.5, ey: 6.4, ez: r2.y - 13, ax: r2.x, ay: 1, az: r2.y, fov: 36 }, c2 = vs2.camF;
-            if (!c2) c2 = vs2.camF = Object.assign({}, g2); else { var k2 = 1 - Math.exp(-(dt || .016) / .35); for (var key2 in g2) c2[key2] += (g2[key2] - c2[key2]) * k2; }
-            S.r3.varCam = { eye: [c2.ex, c2.ey, c2.ez], at: [c2.ax, c2.ay, c2.az], fov: c2.fov };
-        }
         var a = S.hold === 'goal' ? 0 : (S.hold === 'card' || S.hold === 'var') ? 1 : alpha;      // kutlamada top ağda kalır (kickoff noktasına ışınlanmaz), kartta atılan oyuncu görünmez
         var v = DL.on && !S.hold && !S.vs ? dlView() : liveView(a);      // [v135] gecikmeli gosterim: halka kayittan
         if (S.offWalk) try { offWalkLive(v, dt); } catch (e) { S.offWalk = null; }      // [v186] kırmızı kart: oyuncu yürüyerek çıkar
@@ -3205,7 +3173,7 @@
         }
         if (V7.on && !S.vs) try { v7Live(v, dt); } catch (e) { warn('v187', e); }      // [v187] görünüm hedefleri, top görevlileri, değişiklik, devre, sevinç
         camStep(dt || .016, v, S.vs ? 1 : S.zoom ? (W < 520 ? 2.1 : 1.75) : 1);                // VAR sahnesinde kamera uzaklaşır (hakem kenardaki monitöre yürür)
-        renderAny(v, { live: true, rings: S.vs ? S.vs.rings : ((G.__abRing || G.__abTr) ? (G.__abRing || []).concat(G.__abTr || []) : null) });      /* [port] Pro modu halkası + karakteristik halkası */
+        renderAny(v, { live: true, adlar: S.vs ? null : G.__abRing || null });      /* [v210] Pro: yönettiğin oyuncunun (ve pas önerisinin) adı hep yazar */
     }
 
     /* [gt] gol tamamlama: motor topun çizgiyi geçtiği adımda topu başlama noktasına koyar, bu yüzden kayıtta topun ağa girişi yoktur.
@@ -3357,7 +3325,6 @@
         if (n - s0 > 25 * 12) s0 = n - 25 * 12;
         var rings = [{ id: gi.scorer, col: '#ffc93c' }]; if (gi.ast >= 0 && !gi.own) rings.push({ id: gi.ast, col: '#7fd1ff' });
         S.rp = { fr: fr, n: n, ng: ng, s0: s0, tc: s0, t: 0, endHold: 0, rings: rings, gi: gi, zoom: G.innerWidth < 520 ? 2.0 : 1.55, rate: 1, gk: null, by: rpBadgeY(), hb: hmVar() ? base : null };
-        if (V7.on) try { S.rp.v7g = v7GoalAngle(gi); sqLog('tekrar_aci:' + S.rp.v7g.ang); } catch (e) { }      // [v187] tekrar açısı golün türüne göre
         r3Cut(); S.cam.z = S.rp.zoom;                                                    // [fm] tekrar baslangici kurgu kesmesi · [v132] aktörler + kamera da (süzülme yok)
         S.rpCount++; S.hold = 'replay'; S.last = performance.now(); S.hover = null; var tip = $('v2d-tip'); if (tip) tip.hidden = true; showReplayUI();
         return true;
@@ -3646,17 +3613,16 @@
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) { menuOpen(false); try { b.focus(); } catch (x) { } } });
     }
     function bindBar() {
-        tog('v2d-dec', 'dec'); tog('v2d-ctl', 'ctl'); tog('v2d-trail', 'trail'); tog('v2d-names', 'names');
+        tog('v2d-dec', 'dec'); tog('v2d-ctl', 'ctl'); tog('v2d-trail', 'trail'); var bis = $('v2d-isim'); if (bis) bis.onclick = function (e) { var t = segPick(e, bis); if (t === 'top' || t === 'hep') { isimYaz(t); syncOptUI(); } };
         var sk = $('v2d-skip'); if (sk) sk.onclick = function () { if (!S.running || S.hold) return; S.skip = true; };
         var br = $('v2d-replay'); if (br) br.onclick = function () { setReplay(!S.replayOn); };
         var bs = $('v2d-smart'); if (bs) bs.onclick = function () { S.smart = !S.smart; savePrefs(); syncOptUI(); };
         var bc = $('v2d-cam'); if (bc) bc.onclick = function () { S.zoom = !S.zoom; savePrefs(); syncOptUI(); };
         // [ui2] kamera açısı / görüntü kalitesi: menüde segment (data-v); kabın kendisine programla tıklanırsa eskisi gibi sıradakine geçer
-        var bcs = $('v2d-camstyle'); if (bcs) bcs.onclick = function (e) { var t = segPick(e, bcs); if (t === false) return; S.camStyle = t || (S.camStyle === 'std' ? 'low' : (S.camStyle === 'low' ? 'high' : 'std')); savePrefs(); syncOptUI(); };
         var bgx = $('v2d-gfx'); if (bgx) bgx.onclick = function (e) { var t = segPick(e, bgx); if (t === false) return; S.gfx = t || (S.gfx === 'auto' ? 'high' : S.gfx === 'high' ? 'mid' : S.gfx === 'mid' ? 'low' : 'auto'); S.gfxAuto = ''; S.r3low = false; S.r3fs = 0; S.r3fsum = 0; savePrefs(); applyGfx(); syncOptUI(); };
         menuBind();
         var rs = $('v2d-rp-skip'); if (rs) rs.onclick = function () { if (S.vs) varSkip(); else endReplay(); };
-        [['v3-bcast', 'bcast'], ['v3-full', 'full'], ['v3-2d', '2d']].forEach(function (x) { var b = $(x[0]); if (b) b.onclick = function () { setView(x[1]); }; });
+        [['v3-bcast', 'bcast'], ['v3-kulube', 'kulube'], ['v3-2d', '2d']].forEach(function (x) { var b = $(x[0]); if (b) b.onclick = function () { setView(x[1]); }; });
     }
     /* izleme biçimi: 'wide' = Geniş özet (tüm maç, akıcı tempo) · 'key' = Kritik anlar (pozisyonlar normal hız, arası ileri sarma) */
     var NB = '\u00A0';
@@ -3678,14 +3644,14 @@
         S.watch = w; savePrefs(); syncWatchUI(); if (w === 'wide') { S.skip = false; }
     }
     function setReplay(on) { S.replayOn = !!on; savePrefs(); syncOptUI(); if (!S.replayOn && S.hold === 'replay') endReplay(); }
-    var CAM_STYLE_LBL = { std: 'Yayın', low: 'Alçak', high: 'Geniş' }, GFX_LBL = { low: 'Düşük', mid: 'Orta', high: 'Yüksek' };
+    var GFX_LBL = { low: 'Düşük', mid: 'Orta', high: 'Yüksek' };
     function syncOptUI() {
         syncViewUI();
         // [ui2] menü satırları: etiket + anahtar (durum yalnız .on / aria-pressed); metin yeniden yazılmaz
         [['v2d-replay', S.replayOn], ['v2d-smart', S.smart], ['v2d-cam', S.zoom]].forEach(function (x) {
             var b = $(x[0]); if (!b) return; b.classList.toggle('on', !!x[1]); b.setAttribute('aria-pressed', x[1] ? 'true' : 'false');
         });
-        segSync('v2d-camstyle', CAM_STYLE_LBL[S.camStyle] ? S.camStyle : 'std');            // Yayın / Alçak / Geniş
+        segSync('v2d-isim', isimHep() ? 'hep' : 'top');      // [v210] oyuncu isimleri
         segSync('v2d-gfx', GFX_LBL[S.gfx] ? S.gfx : 'auto');                                 // Otomatik / Yüksek / Orta / Düşük
         var gn = $('v2d-gfx-now'); if (gn) setTxt(gn, S.gfx === 'auto' ? 'şu an ' + String(GFX_LBL[effGfx()] || '').toLocaleLowerCase('tr') : '');
     }
@@ -4363,7 +4329,6 @@
     function v7RefEv(ev) {
         if (ev.type === 'GOAL') sqLog('gol:' + (S.watch === 'fm' && S.fm ? S.fm.ph + ':' + V7W.lvl : S.watch), ev.t);
         if (!V7.on || !sqOn() || !S.sim) return; var sim = S.sim, m = ev.meta || {}, d;
-        if (ev.type === 'FOUL' && !m.adv) { var ls7 = v7Ls(); V7.fcam = { t0: v7Now() + 550 / ls7, until: v7Now() + 3300 / ls7, p: ev.p, p2: ev.p2, sid: S.sid }; }      // düdükten sonra yakın plan: düşen oyuncu ve faul yapan
         if (ev.type === 'FOUL' && !m.adv) { var tf = 1 - ev.team, dir = sim.teams[tf] ? sim.teams[tf].dir : 1; if (m.pen) { var gx = sim.atkGoalX(tf); v7RefSig('pen', gx - dir * 11 - (S.ref ? S.ref.x : 0), PH / 2 - (S.ref ? S.ref.y : 0), 450, 2000); } else v7RefSig('fk', dir, 0, 450, 1700); }
         else if (ev.type === 'CORNER') { d = { x: ev.x - (S.ref ? S.ref.x : 0), y: ev.y - (S.ref ? S.ref.y : 0) }; v7RefSig('corner', d.x, d.y, 250, 1800); }
         else if (ev.type === 'THROWIN') { var dt = sim.teams[ev.team] ? sim.teams[ev.team].dir : 1; v7RefSig('fk', dt, 0, 250, 1300); }
@@ -4468,8 +4433,7 @@
         var D9 = U.hm, tD = D9 ? D9.b0 + t : 0; if (D9) { while (tD > (D9.n - 1) * DT - 1.9 && D9.n < 420) D9.sur(25); if (!D9.an(tD)) D9 = null; }
         V7.xa.push({ k: 2, id: U.q.id, x: D9 ? D9.P[0].X : ox, z: D9 ? D9.P[0].Z : oy, fx: ofx, fz: ofy, g: D9 ? 0 : og, gt: t, gh: 1, hold: 0, hm: D9 ? D9.P[0] : null });
         V7.xa.push({ k: 1, id: U.q.id, x: D9 ? D9.P[1].X : ix, z: D9 ? D9.P[1].Z : iy, fx: ifx, fz: ify, g: D9 ? 0 : ig, gt: t, gh: 1, hold: 0, hm: D9 ? D9.P[1] : null });
-        V7.scam = { eye: [PW / 2 - 8.6 + .5 * Math.min(1, t / 5), 2.35, PH + 10], at: [PW / 2 - 4.6, 1.15, PH + .2], fov: 40 };
-        if (t > hs + 2.8) { V7.sub = null; if (S.hold === 'v7sub') { S.hold = null; S.last = v7Now(); } if (S.r3) { S.r3.cutCam = null; S.r3.v7Cut = 0; } r3Cut(); }
+        if (t > hs + 2.8) { V7.sub = null; if (S.hold === 'v7sub') { S.hold = null; S.last = v7Now(); } r3Cut(); }
     }
     /* --- devre arası / maç sonu: oyuncular tokalaşır, tünele yürür (hakemle) --- */
     function v7HalfStart(fin) {
@@ -4493,10 +4457,7 @@
         var rdx = tx - 2 - Hh.rx, rdy = ty - Hh.ry, rdl = Math.hypot(rdx, rdy), rst = 1.7 * h; if (rdl > rst) { Hh.rx += rdx / rdl * rst; Hh.ry += rdy / rdl * rst; v.rfx = rdx / rdl; v.rfy = rdy / rdl; } v.rx = Hh.rx; v.ry = Hh.ry;
         var gcx = 0, gcy = 0, gn = 0; (Hh.grp || []).forEach(function (j) { if (!sim.players[j].off) { gcx += Hh.x[j]; gcy += Hh.y[j]; gn++; } }); if (gn) { gcx /= gn; gcy /= gn; } else { gcx = Hh.rx; gcy = Hh.ry; }
         if (!(Hh.cx === Hh.cx)) { Hh.cx = gcx; Hh.cy = gcy; } else { var kk = Math.min(1, h * 2.5); Hh.cx += (gcx - Hh.cx) * kk; Hh.cy += (gcy - Hh.cy) * kk; }
-        var ex = tx - 12, ey = PH + 8.5, cd = Math.hypot(Hh.cx - ex, Hh.cy - ey), fv = Math.max(16, Math.min(50, 2 * Math.atan(7.5 / Math.max(1, cd)) * 180 / Math.PI));
-        if (!(Hh.fv > 0)) Hh.fv = fv; else Hh.fv += (fv - Hh.fv) * Math.min(1, h * 1.5);
-        V7.scam = { eye: [ex, 4.6, ey], at: [Hh.cx, 1.0, Hh.cy], fov: Hh.fv };      // tünel ağzındaki sabit kamera: yürüyen grup yaklaştıkça büyür (devre / maç sonu)
-        if (Hh.t > Hh.dur) { V7.half = null; if (S.r3) { S.r3.cutCam = null; S.r3.v7Cut = 0; } if (S.hold === 'v7ht') S.hold = null; Hh.done = 1; V7.htDone = S.sid + ':' + sim.half + ':' + (sim.finished ? 1 : 0); afterSteps(); }
+        if (Hh.t > Hh.dur) { V7.half = null; if (S.hold === 'v7ht') S.hold = null; Hh.done = 1; V7.htDone = S.sid + ':' + sim.half + ':' + (sim.finished ? 1 : 0); afterSteps(); }
     }
     /* --- gol: sevinç çeşitleri (uçak koşusu, diz kayması, köşe bayrağında sıçrama, yumruk, kucaklaşma), yenilen tarafta hayal kırıklığı --- */
     function v7GoalStep(v) {
@@ -4555,53 +4516,22 @@
             title: 'TEKRAR', sub: 'Faul · ' + V7_FN[F.k] + ' · ' + minOf(F.t) + '\'', loop: false, slow: .42, v7: { x: F.x, y: F.y, p: F.p, p2: F.p2 }, hb: hmVar() ? f0 : null };
         V7.rpT = sim.t; V7.rpCut = 1; S.rpCount++; S.hold = 'replay'; S.last = now; showReplayUI(); sqLog('faul_tekrar'); v7Cnt('faul_tekrar');
     }
-    /* --- kamera: faul tekrarında yakın açı (temasa dik, yayın tarafından), gol tekrarında golün türüne göre açı --- */
-    function v7Cam(v, now, live) {
-        var R3 = S.r3; if (!R3) return;
-        if (S.vs && live) { if (R3.v7Cut) { R3.cutCam = null; R3.v7Cut = 0; } return; }      // VAR sahnesi kendi kamerasını kullanır
-        if (live && V7.scam && (V7.sub || V7.half)) { R3.cutCam = V7.scam; R3.v7Cut = 1; return; }      // değişiklik / devre sahnesi
-        if (!live && S.rp && S.rp.v7) {
-            var q = S.rp.v7, a = q.p >= 0 ? q.p : -1, b = q.p2 >= 0 ? q.p2 : -1, cx = b >= 0 && v.x[b] > -20 ? v.x[b] : q.x, cy = b >= 0 && v.x[b] > -20 ? v.y[b] : q.y;
-            if (a >= 0 && v.x[a] > -20) { cx = (cx * 2 + v.x[a]) / 3; cy = (cy * 2 + v.y[a]) / 3; }
-            var c = S.rp.v7c || (S.rp.v7c = { x: cx, y: cy }); c.x += (cx - c.x) * .12; c.y += (cy - c.y) * .12;
-            var dx = a >= 0 && b >= 0 ? v.x[b] - v.x[a] : 1, dy = a >= 0 && b >= 0 ? v.y[b] - v.y[a] : 0, dl = Math.hypot(dx, dy) || 1, nx = -dy / dl, ny = dx / dl; if (ny < 0) { nx = -nx; ny = -ny; }
-            var orb = .35 * Math.sin((S.rp.tc / Math.max(1, S.rp.n)) * 2.2 - 1.1), cs = Math.cos(orb), sn = Math.sin(orb), ex = nx * cs - ny * sn, ey = nx * sn + ny * cs; if (ey < .25) ey = .25;
-            R3.cutCam = { eye: [c.x + ex * 8.2, 2.1, c.y + ey * 8.2], at: [c.x, .85, c.y], fov: 34 }; R3.v7Cut = 1; return;
-        }
-        if (!live && S.rp && S.rp.gi && S.rp.gi.scorer >= 0 && S.rp.v7g) {      // gol tekrarı açısı
-            var G2 = S.rp.v7g, rem = ((S.rp.ng || S.rp.n) - 1 - S.rp.tc) / 25 + .6;      // golün karesine kalan süre (+ file payı)
-            if (G2.ang === 'arka' && rem < 2.2) { var gx = G2.gx, dir = gx > PW / 2 ? 1 : -1; R3.cutCam = { eye: [gx + dir * 9.5, 3.2, PH / 2 + (G2.gy - PH / 2) * .2], at: [gx - dir * 9, 1.0, PH / 2 + (v.by - PH / 2) * .5], fov: 46 }; R3.v7Cut = 1; return; }
-            if (G2.ang === 'yuksek' && rem < 3.2) { R3.cutCam = { eye: [v.bx - (G2.gx > PW / 2 ? 14 : -14), 15, PH + 6], at: [v.bx + (G2.gx > PW / 2 ? 4 : -4), 0, v.by], fov: 40 }; R3.v7Cut = 1; return; }
-            if (G2.ang === 'kenar' && rem < 2.6) { R3.cutCam = { eye: [v.bx - (G2.gx > PW / 2 ? 6 : -6), 1.7, PH + 5.5], at: [v.bx + (G2.gx > PW / 2 ? 3 : -3), 1.0, v.by], fov: 38 }; R3.v7Cut = 1; return; }
-        }
-        var fc = V7.fcam;
-        if (live && fc && !S.vs && fc.sid === S.sid && now >= fc.t0 && now < fc.until && !(S.refCard && now < S.refCard.until) && !(S.r3.sqCut) && !(S.arCut) && v.x[fc.p2] > -20) {      // [v187] faul yakın planı
-            var px = v.x[fc.p2], py = v.y[fc.p2], qx = v.x[fc.p] > -20 ? v.x[fc.p] : px, qy = v.x[fc.p] > -20 ? v.y[fc.p] : py, mx = px * .6 + qx * .4, my = py * .6 + qy * .4, ddx = qx - px, ddy = qy - py, dd = Math.hypot(ddx, ddy);
-            var nx = dd > .3 ? -ddy / dd : 0, ny = dd > .3 ? ddx / dd : 1; if (ny < 0) { nx = -nx; ny = -ny; } nx = nx * .6; ny = ny * .6 + .4; var nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
-            var ds = 8 + .4 * Math.min(dd, 10); R3.cutCam = { eye: [mx + nx * ds, 2.5, my + ny * ds], at: [mx, .7, my], fov: 32 }; R3.v7Cut = 1; return;
-        }
-        if (R3.v7Cut && !V7.sub && !V7.half) { R3.cutCam = null; R3.v7Cut = 0; }
+    /* --- [v210] kamera: açı hep aynıdır (yayın ya da kulübe), sahneler yalnız bakılan yeri seçer; null = top --- */
+    function kamOdak(v, now, live, cel) {
+        var vs = S.vs, id, rc = S.refCard, ow = S.offWalk;
+        if (vs) return vs.phase === 'watch' && vs.odak ? vs.odak : S.ref ? { x: S.ref.x, y: S.ref.y } : null;      // VAR: ekranda incelenen yer, sahada hakem
+        if (!live) return null;
+        if (V7.sub) return { x: PW / 2 - 5, y: PH };      // değişiklik: orta çizgi, tabelanın önü
+        if (V7.half && V7.half.cx > -99) return { x: V7.half.cx, y: V7.half.cy };      // devre / maç sonu: tünele yürüyen grup
+        if (S.hold === 'half' || S.sim.finished) return { x: PW / 2 + 1, y: PH - 6 };      // arkasından tünel ağzı (top boş yarıda kalmış olabilir)
+        if (cel) return { x: v.x[cel.ids[0]], y: v.y[cel.ids[0]] };      // gol: sevinen oyuncu
+        id = ow && now >= ow.go && now < ow.go + 2800 / Math.max(.5, liveSpeed()) ? ow.id : rc && now < rc.until ? rc.id : -1;      // kart ve sahadan çıkış
+        if (id >= 0 && v.x[id] > -20 && sqOn()) return { x: v.x[id], y: v.y[id] };
+        var dd = (DL.on ? v.dead : S.sim.mode === 'dead') ? S.sim.dead : null;
+        if (dd && dd.kind === 'corner' && Math.abs(v.bx - PW / 2) > PW / 2 - 4) return { x: v.bx + (v.bx > PW / 2 ? -8 : 8), y: PH / 2 + (v.by - PH / 2) * (v.by > PH / 2 && S.cam3 !== 'kulube' ? 1 : .5) };      // korner: bayrakla birlikte ceza sahası (yakın köşede yayın kamerası aşağı bakmazsa topun başındaki oyuncu kadrajın altında kalır)
+        return null;
     }
     var drawReplay0_ = drawReplay; drawReplay = function () { if (V7.rpCut) { V7.rpCut = 0; r3Cut(); } return drawReplay0_.apply(this, arguments); };      /* [v187] faul tekrarı çizim içinde kurulur: kesme, tekrarın ilk karesinden hemen önce (yoksa canlı kare kesmeyi tüketiyor, tekrarın ilk karesi ışınlanma oluyordu) */
-    var V7RC = { v: 'auto' }; try { var rc7 = localStorage.getItem('adoball_v187_tekrar'); if (/^(auto|bcast|arka|kenar|yuksek)$/.test(rc7 || '')) V7RC.v = rc7; } catch (e) { }
-    (function v7RcInit() {      /* ayarlar: tekrar kamerası canlı kameradan ayrı seçilir (B4.4) */
-        try {
-            var cs = $('v2d-camstyle'); if (!cs || $('v7-rcam')) return;
-            var row = document.createElement('div'); row.className = 'opt-row'; row.id = 'v7-rcam'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Tekrar kamerası'); row.title = 'Gol tekrarının açısı: Otomatik golün türüne göre seçer (kafa: kale arkası, uzaktan şut: yüksek, ceza sahası: yan)';
-            row.innerHTML = '<span class="opt-l">Tekrar kamerası</span><span class="seg">' + [['auto', 'Otomatik'], ['bcast', 'Yayın'], ['arka', 'Kale arkası'], ['kenar', 'Yan'], ['yuksek', 'Yüksek']].map(function (x) { return '<button type="button" data-v="' + x[0] + '" aria-pressed="false">' + x[1] + '</button>'; }).join('') + '</span>';
-            cs.parentNode.insertBefore(row, cs.nextSibling);
-            row.onclick = function (e) { var t = segPick(e, row); if (!t) return; V7RC.v = t; try { localStorage.setItem('adoball_v187_tekrar', t); } catch (x) { } segSync('v7-rcam', t); };
-            segSync('v7-rcam', V7RC.v);
-        } catch (e) { }
-    })();
-    function v7GoalAngle(gi) {      // kafa golü: kale arkası · uzaktan şut: yüksek · ceza sahası içi ayak: kenar çizgisi (yer seviyesi)
-        if (V7RC.v !== 'auto') return { ang: V7RC.v === 'bcast' ? 'yayin' : V7RC.v, gx: gi.gx != null ? (gi.gx > PW / 2 ? PW : 0) : PW, gy: gi.gy != null ? gi.gy : PH / 2 };
-        var ls = S.lastShot, sim = S.sim, gx = gi.gx != null ? (gi.gx > PW / 2 ? PW : 0) : PW, ang = 'kenar';
-        var sp = gi.scorer >= 0 ? sim.players[gi.scorer] : null, R = S.ring, i, sx = sp ? sp.x : gx;
-        if (ls && ls.p === gi.scorer && ls.tag === 'HEAD') ang = 'arka';
-        else { for (i = R.n - 1; i > Math.max(0, R.n - 200); i--) { var o = (i % RING) * FS; if (R.buf[o + 4] === gi.scorer) { sx = R.buf[o + 6 + gi.scorer * 4]; break; } } if (Math.abs(gx - sx) > 22) ang = 'yuksek'; else if (oaH(gi.min, gi.scorer) < .4) ang = 'arka'; }
-        return { ang: ang, gx: gx, gy: gi.gy != null ? gi.gy : PH / 2 };
-    }
     /* --- her kare (canlı çizimde): görünüm hedefleri, top görevlileri, değişiklik, devre, sevinç, hakem işareti --- */
     function v7Live(v, dt) {
         var sim = S.sim, now = v7Now(), h = Math.min(.1, dt || .016) * v7Ls(), i; V7.xa.length = 0; V7.xb.length = 0;
@@ -4713,7 +4643,7 @@
     function v7Watchdog() {      /* sahne çizim olmadan (tuval gizli) takılı kalmasın: gerçek süre dolunca bitir */
         var now = v7Now(), ls = v7Ls();
         if (V7.half && now - (V7.half.w0 || now) > (V7.half.dur + 2) * 1000 / ls) { V7.half.t = 1e9; if (!v7Vis()) { var Hh = V7.half; V7.half = null; if (S.hold === 'v7ht') S.hold = null; V7.htDone = S.sid + ':' + S.sim.half + ':' + (S.sim.finished ? 1 : 0); afterSteps(); } }
-        if (V7.sub && now - (V7.sub.w0 || now) > 8000 / ls) { V7.sub = null; if (S.hold === 'v7sub') { S.hold = null; S.last = now; } if (S.r3) { S.r3.cutCam = null; S.r3.v7Cut = 0; } }
+        if (V7.sub && now - (V7.sub.w0 || now) > 8000 / ls) { V7.sub = null; if (S.hold === 'v7sub') { S.hold = null; S.last = now; } }
     }
     var goalPendTick0_ = goalPendTick; goalPendTick = function () {
         if (V7.on && (V7.half || V7.sub)) try { v7Watchdog(); } catch (e) { }
@@ -4755,7 +4685,7 @@
         refState: function () { var r = S.ref; return r ? { x: r.x, y: r.y, fx: r.fx, fy: r.fy, vx: r.vx, vy: r.vy } : null; },
         varScene: function () { var v = S.vs; return v ? { phase: v.phase, kind: v.kind, reason: v.m.reason, outcome: v.m.outcome, t: v.t, tt: v.tt, skip: v.skip, reveal: v.reveal, after: v.after.map(function (e) { return e.type; }), score: v.score, mon: !!v.mon, tone: v.info.tone } : null; },
         hudRect: function () { return S.hudRect || null; }, camZ: function () { return S.cam.z; },
-        view: { set: setView, get: function () { return { view: S.view, cam3: S.cam3, use3: S.use3, camStyle: S.camStyle, gfx: S.gfx, gfxEff: effGfx() }; }, renderer: function () { return S.r3; }, supported: function () { return !!(G.Ado3D && Ado3D.supported()); } },
+        view: { set: setView, get: function () { return { view: S.view, cam3: S.cam3, use3: S.use3, gfx: S.gfx, gfxEff: effGfx() }; }, renderer: function () { return S.r3; }, supported: function () { return !!(G.Ado3D && Ado3D.supported()); } },
         // Futbolcu Veritabanı ekranında boy/kilo/ten rengi kaydedildiğinde ado.js'in çağırdığı köprü: 3B sahne zaten
         // kuruluysa (S.r3 var) DB2D'den GÜNCEL değerlerle yeniden hesaplanmış kadroyu S.r3.refreshAppearance'a verir
         // - R3.setMatch'in AKSİNE sahne/kamera/oyuncu konumu BOZULMADAN, maç devam ederken bile uygulanır. 3B henüz

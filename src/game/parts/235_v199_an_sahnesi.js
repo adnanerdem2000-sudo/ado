@@ -79,12 +79,8 @@ function an3Sevinc(S){const k=S.res&&S.res.code||'',c=AN3.clk,R=AN3.R,gol=/^(goa
     R.gkAct(i,20,c+t0,c+t0+0.2,[0,0,m,d,0,i%2?1:-1]);});}
 
 /* ---------- çizim ---------- */
-function an3Halka(S){const D=AN3.ST.rings;D.length=0;if(S.phase!=='play'&&S.phase!=='intro')return;const h=S.hero,b=S.ball;
-  const hi=h?S.all.indexOf(h):-1,A=hi>=0?AN3.R.actor(hi):null,hx=A&&A.dX===A.dX&&A.dX!=null&&Math.hypot(A.dX-an3X(h.y),A.dZ-h.x)<2.5?A.dX:h&&an3X(h.y),hz=hx!==(h&&an3X(h.y))?A.dZ:h&&h.x;
-  if(h)D.push({x:hx,z:hz,r:0.62,col:S.stam>0.28?[1,1,1]:[1,0.42,0.3],a:0.55});
-  if(S.phase==='play'&&S.mode==='atk'&&b.owner===h&&typeof passPick==='function'){const t=MG.salPas||passPick();if(t)D.push({x:an3X(t.y),z:t.x,r:0.7,col:[0.45,0.95,1],a:0.6});}
-  if(S.mode==='air'&&S.kicked&&S.drop&&b.kind==='cross')D.push({x:an3X(S.drop.y),z:S.drop.x,r:0.9,col:[1,0.85,0.35],a:0.6});
-  if(S.pressing&&S.pressT)D.push({x:an3X(S.pressT.y),z:S.pressT.x,r:0.75,col:[1,0.6,0.25],a:0.6});}
+function an3Halka(S){const D=AN3.ST.rings;D.length=0;if(S.phase!=='play'&&S.phase!=='intro')return;const b=S.ball;/* v210: oyuncuların altında halka yok; yalnız ortanın düşeceği yer */
+  if(S.mode==='air'&&S.kicked&&S.drop&&b.kind==='cross')D.push({x:an3X(S.drop.y),z:S.drop.x,r:0.9,col:[1,0.85,0.35],a:0.6});}
 function an3Bekle(S,c){/* gölgelendiriciler hazırlanırken an başlamaz */if(S.phase==='intro')S.introT=Math.max(S.introT,0.55);const W=MG.W,H=MG.H;c.setTransform(MG.dpr,0,0,MG.dpr,0,0);c.fillStyle='#0a1210';c.fillRect(0,0,W,H);c.font='600 14px "Barlow Semi Condensed",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='rgba(255,255,255,.72)';c.fillText('Saha hazırlanıyor…',W/2,H*0.5);return true;}
 function an3Ciz(S,c){if(!an3Acik()||!an3Kur())return false;const R=AN3.R,W=MG.W,H=MG.H;
   try{

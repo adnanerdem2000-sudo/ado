@@ -1463,7 +1463,7 @@ body.eng-2d.match-mode .container { padding-top: 12px; }
     .mb-state { order: 1; flex: 1 1 auto; }
     .mb-end { order: 2; margin-left: 0; }
     .mb-ctl { order: 3; flex: 1 1 100%; gap: 6px; }
-    .match-bar .mb-play { flex: 1 1 auto; min-width: 0; padding: 6px 10px; }
+    .match-bar .mb-play { flex: 1 0 auto; min-width: 58px; padding: 6px 4px; letter-spacing: 0; font-size: 13px; }
     .match-bar .mb-skip { width: 40px; padding: 0; }
     .match-bar .mb-skip .mb-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .match-bar .speed-label { display: none; }
@@ -1799,8 +1799,8 @@ body:not(.eng-2d) #v2d-view { display: none; }
 .v2d-wrap .v2d-view:hover, .v2d-wrap .v2d-view:focus-within { opacity: 1; }
 .v2d-view button { text-transform: none; letter-spacing: .2px; font-size: .74rem; padding: 4px 9px; white-space: nowrap; border-radius: 8px; }
 .v2d-view button[disabled] { opacity: .45; cursor: not-allowed; }
-body.ab-3d-full #v2d-cam { display: none; }
-body.ab-3d-full #v2d-camstyle, body:not(.ab-3d) #v2d-camstyle { display: none; }
+body.ab-3d #v2d-cam { display: none; }   /* [v210] yakın kamera yalnız 2B'de; 3B'de iki sabit açı var */
+body.ab-loca #v3-kulube { display: none; }
 body:not(.ab-3d) #v2d-gfx { display: none; }
 /* modern cila: kontrol şeridi + 3B sahne vinyeti */
 body.ab-3d .v2d-wrap { border-color: rgba(255,255,255,.14); box-shadow: 0 18px 44px rgba(0,0,0,.45); }

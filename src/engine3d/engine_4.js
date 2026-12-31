@@ -2117,6 +2117,7 @@
             var LB = VQ.face ? L : 1, cv2 = KIT.cv && KIT.cv.width === N && KIT.cv.height === N * LB ? KIT.cv : (KIT.cv = mkCanvas(N, N * LB)), g = cv2.getContext('2d'), nums = shirtNumbers(players), names = KIT.names || [];   // [vq] LB > 1: tüm katmanlar alt alta
             var pats = [teamPattern(names[0], S.team[0]), teamPattern(names[1], S.team[1])];
             if (S.kitX) for (var kq = 0; kq < 2; kq++) if (S.kitX[kq] && S.kitX[kq].p3 != null) pats[kq] = S.kitX[kq].p3 | 0;      // [v160] sezonluk forma deseni
+            KIT.pats = pats;
             gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D_ARRAY, KIT.tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
             for (var i = 0; i <= players.length + 2; i++) {
                 if (i > players.length) { var xinf = v7KitInfo(i - players.length); if (LB > 1) { g.setTransform(1, 0, 0, 1, 0, i * N); g.save(); g.beginPath(); g.rect(0, 0, N, N); g.clip(); } paintLayer(g, N, xinf); if (LB > 1) g.restore(); else gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, N, N, 1, gl.RGBA, gl.UNSIGNED_BYTE, cv2); continue; }      // [v187]
@@ -2344,117 +2345,46 @@
             mortho(LPROJ, -shadowHalf, shadowHalf, -shadowHalf, shadowHalf, 1, D + 30);
             mmul(LVP, LPROJ, LVIEW);
         }
-        /* kamera yönetmeni önceliği: (1) taktik/VAR tam saha - değişmedi; (2) gol kutlaması - kutlayan
-           grubun ağırlık merkezine yakın/alçak çerçeve; (3) duran top - türüne göre (penaltı/korner/
-           serbest vuruş/başlangıç/aut/kale vuruşu) yayıncı kuralına uygun çerçeve (ax/dir/side, aynı
-           refTarget()'ta kullanılan hücum-yönü sözleşmesi); (4) varsayılan yayın kamerası - kullanıcının
-           seçtiği İZLEME AÇISINA (st.style) göre elev/mesafe değişir, GERİ KALAN HER ŞEY (takip mantığı,
-           tekrar/replay çerçevesi - st.replay her zaman KENDİ sabit açısını kullanır, style'dan ETKİLENMEZ)
-           değişmedi. */
-        var TV_H = 21, TV_Z = 57, TV_DOL = .12, TV_ZM = .8;      // TV_ZM: kadraj (yayında topun çevresi ~45–50 m; eski yayın kamerası 60 m — oyuncular çok küçüktü)      // [v186] TV ana kamerası: yükseklik (m), saha ortasından derinlik (m; yan çizginin ~23 m gerisi), topa doğru hafif kayma payı
-        var CAM_STYLE = { std: { wvL: 50, wvP: 36, elev: 23 }, low: { wvL: 40, wvP: 30, elev: 15 }, high: { wvL: 80, wvP: 60, elev: 39 } };  // yayın kamerası açı ön ayarları; [v199] std daha yakın ve alçak (oyuncular okunur), topu enine daha çok izler
-        function camGoal(mode, st, bx, bz, cel0, v) {
-            var zoom = Math.max(1, st.zoom || 1), tx, tz, dist, elev, az = 0, wv;
-            if (mode === 'full') {
-                tx = PW / 2; tz = PH / 2 + 4; elev = 54 * Math.PI / 180; az = 0; dist = fitFull(elev);
-            } else if (cel0 && cel0.length && v) {
-                var cx = 0, cz = 0, cn = 0, ci, id;
-                for (ci = 0; ci < cel0.length; ci++) { id = cel0[ci]; if (v.x[id] > -20) { cx += v.x[id]; cz += v.y[id]; cn++; } }
-                if (cn > 0) { cx /= cn; cz /= cn; } else { cx = bx; cz = bz; }
-                tx = clamp(cx, 6, PW - 6); tz = clamp(cz, 4, PH - 4); elev = 20 * Math.PI / 180;
-                wv = 25 / zoom; dist = wv / (2 * Math.tan(FOVY / 2) * asp); az = cx < PW / 2 ? .20 : -.20;
-            } else if (st.dead) {
-                var dd = st.dead, ax = dd.ax, dir = dd.dir, side = dd.y < PH / 2 ? 1 : -1, k = dd.kind;
-                if (k === 'penalty') {
-                    tx = ax - dir * 9; tz = PH / 2; elev = 14 * Math.PI / 180; wv = 22 / zoom; az = dir === 1 ? -.10 : .10;
-                } else if (k === 'corner') {
-                    tx = ax - dir * 9; tz = dd.y + (PH / 2 - dd.y) * (dd.y > PH / 2 ? .25 : .55); elev = 24 * Math.PI / 180; wv = 40 / zoom; az = dir === 1 ? -.28 : .28;
-                } else if (k === 'freekick') {
-                    var fkd = Math.abs(ax - dd.x), fkb = dd.x - dir * 6;      // fkb: vurucunun bekleme noktasinin gerisi (kosu payi dahil)
-                    if (fkd > 42) {      // uzak frikik: kale kadraja sigmaz - vurucu, top ve onundeki oyun alani
-                        tx = dd.x + dir * 7; tz = dd.y + (PH / 2 - dd.y) * .3; elev = 22 * Math.PI / 180; wv = 36 / zoom;
-                    } else {
-                        tx = (fkb + ax) / 2; tz = (dd.y + PH / 2) / 2; elev = 18 * Math.PI / 180;
-                        wv = Math.min(64, Math.max(24, Math.abs(ax - fkb) * 1.18 + Math.abs(PH / 2 - dd.y) * .3)) / zoom;
-                    }
-                    az = dd.x < PW / 2 ? .20 : -.20;
-                } else if (k === 'kickoff') {
-                    tx = PW / 2; tz = PH / 2; elev = 31 * Math.PI / 180; wv = 54 / zoom;
-                } else if (k === 'goalkick') {
-                    var og = dir === 1 ? 0 : PW; tx = og + dir * 16; tz = PH / 2; elev = 27 * Math.PI / 180; wv = 50 / zoom;
-                } else {                                                                          // taç atışı (throw)
-                    tx = clamp(dd.x, 8, PW - 8); var nr = dd.y > PH / 2; tz = PH / 2 + (dd.y - PH / 2) * (nr ? .78 : .97); elev = (nr ? 33 : 24) * Math.PI / 180; wv = (nr ? 28 : 21) / zoom;      // [sp] atıcı ve atış kadrajda: uzak çizgide hedef çizgiye yakın, dar; yakın çizgide yüksek açı (yedek kulübesi atıcıyı örtmesin)
-                }
-                tx = clamp(tx, 6, PW - 6); tz = clamp(tz, k === 'throw' ? 1 : 4, k === 'throw' ? PH - 1 : PH - 4); dist = wv / (2 * Math.tan(FOVY / 2) * asp);      // [sp] taçta hedef çizgiye 1 m'ye dek
-            } else {
-                if (st.replay) { wv = (asp < 1 ? 44 : 60) / zoom; elev = 22 * Math.PI / 180; az = (bx < PW / 2 ? .22 : -.22); }             // tekrar (replay) çerçevesi: DEĞİŞMEDİ, style'dan bağımsız
-                else { var cs = CAM_STYLE[st.style] || CAM_STYLE.std; wv = (asp < 1 ? cs.wvP : cs.wvL) / zoom; elev = cs.elev * Math.PI / 180; }
-                var pf = !st.replay && R.proFocus; if (pf) { bx = bx * .5 + pf.x * .5; bz = bz * .45 + pf.y * .55; wv *= .8; }      /* [port] Pro modu: kamera oyuncunu da kadrajda tutar */
-                tx = clamp(bx, 8, PW - 8); tz = PH / 2 + (bz - PH / 2) * (pf || (!st.replay && st.style !== 'high') ? .58 : .32); dist = wv / (2 * Math.tan(FOVY / 2) * asp);
-            }
-            return { tx: tx, tz: tz, dist: dist, elev: elev, az: az };
+        /* [v210] 3B maçın İKİ açısı vardır (kullanıcı kararı): 'bcast' geniş yayın kamerası ve 'kulube' teknik direktörün gözü (kendi yedek kulübesinin önü).
+           Gol, kart, değişiklik, devre arası, VAR ve tekrar da seçili açıdan izlenir; yakın plan yoktur. Sahneler kamerayı değil yalnız BAKILAN YERİ
+           (st.odak = {x, y}) değiştirir. Futbolcu anlarının kamerası (R.anCam) bunlardan ayrıdır. */
+        var KAM = { h: 21, z: 57, dol: .12, w: 45 };      // yayın: göz yüksekliği, saha ortasından uzaklığı, topa doğru kayma payı, bakılan yerde kadraj genişliği (m)
+        function kamHedef(st, bx, bz) {      // bakılan yer: sahne odağı ya da top (Pro modunda oyuncunla topun arası)
+            var o = st.odak, pf = !st.replay && !o && R.proFocus, x = o ? o.x : bx, z = o ? o.y : bz;
+            if (pf) { x = x * .5 + pf.x * .5; z = z * .45 + pf.y * .55; }
+            return { x: x, z: z };
         }
-        var fitCache = {};
-        function fitFull(elev) {
-            var k = asp.toFixed(3) + '|' + elev.toFixed(3); if (fitCache[k]) return fitCache[k];
-            var L = 80, tz = PH / 2 + 4, pts = [[-3, 0, -3], [PW + 3, 0, -3], [-3, 0, PH + 9], [PW + 3, 0, PH + 9], [PW / 2, 3, -3]];
-            for (var it = 0; it < 14; it++) {
-                var ex = PW / 2, ey = Math.sin(elev) * L, ez = tz + Math.cos(elev) * L, v = mlook(m4(), ex, ey, ez, PW / 2, 0, tz), p = mpersp(m4(), FOVY, asp, 1, 900), vp = mmul(m4(), p, v), mx = 0;
-                pts.forEach(function (q) { var x = vp[0] * q[0] + vp[4] * q[1] + vp[8] * q[2] + vp[12], y = vp[1] * q[0] + vp[5] * q[1] + vp[9] * q[2] + vp[13], w = vp[3] * q[0] + vp[7] * q[1] + vp[11] * q[2] + vp[15]; mx = Math.max(mx, Math.abs(x / w) / .95, Math.abs(y / w) / .93); });
-                L *= mx > 0 ? (.5 + .5 * mx) : 1;
-            }
-            return fitCache[k] = L;
+        function camSd(c, k, g, w, dt) { var kv = k + 'V', v = c[kv] || 0, x = c[k] - g, e = Math.exp(-w * dt), t = (v + w * x) * dt; c[k] = g + (x + t) * e; c[kv] = (v - w * t) * e; }      // [v133] kritik sönümlü yay
+        function kamYayin(st, h, dt) {
+            var W0 = KAM.w * clamp(asp < 1.6 ? .45 + .35 * asp : asp / 1.8, .66, 1.2) * (st.vs && st.replay ? .8 : 1), kn = 14 - 6 * clamp((h.z - PH / 2) / (PH / 2), 0, 1), tx = clamp(h.x, kn, PW - kn), tz = PH / 2 + (h.z - PH / 2) * (h.z > PH / 2 ? .64 : .5), c = S.cam;      // dar (dikey) ekranda kadraj daralır: oyuncular okunur; yakın yarıda kamera daha çok eğilir: yakın çizgi kadrajda kalır · VAR ekranı biraz daha dar
+            if (!c || c.kul) c = S.cam = { tx: tx, tz: tz, w: W0 };
+            camSd(c, 'tx', tx, 3.2, dt); camSd(c, 'tz', tz, 3.2, dt); camSd(c, 'w', W0, 3, dt);
+            eye[0] = PW / 2 + (c.tx - PW / 2) * KAM.dol; eye[1] = KAM.h; eye[2] = PH / 2 + KAM.z;
+            CAM_FD = Math.hypot(c.tx - eye[0], eye[1], c.tz - eye[2]); curFov = 2 * Math.atan(c.w / (2 * asp * CAM_FD));
+            CAM_AX = c.tx; CAM_AZ = c.tz; mlook(VIEW, eye[0], eye[1], eye[2], c.tx, 0, c.tz); mpersp(PROJ, curFov, asp, 1.5, 900);
         }
-        function camSd(c, k, g, w, dt) { var kv = k + 'V', v = c[kv] || 0, x = c[k] - g, e = Math.exp(-w * dt), t = (v + w * x) * dt; c[k] = g + (x + t) * e; c[kv] = (v - w * t) * e; }      // [v133]
-        function camUpdate(st, bx, bz, dt, cel0, v) {
-            if (R._camOverride || R.anCam || R.varCam || R.cutCam) {                                       // test/geliştirme sabit göz/hedefi ya da [var3d] VAR tekrar kamerası (2B köprüden, yalnız inceleme izlenirken)
-                var co = R._camOverride || R.anCam || R.varCam || R.cutCam; eye[0] = co.eye[0]; eye[1] = co.eye[1]; eye[2] = co.eye[2]; CAM_FD = Math.hypot(co.at[0] - eye[0], co.at[1] - eye[1], co.at[2] - eye[2]); CAM_AX = co.at[0]; CAM_AZ = co.at[2];
+        function kamKulube(st, h, dt) {      // göz kendi kulübesinin önünde SABİT durur (ayakta duran bir insan), baş topu izler; top yaklaşınca görüş açısı genişler
+            var kx = PW / 2 + (st.kulTk ? 15 : -15), ey = 2.9, ez = PH + 3.6, tx = clamp(h.x, 1, PW - 1), tz = Math.min(h.z, PH - 5, ez - .25 * Math.abs(tx - kx)), c = S.cam;      // çizgi dibindeki topta bile bakış sahanın içine doğrudur (öbür kulübe ve VAR ekranı kadrajı kapatmaz)
+            var d = Math.hypot(tx - kx, tz - ez), f = 44 - 23 * Math.sqrt(clamp((d - 11) / 45, 0, 1)); if (asp < 1.4) f *= 1.12;
+            if (!c || !c.kul || c.kx !== kx) c = S.cam = { kul: 1, kx: kx, tx: tx, tz: tz, f: f };
+            camSd(c, 'tx', tx, 3, dt); camSd(c, 'tz', tz, 3, dt); camSd(c, 'f', f, 2, dt);
+            eye[0] = kx; eye[1] = ey; eye[2] = ez; curFov = c.f * Math.PI / 180;
+            CAM_FD = Math.hypot(c.tx - kx, ey, c.tz - ez); CAM_AX = c.tx; CAM_AZ = c.tz;
+            mlook(VIEW, eye[0], eye[1], eye[2], c.tx, .9 - CAM_FD * Math.tan(curFov * .09), c.tz); mpersp(PROJ, curFov, asp, .3, 900);      // ufuk ekranın üst üçte birinde: tribün değil saha görünür
+        }
+        function camUpdate(st, bx, bz, dt) {
+            var co = R._camOverride || R.anCam;
+            if (co) {                                       // test/geliştirme sabit göz/hedefi ya da futbolcu anlarının kamerası
+                eye[0] = co.eye[0]; eye[1] = co.eye[1]; eye[2] = co.eye[2]; CAM_FD = Math.hypot(co.at[0] - eye[0], co.at[1] - eye[1], co.at[2] - eye[2]); CAM_AX = co.at[0]; CAM_AZ = co.at[2];
                 curFov = (co.fov || 34) * Math.PI / 180; mlook(VIEW, eye[0], eye[1], eye[2], co.at[0], co.at[1], co.at[2]); mpersp(PROJ, curFov, asp, .1, 900); PRJ_X = co.kx || 0; PRJ_Y = co.ky || 0; PROJ[8] = -PRJ_X; PROJ[9] = -PRJ_Y; mmul(VP, PROJ, VIEW); return;      // [v199] kx, ky: bakış ekseninin ekrandaki yeri (futbolcu anlarında kaleye daha çok yer)
             }
-            if (st.mode === 'loca' && !st.vs) { locaCam(st, bx, bz, dt); return; }      // [v158] loca: ana tribünün üst katındaki camlı locadan bakış (yayın kamerası değil)
-            PRJ_X = PRJ_Y = 0; var mode = st.mode === 'full' || st.vs ? 'full' : 'bcast', g = camGoal(mode, st, bx, bz, cel0, v), c = S.cam;
-            if (!c) { c = S.cam = { tx: g.tx, tz: g.tz, dist: g.dist, elev: g.elev, az: g.az }; }
-            var wp = mode === 'full' ? 4 : 3.6;      // [v133] kritik sonumlu yay: hiz surekli (canli/olu top kadraj gecisinde ve vuruslarda sarsinti yok)
-            camSd(c, 'tx', g.tx, wp, dt); camSd(c, 'tz', g.tz, wp, dt); camSd(c, 'dist', g.dist, 4, dt); camSd(c, 'elev', g.elev, 4, dt); camSd(c, 'az', g.az, 4, dt);
-            eye[0] = c.tx + Math.sin(c.az) * Math.cos(c.elev) * c.dist; eye[1] = Math.sin(c.elev) * c.dist; eye[2] = c.tz + Math.cos(c.az) * Math.cos(c.elev) * c.dist;
-            curFov = FOVY; CAM_FD = c.dist;
-            /* [v186] TV ana kamerası: canlı oyunda göz orta çizgi hizasında, tribünün üst katında SABİT durur; topu döner (pan) ve görüş açısıyla (zoom) izler —
-               kale önünde ceza sahası yandan-çapraz görünür (yayın görüntüsü). Kadraj eski yayın kamerasının TV_ZM katı (~48 m; oyuncular daha büyük); duran top / sevinç / tekrar
-               kameraları değişmez, geçiş yumuşak (tvk yayı). R.tvCam = false → eski kaydırmalı (dolly) kamera. */
-            var tvOn = mode === 'bcast' && R.tvCam !== false && !st.dead && !st.replay && !(cel0 && cel0.length) && !R.proFocus;
-            if (c.tvk == null) c.tvk = tvOn ? 1 : 0; camSd(c, 'tvk', tvOn ? 1 : 0, 2.6, dt);
-            var tk = clamp(c.tvk, 0, 1);
-            if (tk > .001) {
-                var tex = PW / 2 + (c.tx - PW / 2) * TV_DOL, tey = TV_H, tez = PH / 2 + TV_Z, dTV = Math.hypot(c.tx - tex, tey, c.tz - tez), fTV = 2 * Math.atan(c.dist * Math.tan(FOVY / 2) * TV_ZM / dTV);
-                eye[0] += (tex - eye[0]) * tk; eye[1] += (tey - eye[1]) * tk; eye[2] += (tez - eye[2]) * tk; curFov = FOVY + (fTV - FOVY) * tk; CAM_FD = c.dist + (dTV - c.dist) * tk;
-            }
-            CAM_AX = c.tx; CAM_AZ = c.tz; mlook(VIEW, eye[0], eye[1], eye[2], c.tx, 0, c.tz); mpersp(PROJ, curFov, asp, 1.5, 900); mmul(VP, PROJ, VIEW);
+            PRJ_X = PRJ_Y = 0; var h = kamHedef(st, bx, bz);
+            if (st.mode === 'kulube') kamKulube(st, h, dt); else kamYayin(st, h, dt);
+            mmul(VP, PROJ, VIEW);
         }
-        /* [v158] loca kamerası: göz yakın (S) tribünün en üst sırasının biraz üstünde ve gerisinde SABİT durur (yalnız topa doğru çok az kayar);
-           bakış hedefi topu insan başı gibi gecikmeli izler; geniş açı. Unity stadyumunda üst sıra yüksekliği seyirci şeritlerinden bulunur. */
-        var LOCA_P = null;
-        function locaPos() {
-            var key = !!(G.ADO_STAD && G.ADO_STAD.ready); if (LOCA_P && LOCA_P.k === key) return LOCA_P;
-            var y = 4.62, z = PH + 20.6;                                           // yerleşik yakın tribün: 11 sıra × .42 m yükseklik, × .78 m derinlik (stand('S', …))
-            if (key) { try { var D = G.ADO_STAD, s, my = -1, mz = 0; for (s = 0; s < D.ns; s++) { var ax = D.sp[s * 5], ay = D.sp[s * 5 + 1], az = D.sp[s * 5 + 2], bx2 = D.sp[s * 5 + 3], bz2 = D.sp[s * 5 + 4];
-                if (az > PH + 2 && bz2 > PH + 2 && Math.abs((ax + bx2) / 2 - PW / 2) < 30 && ay > my) { my = ay; mz = (az + bz2) / 2; } } if (my > 0) { y = my; z = mz; } } catch (e) { } }
-            return LOCA_P = { k: key, y: y + 7.2, z: z - 1.2 };
-        }
-        function locaCam(st, bx, bz, dt) {
-            var L = S.lcam, P = locaPos(), dd = st.dead, gx = clamp(bx, 26, PW - 26), gz = PH / 2 + (bz - PH / 2) * .3, por = asp < 1;
-            if (dd && dd.kind === 'kickoff') { gx = PW / 2; gz = PH / 2; }
-            if (!L) L = S.lcam = { lx: gx, lz: gz, ex: PW / 2 + (gx - PW / 2) * .1 };
-            camSd(L, 'lx', gx, 1.25, dt); camSd(L, 'lz', gz, 1.1, dt); camSd(L, 'ex', PW / 2 + (L.lx - PW / 2) * .1, .45, dt);
-            eye[0] = L.ex; eye[1] = P.y + (por ? 5 : 0) + Math.sin((st.now || 0) / 2300) * .035; eye[2] = P.z + (por ? 4 : 0);
-            curFov = (por ? 50 : 40) * Math.PI / 180; CAM_AX = L.lx; CAM_AZ = L.lz; CAM_FD = Math.hypot(L.lx - eye[0], eye[1], L.lz - eye[2]);
-            mlook(VIEW, eye[0], eye[1], eye[2], L.lx, 0, L.lz); mpersp(PROJ, curFov, asp, .3, 900); mmul(VP, PROJ, VIEW);
-        }
-        if (!R.resetCam) R.resetCam = function () { S.lcam = null; };      // [v158] görünüm değişince loca kamerası yeniden yerleşir
-        R._locaState = function () { return { eye: eye.slice(), fov: curFov * 180 / Math.PI, at: S.lcam ? [S.lcam.lx, 0, S.lcam.lz] : null, pos: locaPos() }; };
-        // test/hata ayıklama: camGoal'ün ANLIK hedefini (yumuşatma uygulanmadan) ve canlı kamera durumunu okur - ekran görüntüsü yerine sayısal doğrulama için
-        R._camGoal = function (cam, bx, bz, cel0, v) { var mode = cam.mode === 'full' || cam.vs ? 'full' : 'bcast'; return camGoal(mode, cam, bx, bz, cel0, v); };
-        R.varCam = null;
-        R._camState = function () { return S.cam ? { tx: S.cam.tx, tz: S.cam.tz, dist: S.cam.dist, elev: S.cam.elev, az: S.cam.az } : null; };
+        R.resetCam = function () { S.cam = null; };      // görünüm değişince ya da kurgu kesmesinde kamera yeni yerine doğrudan geçer
+        R._kam = KAM;
+        R._camState = function () { return S.cam ? { tx: S.cam.tx, tz: S.cam.tz, w: S.cam.w, kul: S.cam.kul, eye: eye.slice(), fov: curFov * 180 / Math.PI, fd: CAM_FD } : null; };
         R.projectTo = function (o, x, y, z) {                              // [opt] tahsissiz izdüşüm (o: {x, y, w}); ekran arkasındaysa null
             var wx = VP[0] * x + VP[4] * y + VP[8] * z + VP[12], wy = VP[1] * x + VP[5] * y + VP[9] * z + VP[13], ww = VP[3] * x + VP[7] * y + VP[11] * z + VP[15];
             if (ww <= .01) return null; o.x = (wx / ww * .5 + .5) * W; o.y = (1 - (wy / ww * .5 + .5)) * H; o.w = ww; return o;
@@ -5030,7 +4960,7 @@
                 if (!S.pal || !S.pal[id] || !KIT.players || !KIT.players[id]) return false;
                 var p = KIT.players[id], nums = shirtNumbers(KIT.players), names = KIT.names || [];
                 S.v7so = { id: id, pal: Object.assign(new Float32Array(S.pal[id]), { bt: S.pal[id].bt }), hs: S.hair ? S.hair[id] | 0 : 1, bd: S.beard ? S.beard[id] | 0 : 0, beardT: [0, .30, .62][S.beard ? S.beard[id] | 0 : 0],
-                    num: nums[id], name: surnameOf(p.name), crest: (String(names[p.team ? 1 : 0] || '').trim().charAt(0).toLocaleUpperCase('tr-TR') || ''), seed: hash(p.name || ('p' + id)), pat: 0,
+                    num: nums[id], name: surnameOf(p.name), crest: (String(names[p.team ? 1 : 0] || '').trim().charAt(0).toLocaleUpperCase('tr-TR') || ''), seed: hash(p.name || ('p' + id)), pat: p.role === 'GK' ? 7 : (KIT.pats || [0, 0])[p.team ? 1 : 0],      // [v210] çıkan oyuncunun forması da takım desenli
                     hw: S.hw && S.hw[id] ? { hScale: S.hw[id].hScale, wScale: S.hw[id].wScale } : { hScale: .98, wScale: .98 } };
                 return true;
             } catch (e) { return false; }
@@ -5467,8 +5397,7 @@
                 if (st.hand != null && st.hand >= 0 && st.hand < S.n && v.x[st.hand] > -20) GB_HOLD = st.hand;
                 for (i = 0; i < S.n; i++) { var acH = S.st[i].ac; if (acH && acH.k >= 4 && acH.k <= 6 && CLK >= acH.t0 && CLK < acH.tc) GB_HOLD = i; }
             }
-            var cel0 = st.celeb ? st.celeb.ids : null;
-            camUpdate(st.cam, bx, bz, dt, cel0, v);
+            camUpdate(st.cam, bx, bz, dt);
             ballScale(GB.ok ? GB.x : bx, GB.ok ? GB.y : .17, GB.ok ? GB.z : bz, dt);      // [vq] topun görünen boyu (gölge geçişinden önce)
             var PST = postEnsure(), mainFB = PST ? PST.msFB : null, SHD = !!(shadowOK && pDepth && !Q.noShadow);
             if (SHD) updateLightVP(bx, bz);
@@ -6023,7 +5952,7 @@
             return { k: ac ? ac.k : 0, v: ac ? ac.v : 0, init: ac ? ac.init : false, sgn: ac ? ac.sgn : 0, H: ac ? ac.H : 0, oL: ac ? ac.oL : 0, oF: ac ? ac.oF : 0, oY: ac ? ac.oY : 0, t0: ac ? ac.t0 : 0, tc: ac ? ac.tc : 0, te: ac ? ac.te : 0, out: ac ? ac.out : 0,
                 dX: a.dX, dZ: a.dZ, rY: a.rY, yaw: a.dYaw, readyK: a.readyK || 0, holdK: a.holdK || 0, hR: a.hR ? [a.hR[0], a.hR[1], a.hR[2]] : null, hL: a.hL ? [a.hL[0], a.hL[1], a.hL[2]] : null, ball: [GB.x, GB.y, GB.z], held: GB.held, clk: CLK };
         };
-        // test-only kancalar (_camGoal/_camState emsali): WebGL/ekran görüntüsü olmadan poseFor'un GERÇEK üretim
+        // test-only kancalar (_camState emsali): WebGL/ekran görüntüsü olmadan poseFor'un GERÇEK üretim
         // çıktısını sayısal örnekler - temas zamanlaması, tür ayrışması, top sürme karışımı doğrudan doğrulanabilir.
         // foot: 'L' (varsayılan - eski testlerle uyum: iskelette 'LegR' sallanır) ya da 'R' (anatomik sağ: 'LegL' sallanır)
         R._poseSample = function (kind, power, q, sp, foot) {

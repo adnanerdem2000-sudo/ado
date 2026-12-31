@@ -352,11 +352,11 @@
                         </div>
                         <div class="opt-group">
                             <h4>Kamera ve görüntü</h4>
-                            <div class="opt-row" id="v2d-camstyle" role="group" aria-label="Kamera açısı" title="Yayın kamerasının açısı">
-                                <span class="opt-l">Kamera açısı</span>
-                                <span class="seg"><button type="button" data-v="std" aria-pressed="true" class="on">Yayın</button><button type="button" data-v="low" aria-pressed="false">Alçak</button><button type="button" data-v="high" aria-pressed="false">Geniş</button></span>
-                            </div>
                             <button type="button" class="opt-btn" id="v2d-cam" aria-pressed="false" title="Kamera topu yakından takip eder"><span class="opt-l">Yakın kamera<span class="opt-d">Kamera topu yakından izler</span></span><i class="opt-sw" aria-hidden="true"></i></button>
+                            <div class="opt-row" id="v2d-isim" role="group" aria-label="Oyuncu isimleri">
+                                <span class="opt-l">Oyuncu isimleri</span>
+                                <span class="seg"><button type="button" data-v="top" aria-pressed="true" class="on">Topu olan</button><button type="button" data-v="hep" aria-pressed="false">Hepsi</button></span>
+                            </div>
                             <div class="opt-row" id="v2d-gfx" role="group" aria-label="Görüntü kalitesi" title="3B görüntü kalitesi: Otomatik cihaza göre ayarlar; Yüksek en iyi görüntü (gölgeli oyuncular, yumuşak gölge, ışık hâlesi), Düşük en akıcı">
                                 <span class="opt-l">Görüntü kalitesi<span class="opt-v" id="v2d-gfx-now"></span></span>
                                 <span class="seg"><button type="button" data-v="auto" aria-pressed="true" class="on">Otomatik</button><button type="button" data-v="high" aria-pressed="false">Yüksek</button><button type="button" data-v="mid" aria-pressed="false">Orta</button><button type="button" data-v="low" aria-pressed="false">Düşük</button></span>
@@ -367,7 +367,6 @@
                             <button type="button" class="opt-btn" id="v2d-dec" aria-pressed="false"><span class="opt-l">Karar<span class="opt-d">Pas seçenekleri ve karar puanları</span></span><i class="opt-sw" aria-hidden="true"></i></button>
                             <button type="button" class="opt-btn" id="v2d-ctl" aria-pressed="false"><span class="opt-l">Kontrol alanı<span class="opt-d">Hangi takımın nereye önce ulaşacağı</span></span><i class="opt-sw" aria-hidden="true"></i></button>
                             <button type="button" class="opt-btn" id="v2d-trail" aria-pressed="false"><span class="opt-l">İz<span class="opt-d">Topun son birkaç saniyelik yolu</span></span><i class="opt-sw" aria-hidden="true"></i></button>
-                            <button type="button" class="opt-btn" id="v2d-names" aria-pressed="false"><span class="opt-l">İsimler<span class="opt-d">Bütün futbolcuların adları</span></span><i class="opt-sw" aria-hidden="true"></i></button>
                             <p class="opt-note">Futbolcuya tıkla ya da dokun: maç kartı açılır.<span class="opt-hov"> Üzerine gelince özellikleri, son kararı ve reyting gerekçesi görünür.</span></p>
                         </div>
                         <div class="opt-group">
@@ -422,7 +421,7 @@
                             <canvas id="cv2d" role="img" aria-label="Canlı 2D maç sahası: iki takımın 22 oyuncusu, hakem ve top"></canvas>
                             <div class="seg v2d-view" id="v2d-view" role="group" aria-label="Görünüm">
                                 <button type="button" id="v3-bcast" aria-pressed="false"><span class="v3-p">3B </span>Yayın</button>
-                                <button type="button" id="v3-full" aria-pressed="false"><span class="v3-p">3B </span>Taktik</button>
+                                <button type="button" id="v3-kulube" aria-pressed="false"><span class="v3-p">3B </span>Kulübe</button>
                                 <button type="button" id="v3-2d" class="on" aria-pressed="true">2B</button>
                             </div>
                             <div class="v2d-legend" id="v2d-legend" hidden></div>
