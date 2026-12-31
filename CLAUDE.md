@@ -130,7 +130,7 @@ Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yoru
 ## Diller (v213)
 - Oyun Türkçe çizilmeye devam eder; `249_v213_dil.js` ekrana yazılan metni (DOM, öznitelik, canvas, Adoball iframe'i: `dilKur(win)`) sözlükten çevirir. Kod yazarken metni yine Türkçe yaz, `if(dil…)` ekleme. Metni ekrandan okuyup karar veren kod yazma (çevrilmiş olabilir), `data-` alanı kullan.
 - Sözlük `tools/dil/<kod>.json`: anahtar Türkçe metin, değişken yerler `{}`; çeviride `{}` sırayla, `{0} {1}` numarayla, `{o}` sıra sayısı; `{}` ile numaralıyı karıştırma, sayıları eşit olsun. `node tools/dil/sozluk.js en` → `src/game/data/dil_en.js` (elle düzenleme) → derle.
-- Yeni dil: `tools/dil/<kod>.json` + `sozluk.js <kod>` + manifestte 249'dan önce `@z game/data/dil_<kod>.js` + `DILLER` ve `DIL_AYAR` (yerel ayar, ay/gün, sıra sayısı, tek harfli başlıklar `harf`, maç etiketleri `mac`). Dosya sınırına dikkat: bir sözlük ~0,45 MB.
+- Yeni dil: `tools/dil/<kod>.json` + `sozluk.js <kod>` + manifestte 249'dan önce `@z game/data/dil_<kod>.js` + `DILLER` ve `DIL_AYAR` (yerel ayar, ay/gün, sıra sayısı, tek harfli başlıklar `harf`, maç etiketleri `mac`). Dosya sınırına dikkat: bir sözlük dosyaya ~0,55 MB ekler.
 - Yeni metin yazınca İngilizcesini de ekle. Eksik bulma: `cikar.js` (kaynaktaki metinler), `birlesik.js en çıktı.txt <parçalar>` (`+` ile kurulan cümleler), `gez.js çıktı.json --dil en <profil>` ardından `kalan.js en çıktı.json` (ekranda Türkçe kalanlar), `cev.js en "metin"` (tek metin).
 - Kişi, kulüp ve lig adları çevrilmez; soyadı sözcükle aynıysa (`Yüksek`, `Ateş`) `DIL_SOY` / `ksur` (U+2060) ve `KISA` korur.
 
