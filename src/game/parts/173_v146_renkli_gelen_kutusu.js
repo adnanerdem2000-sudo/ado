@@ -71,6 +71,8 @@ function ibSplit2(list){const sel=list.find(m=>m.id===INSEL)||list.find(m=>isOpe
   return `<div class="ib-split">`+`<ul class="ib-list">${left}</ul>${right}</div>`;}
 function ibView(){const chips=ibChips(),list=G.inbox.filter(ibFilt);
   const off=INB_CAT.filter(([k])=>!inbOn(k)).length;
+  if(!navWide()){const h2=`<div class="inbox-head"><h2 class="h">Gelen kutusu</h2><button class="btn ghost sd4-uc" data-act="sd4Kutu" aria-label="Gelen kutusu işlemleri">⋯</button></div>${chips}`;
+    if(!list.length)return h2+'<p class="empty">Bu başlıkta mesaj yok. Genel futbol haberleri Haberler sayfasında.</p>';let g0='',out='';for(const m of list){const g=ibGroup(m);if(g!==g0){out+=`<li class="ib-sep">${g}</li>`;g0=g;}out+=msgHTML(m);}return `${h2}<ul class="inbox ib2-list">${out}</ul>`;}
   const tools=`<div class="inb-tools"><button class="btn ghost sm" data-act="inbEdit">☑ Seç ve sil</button><button class="btn ghost sm" data-act="inbClean" title="Okunmuş ve karar beklemeyen mesajları siler">🧹 Temizle</button><button class="btn ghost sm" data-act="inbSet">🔔 Bildirimler${off?` <em class="inb-off">${off} kapalı</em>`:''}</button></div>`;
   const head=`<div class="inbox-head"><h2 class="h">Gelen kutusu</h2>${tools}${unreadCount()?'<button class="btn ghost" data-act="readAll">Tümünü okundu say</button>':''}</div>${chips}`;
   if(!list.length)return head+'<p class="empty">Bu başlıkta mesaj yok.</p>';

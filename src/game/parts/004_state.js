@@ -57,7 +57,7 @@ function dayType(day){
   if(pm!=null&&nm-pm>16){if(day<nm-10)return 'tatil';return day%7===6?'izin':'kamp';}
   return PATTERN[nm-day]||'teknik';}
 
-function msg(t,title,body,extra){G.inbox.unshift(Object.assign({id:uid(),t,title,body,read:false,when:when()},extra||{}));if(G.inbox.length>120)G.inbox.length=120;}
+function msg(t,title,body,extra){G.inbox.unshift(Object.assign({id:uid(),t,title,body,read:false,when:when()},extra||{}));/* yer açarken yanıt bekleyen teklif ve kararlar korunur */while(G.inbox.length>120){let i=G.inbox.length-1;while(i>40&&inbLocked(G.inbox[i]))i--;G.inbox.splice(i,1);}}
 
 function makeFixtures(ids){const n=ids.length,arr=ids.slice(),rounds=[];for(let r=0;r<n-1;r++){const rd=[];for(let i=0;i<n/2;i++){const a=arr[i],b=arr[n-1-i];rd.push(r%2?[b,a]:[a,b]);}rounds.push(rd);arr.splice(1,0,arr.pop());}return rounds.concat(rounds.map(rd=>rd.map(([a,b])=>[b,a])));}
 function lambdas(hs,as){const d=(hs-as)/18;return [clamp(1.3*Math.exp(d*0.9)+0.12,0.2,4.2),clamp(1.1*Math.exp(-d*0.9),0.15,4)];}

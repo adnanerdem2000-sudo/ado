@@ -40,7 +40,7 @@ msgHTML=(old=>function(m){const h=old.apply(this,arguments);try{if(h.indexOf('ms
     /* gelen teklif kalmadıysa "yanıtla" bağlantısı yerine süresinin dolduğu yazılsın */
     if(r.indexOf('data-k="bids"')>0){const live=G&&G.m&&(G.m.bids||[]).some(b=>b.until>G.s.day);if(!live)r=r.replace(/<button type="button" class="ib-go" data-act="v170Git" data-k="bids">Gelen teklifleri aç<\/button> ve yanıtla\./,'<em class="ib-eski">Bu teklifin süresi doldu.</em>');}
     return r;}}catch(e){}return h;})(msgHTML);
-function v170NavItem(id){try{for(const [,its] of navCats())for(const it of its)if(it[0]===id)return it[2];}catch(e){}return null;}
+function v170NavItem(id){try{for(const [,its] of navHam())for(const it of its)if(it[0]===id)return it[2];}catch(e){}return null;}
 ACTX.v170Git=el=>{const k=el.dataset.k;try{if(!$('#modal').hidden)closeModal();}catch(e){}
   if(k==='bids'){TAB='squad';KTAB='transfer';try{STB.trf='gel';}catch(e){}}
   else if(k==='din'){const a=v170NavItem('din');if(a){TAB=a.tab;if(a.k)KTAB=a.k;}else{TAB='squad';KTAB='iliski';}}

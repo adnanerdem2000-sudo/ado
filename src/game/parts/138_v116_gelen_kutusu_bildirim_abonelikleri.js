@@ -1,7 +1,7 @@
 /* ================= v116: gelen kutusu — bildirim abonelikleri, temizleme, seçip toplu silme ================= */
 const INB_CAT=[['board','Yönetim ve kulüp','Yönetim kurulu, bütçe, hedefler, kulüp kararları'],['squad','Kadro ve takım','Kadro durumu, gelişim raporları, soyunma odası'],['coach','Teknik ekip','Hoca ve antrenörlerden mesajlar'],
   ['injury','Sakatlıklar','Sakatlık ve iyileşme haberleri'],['offer','Teklifler','Sözleşme ve transfer teklifleri'],['scout','Gözlemci raporları','Gözlem ve keşif raporları'],['report','Maç ve dönem raporları','Analiz ve dönem raporları'],
-  ['gundem','Gündem','Lig ve dünya futbolundan gelişmeler'],['news','Haberler','Genel futbol haberleri'],['press','Basın','Röportaj ve basın talepleri'],['event','Olaylar','Kişisel olaylar ve kararlar'],['nat','Milli takım','Milli takım çağrıları ve haberleri']];
+  ['gundem','Gündem','Seninle ve kulübünle ilgili haberler (genel haberler Haberler sayfasında)'],['news','Haberler','Genel futbol haberleri'],['press','Basın','Röportaj ve basın talepleri'],['event','Olaylar','Kişisel olaylar ve kararlar'],['nat','Milli takım','Milli takım çağrıları ve haberleri']];
 function inbSub(){G.inSub=G.inSub||{};return G.inSub;}
 function inbOn(t){const S=inbSub();return S[t]!==false;}
 /* kapalı başlıktaki mesajlar gelmez — karar bekleyen olaylar ve açık teklifler her zaman gelir */

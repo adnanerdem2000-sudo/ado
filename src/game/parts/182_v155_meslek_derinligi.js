@@ -354,7 +354,7 @@ render=(old=>function(){const r=old.apply(this,arguments);try{if(!G)return r;doc
     if(isRef()){const t=$('#top');if(t){t.style.setProperty('--club','#3a4152');const cr=t.querySelector('.top-club>svg');if(cr)cr.outerHTML='<span class="ref-ic">🟨</span>';const tx=t.querySelector('.top-txt');if(tx&&G.job)tx.innerHTML=`<b>${esc(PN())}</b><span>${esc(G.job.title)}${G.phase==='retired'?' · men edildi':''}</span>`;}
       const nb=document.querySelector('.nav-brand');if(nb){const sv=nb.querySelector('svg');if(sv)sv.outerHTML='<span class="ref-ic">🟨</span>';const bb=nb.querySelector('b');if(bb)bb.textContent='Hakem';}}
     /* sayfa başlığı: genel "Kulüp"/"Takım" yerine menüdeki sekme adı */
-    const h2=document.querySelector('#view h2.h');if(h2&&/^(Kulüp|Takım)$/.test(h2.textContent.trim())){let lab=null;for(const [,its] of navCats())for(const [,l,a] of its){if(a.tab!==TAB)continue;if(a.k&&typeof KTAB!=='undefined'&&a.k!==KTAB)continue;lab=lab||l;if(a.k)lab=l;}if(lab&&lab!==h2.textContent.trim())h2.textContent=lab;}
+    const h2=document.querySelector('#view h2.h');if(h2&&/^(Kulüp|Takım)$/.test(h2.textContent.trim())){let lab=null;for(const [,its] of navHam())for(const [,l,a] of its){if(a.tab!==TAB)continue;if(a.k&&typeof KTAB!=='undefined'&&a.k!==KTAB)continue;lab=lab||l;if(a.k)lab=l;}if(lab&&lab!==h2.textContent.trim())h2.textContent=lab;}
     /* sezon dışı: yalnız bilgi olayları (seçim sonucu gibi) bir kez gösterilir */
     {const V=v155();if(G.phase!=='season'&&V.q.length){V.q=V.q.filter(x=>x.info);if(V.q.length&&$('#modal').hidden&&!(typeof FX!=='undefined'&&FX)){const ev=V.q.shift();ev.det=1;setTimeout(()=>{try{if($('#modal').hidden)v155Show(ev);}catch(e){}},40);}}}
     /* bekleyen karar uyarısı (ana sayfa) */

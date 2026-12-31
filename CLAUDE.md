@@ -3,7 +3,7 @@
 Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yorumlar ve commit mesajları da Türkçe.
 
 ## Derle ve test et
-- `bash build.sh` → `dist/futbol-kariyeri.html` (~14,4 milyon bayt, tek dosya; v203). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
+- `bash build.sh` → `dist/futbol-kariyeri.html` (~14,4 milyon bayt, tek dosya; v204). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
 - `node tools/mac_goz.js` ve `node tools/an_goz.js`: 3B görüntünün ölçümü (aşağıda “3B maçta görünen hareket”). `tools/mac3b.js` şu an çalışmıyor (“ABM hazır olmadı”).
 - `node tools/kariyer_sim.js <profil> --sezon 2 --dk 25 [--rapor x.json]` çok sezonluk kariyer simülasyonu (maçlar klasik motorla görüntüsüz); son satır SIM_OK.
 - `node tools/an_test.js [--n 60] [--sc f_ceza,…] [--oz 70] [--sut 0.75] [--file eski.html]` futbolcu anlarını (pozisyon modu) bir bota oynatır: sonuç dağılımı, şut/kurtarış oranları, top ışınlanması; `--fizik` top fiziği sınamaları; `--akis [--hz 90] [--ciz]` ekranda çizilen konumları kare kare ölçer (titreme, iç içe geçme, ani dönüş; `--n 3` ile ~12 sn). Fizik ya da yapay zekâ değişince eski derlemeyle karşılaştır. Son satır ANTEST_OK (~20 sn).
@@ -80,6 +80,12 @@ Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yoru
 - `240_v202_tirmanis.js`: `G.tir` = {lig düzeyi: [kulüp, sezon, yaş, lig]}; Kariyerim'de “Tırmanış”, yeni basamakta gelen kutusu haberi.
 - Aynı parçada: iş değiştirince yaş ilerler (`mgrSign`/`staffSign`), lisans kursu açılınca haber gelir, futbolcu sezon içinde en çok bir kez kulüp değiştirir (`G.tasY`).
 - `smoke.js` ve `kariyer_sim.js` artık alttan başlar; `--ust` Süper Lig başlangıcını sınar.
+
+## Sadeleştirme (v204)
+- Kullanıcı isteği: ekranlar kalabalık olmasın. `242_v204_sadelestirme.js`: DEVAM tek ilerleme düğmesidir; ana sayfadaki `endDay/stDay/mgrAdv` düğmesi gizlenir ama DOM'da kalır (`fmContTarget` ona basar, silme). Telefonda üst çubukta yalnız kulüp, tarih, ayarlar.
+- Menüde satır eklemek: yine `navCats` sarmalı, sonra `SD4_M`'de bir gruba koy (sayfanın üstünde sekme olur) ve kısa adını `SD4_AD`'ye yaz. İçi boş sayfa için `SD4_BOS`. Ayrıntılı (birleşmemiş) liste `navHam()`.
+- `msg('gundem',…)` metninde oyuncunun ya da kulübünün adı yoksa mesaj gelen kutusuna değil gazeteye (`G.feed`) gider; kişisel olması gereken başlıklar `SD4_KISI`'dedir. Gelen kutusu 120'yi aşınca yanıt bekleyenler silinmez.
+- Uzun liste: `sd4Kes(liste, n, anahtar, düğme adı)`. Telefonda sayfa 390 px'i aşarsa alt çubuk kayar; yeni sayfada `document.documentElement.scrollWidth`'i ölç.
 
 ## Canlı sıralamada oyuncu profili (v203)
 - `241_v203_oyuncu_karti.js`: satıra dokununca kulüpler, sezonlar (maç, gol, asist, ortalama reyting), kupalar, transferler ve değer geçmişi. Kart tablo satırından ayrı saklanır, yalnız dokununca indirilir: Firebase `kart/<meslek>/<uid>` = {t, j: JSON metni, <12000 karakter}, MQTT `adofk1/kart1/<meslek>/<kimlik>` (satırla aynı imza). Alan eklenirse hem `oyYap` hem `oyGecerli` değişir; gelen metin `oyAd` + `esc` dışında ekrana yazılmaz.
