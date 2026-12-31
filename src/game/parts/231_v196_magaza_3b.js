@@ -119,11 +119,11 @@ function mzEtiket(){MZ.at=mzAtlas();MZ.atYeni=1;}
 function mzPal(f){const L=f.L||{},c=mzRgb(f.c),sk=L.sk?hex01(L.sk):[.85,.66,.52],hr=L.hc?hex01(L.hc):[.1,.08,.06],mx=(a,b,t)=>a.map((q,i)=>q+(b[i]-q)*t);
   return new Float32Array([].concat(c,f.s,f.t,sk,hr,[.1,.1,.1],sk,f.y,[.07,.07,.08],mx(c,[0,0,0],.3),[.22,.13,.06],mx(sk,[.62,.28,.27],.3)));}
 function mzAc(){
-  if(MZ.ac||!isPl())return;if(!mzVar()){toast('Bu cihazda 3B mağaza açılamıyor; liste görünümünü kullan');return;}
+  if(MZ.ac||!isPl())return;if(!mzVar()){toast('Bu cihazda mağaza açılamıyor; liste görünümünü kullan');return;}
   const w=document.createElement('div');w.id='mgz';w.className='mgz';w.innerHTML=`<canvas class="mgz-c"></canvas>
    <div class="mgz-ust"><button class="mgz-x" data-m="geri" aria-label="Mağazadan çık">✕</button><b class="mgz-ad">Krampon Evi</b><span class="mgz-par"></span></div>
    <div class="mgz-joy" hidden><i></i></div><div class="mgz-ip"></div><div class="mgz-dug"></div><div class="mgz-pan" hidden></div><div class="mgz-guc" hidden><i></i></div><div class="mgz-yuk">Mağaza hazırlanıyor…</div>`;
-  document.body.appendChild(w);const cv=w.querySelector('canvas'),gl=cv.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});if(!gl){w.remove();MZ.sup=false;toast('Bu cihazda 3B mağaza açılamıyor; liste görünümünü kullan');return;}
+  document.body.appendChild(w);const cv=w.querySelector('canvas'),gl=cv.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});if(!gl){w.remove();MZ.sup=false;toast('Bu cihazda mağaza açılamıyor; liste görünümünü kullan');return;}
   const p=G.p,L=lookNow(p.age)||{},cl=CLUBS[G.club]||{c1:'#30508a'},K=krOf();
   Object.assign(MZ,{ac:true,w,cv,gl,sh:shopFor(),x:-1.5,z:2.6,yaw:Math.PI,cyaw:Math.PI-.08,cp:.13,hiz:0,mw:0,rw:0,ta:0,tb:0,tr:0,vx:0,vz:0,tus:{},joy:null,bak:null,mod:'gez',giy:null,t0:performance.now(),t:0,oy:null,lookT:0,dpr:Math.min(window.devicePixelRatio||1,window.innerWidth<900?1.6:1.75),ort:16,kare:0,son:0,top:null,ns:null,sum:[],sec:null});
   MZ.pano=MZ_CAT.filter(k=>MZ.sh[k]&&MZ.sh[k].items.some(v160Vis)).slice(0,7);
@@ -133,8 +133,8 @@ function mzAc(){
     MZ.prg=AdoKrampon.prg(gl,MZ_VS,MZ_FS);MZ.kr=AdoKrampon.cizici(gl);MZ.fig=Ado3D.figur(gl);
     MZ.fig.isik({sun:[.95,.92,.86],as:[.52,.54,.60],ag:[.30,.28,.26],dir:[.30,.86,.41],l2:[-.6,.5,.62],c2:[.30,.30,.32],l3:[.2,.45,-.87],c3:[.34,.34,.38]});
     MZ.at=mzAtlas();mzKur();mzDoku();
-  }catch(e){console.warn('mağaza',e);mzKapat();MZ.sup=false;toast('3B mağaza açılamadı; liste görünümünü kullan');return;}
-  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();if(MZ.ac){mzKapat();toast('3B mağaza kapandı; yeniden açabilirsin');}});
+  }catch(e){console.warn('mağaza',e);mzKapat();MZ.sup=false;toast('Mağaza açılamadı; liste görünümünü kullan');return;}
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();if(MZ.ac){mzKapat();toast('Mağaza kapandı; yeniden açabilirsin');}});
   mzOlay();mzBoy();mzArayuz();try{document.activeElement&&document.activeElement.blur();}catch(e){}
   document.documentElement.classList.add('mgz-on');MZ.raf=requestAnimationFrame(mzKare);
   try{if(typeof fkUyanik==='function')fkUyanik(true);}catch(e){}}
@@ -287,9 +287,9 @@ function mzKare(t){if(!MZ.ac)return;MZ.raf=requestAnimationFrame(mzKare);const g
     mzAdim(dt);if(!MZ.ac)return;mzCiz();
     /* yavaş cihaz: çözünürlük kademeli düşer */
     if(++MZ.kare>40&&g>0&&g<200){MZ.ort+=(g-MZ.ort)*.05;if(MZ.ort>27&&MZ.dpr>.75&&MZ.kare%45===0){MZ.dpr=Math.max(.75,MZ.dpr*.84);mzBoy();}}
-  }catch(e){console.warn('mağaza',e);mzKapat();toast('3B mağaza kapandı; liste görünümünü kullan');}}
+  }catch(e){console.warn('mağaza',e);mzKapat();toast('Mağaza kapandı; liste görünümünü kullan');}}
 
 /* ---------- giriş düğmesi, tuş kilidi ---------- */
 ACTX.mzAc=()=>mzAc();
-viewLife2=(old=>function(){const h=old.apply(this,arguments);try{if(typeof h==='string'&&TAB==='life'&&isPl()&&mzVar()){const i=h.indexOf('</h2>');if(i>0)return h.slice(0,i+5)+`<button class="mgz-gir" data-act="mzAc"><span><b>Krampon Evi</b><small>Mağazaya gir: raflar arasında gez, kramponu eline al, küçük kalede dene.</small></span><em>3B mağazayı gez</em></button>`+h.slice(i+5);}}catch(e){}return h;})(viewLife2);
+viewLife2=(old=>function(){const h=old.apply(this,arguments);try{if(typeof h==='string'&&TAB==='life'&&isPl()&&mzVar()){const i=h.indexOf('</h2>');if(i>0)return h.slice(0,i+5)+`<button class="mgz-gir" data-act="mzAc"><span><b>Krampon Evi</b><small>Mağazaya gir: raflar arasında gez, kramponu eline al, küçük kalede dene.</small></span><em>Mağazayı gez</em></button>`+h.slice(i+5);}}catch(e){}return h;})(viewLife2);
 kbBusy=(old=>function(){return MZ.ac||old.apply(this,arguments);})(kbBusy);
