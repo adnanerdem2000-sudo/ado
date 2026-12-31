@@ -63,6 +63,6 @@ lgPromote=(old=>function(prev){const out=old.apply(this,arguments);try{const mv=
   for(const [k,l] of Object.entries(mv))if(ORIG_LG[k]===l)delete mv[k];G.lgMove=mv;}catch(e){console.warn('amatör yükselme',e);}return out;})(lgPromote);
 lgZones=(old=>function(lid){const Z=old.apply(this,arguments);try{const L=LEAGUES[lid];if(L&&L.fam==='sal'&&Z.length)Z[0]='po';if(lid==='bal'&&Z.length)Z[Z.length-1]='dn';}catch(e){}return Z;})(lgZones);
 /* lig listeleri: gizli lig yok; futbolcu kariyeri dışında U14/U16 yok; gruplar tek düğme + alt liste */
-function lgShow(l){const L=LEAGUES[l];if(!L||L.hidden)return false;if((l==='u14'||l==='u16')&&!(G&&typeof isPl==='function'&&isPl()))return false;return true;}
+function lgShow(l){const L=LEAGUES[l];if(!L||L.hidden)return false;if((l==='u14'||l==='u16')&&!(G&&typeof isPl==='function'&&isPl()&&G.p&&G.p.age<16))return false;return true;}
 lvlLeagues=(old=>function(){return old.apply(this,arguments).filter(x=>!x.L.hidden);})(lvlLeagues);
 

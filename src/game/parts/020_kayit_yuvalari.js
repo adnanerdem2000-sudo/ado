@@ -2,7 +2,7 @@
 const SLOT_IDX='kariyer-yuvalar-v1',SLOT_PRE='kariyer-yuva-',SLOT_LAST='kariyer-son';
 function slotsList(){try{const a=JSON.parse(localStorage.getItem(SLOT_IDX)||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
 function slotsWrite(a){try{localStorage.setItem(SLOT_IDX,JSON.stringify(a));}catch(e){}}
-const PROF={oyuncu:{n:'Futbolcu',d:'16 ya da 12 yaşında seçmelerle başla, amatör sahalardan dünya yıldızlığına yüksel.',ic:'⚽'},
+const PROF={oyuncu:{n:'Futbolcu',d:'16 yaşında seçmelerle başla, amatör sahalardan dünya yıldızlığına yüksel.',ic:'⚽'},
   td:{n:'Teknik direktör',d:'UEFA C lisansıyla amatör bir kulüpte başla, lisansını yükselt, büyük takımları çalıştır.',ic:'📋'},
   yrd:{n:'Yardımcı antrenör',d:'Altyapı antrenörü olarak başla, idman hazırla, rakip analiz et; as hocalığa ve teknik direktörlüğe yüksel.',ic:'🧢'},
   scout:{n:'Gözlemci',d:'Kulübün için yetenek avla: ülke ülke gez, raporla, keşfettiğin oyuncular yıldız olsun.',ic:'🔭'},

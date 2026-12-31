@@ -3448,7 +3448,6 @@ html.alt-cubuk #tabsIn .tab.cont small{grid-column:1/-1;grid-row:2;font-size:11p
 .ak-oz{animation:akGel .35s ease-out}.ak-oz ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}.ak-oz li button{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:7px 0;font-size:14px;border-top:1px solid rgba(255,255,255,.1)}.ak-oz li button::after{content:"›";float:right;opacity:.6}.ak-oz li button:focus-visible{outline:2px solid currentColor}
 .ak-kz{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0;font-size:14px}
 @keyframes akGel{from{opacity:0;transform:translateY(-8px)}}
-.ak-yas .chip{white-space:normal;text-align:left;height:auto}.ak-yas .chip small{display:block;margin-top:2px;line-height:1.3}
 .masa{display:grid;gap:10px}.masa h3{margin:0}.masa-i{border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:0 12px}.masa-i summary{cursor:pointer;padding:12px 0;font-weight:700;list-style:none}.masa-i summary::-webkit-details-marker{display:none}.masa-i summary::after{content:"+";float:right;opacity:.7;font-size:18px;line-height:1}.masa-i[open] summary::after{content:"–"}.masa-i[open]{padding-bottom:12px}
 .masa-r{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13px}.masa-r li{display:flex;justify-content:space-between;gap:12px;opacity:.75}.masa-r b{font-weight:500}.masa-r small{text-align:right}.masa-r li::before{content:"✓"}.masa-r b{flex:1}
 #modalCard.an-kart{padding:0;overflow:hidden auto;border:0}

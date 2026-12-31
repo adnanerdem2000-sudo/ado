@@ -16,7 +16,7 @@ const UST = args.includes('--ust'); if (UST) args.splice(args.indexOf('--ust'), 
 const STEPS = +opt('--steps', 12);
 const PROFILES = {
   td: { prof: 'td', fn: 'Test', ln: 'Hoca', age: 40, lvl: 'orta', lg: 'sl', club: 'samsunspor' },
-  oyuncu: { prof: 'oyuncu', fn: 'Test', ln: 'Oyuncu', age: 12, lvl: 'sifir' },
+  oyuncu: { prof: 'oyuncu', fn: 'Test', ln: 'Oyuncu', age: 16, lvl: 'sifir' },
   yrd: { prof: 'yrd', fn: 'Test', ln: 'Yardımcı', age: 32, lvl: 'orta' },
   scout: { prof: 'scout', fn: 'Test', ln: 'Gözlemci', age: 30, lvl: 'orta' },
   dr: { prof: 'dr', fn: 'Test', ln: 'Doktor', age: 34, lvl: 'orta' },

@@ -103,13 +103,12 @@ function anSira(){if(!AN_Z&&G&&G.anQ&&G.anQ.length)AN_Z=setTimeout(anGoster,90);
 openModal=(old=>function(){const mc=$('#modalCard');if(mc)mc.classList.remove('an-kart');return old.apply(this,arguments);})(openModal);
 closeModal=(old=>function(){const r=old.apply(this,arguments);try{if($('#modal').hidden){$('#modalCard').classList.remove('an-kart');anSira();}}catch(e){}return r;})(closeModal);
 
-/* ---------- 4) futbolcu: 12 yaş (altyapının ilk basamağı) ya da 16 yaş (süper amatörde A takım) ---------- */
-const akYas=()=>W&&+W.basYas===12?12:16;
+/* ---------- 4) futbolcu her zaman 16 yaşında, süper amatörde A takım seçmeleriyle başlar. 12 yaş başlangıcı kullanıcı isteğiyle kapatıldı (v207);
+   u14/u16 ligleri yalnız eski kayıtlar için durur ---------- */
+const PL_YAS=16;
 const tryLg=()=>{if(!G||!G.p||G.p.age<16)return 'u14';const L=Object.keys(LEAGUES).filter(l=>/^sal\d*$/.test(l)&&leagueClubs(l).length);if(!L.length)return 'u14';return L.includes(G.tryL)?G.tryL:(G.tryL=pick(L));};
-function akYasHTML(){return `<div class="field"><span class="field-label">Başlangıç yaşı</span><div class="chips two ak-yas">${[[16,'16 yaş','Süper amatörde A takım; profesyonelliğe daha yakın'],[12,'12 yaş','Altyapının ilk basamağı; uzun yol']].map(([y,l,s])=>`<button class="chip" data-act="akYasSec" data-v="${y}" aria-pressed="${akYas()===y}">${l}<small>${s}</small></button>`).join('')}</div></div>`;}
-ACTX.akYasSec=el=>{W.basYas=+el.dataset.v;showStart();};
-wizGo=(old=>function(){const pl=W.prof==='oyuncu'&&(!W.lvl||W.lvl==='sifir')&&!W.mpJoin,y=akYas();const r=old.apply(this,arguments);
-  try{if(pl&&y===16&&G&&G.p&&G.phase==='tryout'&&G.p.age===12){const p=G.p;p.age=16;p.trust=55;/* 12–16 yaş arasında altyapıda kazanılan gelişim: süper amatör takımlarının gücüne denk (≈44) */
+wizGo=(old=>function(){const pl=W.prof==='oyuncu'&&(!W.lvl||W.lvl==='sifir')&&!W.mpJoin;const r=old.apply(this,arguments);
+  try{if(pl&&G&&G.p&&G.phase==='tryout'&&G.p.age===12){const p=G.p;p.age=PL_YAS;p.trust=55;/* 12–16 yaş arasında altyapıda kazanılan gelişim: süper amatör takımlarının gücüne denk (≈44) */
       const fark=clamp(44-OVR(),0,14);for(const k in p.a)p.a[k]=Math.min(p.pot[k]-2,p.a[k]+fark*rnd(.85,1.15));save();render();}}catch(e){console.warn('v206 yaş',e);}return r;})(wizGo);
 
 /* ---------- 5) küçük düzeltmeler ---------- */

@@ -9,7 +9,7 @@ const pw = (() => { try { return require('playwright'); } catch (e) { return req
 const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i < 0 ? d : A[i + 1]; };
 const PROF = A[0] || 'td', SEASONS = +opt('--sezon', 2), MINS = +opt('--dk', 15), REP = opt('--rapor', null);
 const PROFILES = {
-  td: { prof: 'td', age: 40, lvl: 'orta', lg: 'sl', club: 'samsunspor' }, oyuncu: { prof: 'oyuncu', age: 12, basYas: 12, lvl: 'sifir' },
+  td: { prof: 'td', age: 40, lvl: 'orta', lg: 'sl', club: 'samsunspor' }, oyuncu: { prof: 'oyuncu', age: 16, lvl: 'sifir' },
   yrd: { prof: 'yrd', age: 32, lvl: 'orta' }, scout: { prof: 'scout', age: 30, lvl: 'orta' }, dr: { prof: 'dr', age: 34, lvl: 'orta' },
   sd: { prof: 'sd', age: 45, lvl: 'orta' }, bsk: { prof: 'bsk', age: 55, lvl: 'orta' }, ref: { prof: 'ref', age: 30, lvl: 'orta' },
 };
@@ -45,6 +45,9 @@ if (!A.includes('--ust')) for (const k in PROFILES) PROFILES[k].lvl = 'sifir'; /
         if (G && G.phase === 'tryout') { const s = document.querySelector('[data-act="trySkip"]'); if (s) { s.click(); return 'seçme-atla'; } const t = document.querySelector('[data-act="trySign"]'); if (t) { t.click(); return 'seçme-imza'; } }
         const y = G && G.s ? G.s.year : 0, d = G && G.s ? G.s.day : 0;
         /* maç günü: oyuncunun kendisinin oynaması gereken anlar simülasyonda oynanamaz; oyundaki hızlı sonuç düğmesi kullanılır */
+        /* teklif penceresi gelen kutusunu açabilir; hızlı sonuç düğmesi yalnız ana sayfadadır */
+        if (TAB !== 'hub') { TAB = 'hub'; render(); }
+        if (isPl()) G.trScene = false;
         try { const t = typeof fmContTarget === 'function' ? fmContTarget() : null, a = t && t.dataset.act, q = a && typeof V165_QUICK !== 'undefined' && V165_QUICK[a];
           const qb = q && document.querySelector('#view [data-act="' + q + '"]'); if (qb && !qb.disabled && TAB === 'hub') { qb.click(); return 'maç'; } } catch (e) { }
         try { fmCont(); } catch (e) { return 'devam-hata ' + e.message; }
