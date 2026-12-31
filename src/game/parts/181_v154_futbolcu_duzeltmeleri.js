@@ -10,7 +10,7 @@
    - Kondisyon: maçtan önceki iki günde bireysel idman yapılmaz; yaz arasında ve turnuvada toparlanma; sakat oyuncu milli maçtan çekilir.
    - Ballon d'Or: adaylar büyük liglerden ya da çok güçlü sezondan; tören numarası tek formülden; maç ekranı açıkken tören kuyruğa alınır.
    - Gelen kutusu: futbolcuya yalnız kendi ligi ve büyük (40 mn €+) dünya transferleri. Menajerler: gerçek müşterili menajere olumsuz söylenti yok, soyadları tekil, ünlü oyuncuya itibarlı menajer.
-   - Seçme teklifleri kulübe ve puana göre farklı; "Hızlı başla" rastgele Türkçe ad üretir; sihirbazda Esc bir önceki adıma döner; metin düzeltmeleri. */
+   - Seçme teklifleri kulübe ve puana göre farklı; sihirbazda Esc bir önceki adıma döner; metin düzeltmeleri. */
 
 /* ---------- yardımcılar ---------- */
 function trLow(s){return String(s==null?'':s).replace(/İ/g,'i').replace(/I/g,'ı').toLowerCase();}
@@ -302,10 +302,6 @@ tryoutEnd=(old=>function(avg,skipped){const r=old.apply(this,arguments);try{cons
       o.wage=Math.max(10,Math.round(LEAGUES[tryLg()].wage*(0.7+(T.avg||0)*0.6)*(0.75+rel*0.6)*(VIS_WAGE[clubVision(c)]||1)/10)*10);}
     save();render();}catch(e){console.warn('v154 seçme',e);}return r;})(tryoutEnd);
 signTryout=(old=>function(i){const o=G.tryout&&G.tryout.offers[i],y=o&&o.years;const r=old.apply(this,arguments);try{if(y&&G.contract)G.contract.years=y;if(G.p&&!G.p.capsBy)G.p.capsBy={};save();}catch(e){}return r;})(signTryout);
-const V154_FN=['Emre','Mert','Arda','Kerem','Yusuf','Burak','Ege','Efe','Can','Barış','Ömer','Kaan','Alper','Deniz','Eren','Onur','Furkan','Berk','Doruk','Umut','Tuna','Batuhan','Yiğit','Cenk','Sinan','Taylan','Ozan','Halil','Serkan','Oğuz'];
-const V154_LN=['Yılmaz','Kaya','Demir','Şahin','Çelik','Yıldız','Yıldırım','Öztürk','Aydın','Özdemir','Arslan','Doğan','Kılıç','Aslan','Çetin','Kara','Koç','Kurt','Özkan','Şimşek','Polat','Korkmaz','Karaca','Erdem','Akın','Güneş','Bulut','Tekin','Ateş','Uysal'];
-document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('#start [data-act=startGame]');if(!t||typeof W==='undefined')return;
-  if(String(W.fn||'').trim().length<2||String(W.ln||'').trim().length<2){W.fn=pick(V154_FN);W.ln=pick(V154_LN);}},true);
 /* sihirbazda Esc: Karakter → Mevki → Meslek → Liste */
 window.addEventListener('keydown',e=>{try{if(e.key!=='Escape'||e.defaultPrevented||typeof W==='undefined')return;const st=$('#start');if(!st||st.hidden||!$('#modal').hidden)return;
     const back={mevki:'prof',kim:W.prof==='oyuncu'&&!W.scn?'mevki':'prof',prof:'list',scn:'list'}[W.step];if(!back)return;

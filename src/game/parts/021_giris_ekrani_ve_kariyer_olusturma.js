@@ -9,7 +9,6 @@ function showStart(){$('#app').hidden=true;$('#tabs').hidden=true;const st=$('#s
     h=`<div class="start-hero"><div class="kicker">Mahalle sahasından Avrupa’ya</div><h1>Futbol<span>Kariyer Yolculuğu</span></h1></div>
     ${sl.length?`<p class="field-label" style="margin:6px 0 8px">Kayıtlı kariyerler</p><ul class="slots">${sl.map(x=>{const c=CLUBS[x.club];return `<li class="slot">${c?crestSVG(c,40):''}<div><b>${esc(x.name)}</b><small>${esc(x.title||PROF[x.prof]?.n||'')} · ${c?esc(c.name):''}</small><small>${seasonLabel(x.year)} · ${x.age} yaş${x.apps?` · ${x.apps} maç`:''}</small></div><div class="slot-b"><button class="cta sm" data-act="slotGo" data-id="${x.id}">Devam</button><button class="btn ghost sm" data-act="slotDel" data-id="${x.id}">${W.del===x.id?'Emin misin?':'Sil'}</button></div></li>`;}).join('')}</ul>`:''}
     <button class="cta big" data-act="wz" data-k="prof"><span>Yeni kariyer oluştur</span><small>Futbolcu, teknik direktör, yardımcı antrenör, gözlemci ya da doktor</small></button>
-    <button class="btn" data-act="startGame">Hızlı başla: futbolcu · rastgele isim</button>
     <button class="btn ghost" data-act="help">Nasıl oynanır?</button>`;}
   else if(W.step==='prof'){h=`<button class="btn ghost sm wz-back" data-act="wz" data-k="list">‹ Geri</button><h2 class="h">Mesleğini seç</h2>
     <div class="profs">${Object.entries(PROF).map(([k,v])=>`<button class="prof ${W.prof===k?'on':''}" data-act="wzProf" data-k="${k}"><i>${v.ic}</i><div><b>${v.n}</b><small>${v.d}</small></div></button>`).join('')}</div>

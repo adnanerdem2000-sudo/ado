@@ -14,7 +14,6 @@ document.addEventListener('click',e=>{
     case 'wz':W.step=el.dataset.k;W.del=null;showStart();break;
     case 'wzL':{const f=el.dataset.f,v=el.dataset.v;W.look[f]=f==='bd'?(v||null):v;showStart();break;}
     case 'wzGo':wizGo();break;
-    case 'startGame':W.prof='oyuncu';wizGo();break;
     case 'slotDel':if(W.del===el.dataset.id){slotDel(el.dataset.id);W.del=null;}else W.del=el.dataset.id;showStart();break;
     case 'settings':openSettings();break;
     case 'rpTog':{const st=setsGet();st.rp=st.rp===false;setsPut(st);break;}

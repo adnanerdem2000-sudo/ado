@@ -7,6 +7,7 @@ Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yoru
 - `node tools/mac_goz.js` ve `node tools/an_goz.js`: 3B görüntünün ölçümü (aşağıda “3B maçta görünen hareket”). `tools/mac3b.js` şu an çalışmıyor (“ABM hazır olmadı”).
 - `node tools/hareket_test.js [--tohum 3] [--sn 240] [--ayrinti]`: maçta görünen hareketin sayısal sınaması (ayak–top uzaklığı, ayak kayması, eklem ve top sıçraması, iç içe geçme); tarayıcısız, ~20 sn. Son satır HAREKET_OK.
 - `node tools/sahne_test.js [--tohum 1] [--ayrinti] [--motor eski_hareket.js]`: gol sevinci, kart, değişiklik, devre arası, sahneden dönüş ve “simülasyon beklerken görüntü yetişti” durumu; ayak kayması, sıçrama, ani hız değişimi. ~25 sn, son satır SAHNE_OK. (İki sınama `tools/iskelet_fk.js`'i paylaşır.)
+- `node tools/dil/cikar.js [çıktı.json]` ekrandaki Türkçe metinleri kaynaktan çıkarır (değişken yerler `{}`); İngilizce ve sonraki dillerin sözlüğü bundan üretilecek.
 - `node tools/kariyer_sim.js <profil> --sezon 2 --dk 25 [--rapor x.json]` çok sezonluk kariyer simülasyonu (maçlar klasik motorla görüntüsüz); son satır SIM_OK.
 - `node tools/an_test.js [--n 60] [--sc f_ceza,…] [--oz 70] [--sut 0.75] [--file eski.html]` futbolcu anlarını (pozisyon modu) bir bota oynatır: sonuç dağılımı, şut/kurtarış oranları, top ışınlanması; `--fizik` top fiziği sınamaları; `--akis [--hz 90] [--ciz]` ekranda çizilen konumları kare kare ölçer (titreme, iç içe geçme, ani dönüş; `--n 3` ile ~12 sn). Fizik ya da yapay zekâ değişince eski derlemeyle karşılaştır. Son satır ANTEST_OK (~20 sn).
 - `node tools/smoke.js [profil...]` → Playwright ile td, oyuncu, yrd, scout, dr, sd, bsk, ref kariyerlerini başlatıp `fmCont()` ile ilerletir. Son satır `SMOKE_OK` olmalı. Komutları 118 saniyenin altında tut (tüm profiller ~65 sn).
@@ -78,6 +79,7 @@ Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yoru
 
 ## Alttan başlama ve tırmanış (v202)
 - Kullanıcı isteği: her kariyer alttan başlar. `HAZIR_BASLANGIC=false` (083) senaryoları ve Orta/Zirve seviyesini arayüzden kaldırır; kod eski kayıtlar ve sınamalar (`W.lvl='orta'`) için durur. Hazır kulüple başlama yolu ekleme.
+- “Hızlı başla” düğmesi kullanıcı isteğiyle kaldırıldı (v212); geri getirme.
 - Canlı sıralamada ortak “başarı puanı” yok (kullanıcı istemedi): futbolcu bonservis değerine, öbür meslekler kendi ölçüsüne göre sıralanır. Hazır başlamış eski kariyer (`pnHazir`: `G.scn` ya da `G.v172lv`) tabloya girmez.
 - `240_v202_tirmanis.js`: `G.tir` = {lig düzeyi: [kulüp, sezon, yaş, lig]}; Kariyerim'de “Tırmanış”, yeni basamakta gelen kutusu haberi.
 - Aynı parçada: iş değiştirince yaş ilerler (`mgrSign`/`staffSign`), lisans kursu açılınca haber gelir, futbolcu sezon içinde en çok bir kez kulüp değiştirir (`G.tasY`).
