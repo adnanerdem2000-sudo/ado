@@ -169,11 +169,11 @@
                             if (o.son === 14 && !S.kay && t > 1.5 && (o.cv > 5.2 || t > 2.5)) { if (o.cv > 3.5) { S.kay = 1; jestEkle(i, 14, T9, 2.7, 1); } else o.son = 12; }
                             if (S.kay) { if (o.cv > .05 || (S.kt = (S.kt || 0) + DT) < 1.5) return; S.kay = 0; o.son = 12; }
                             d = hyp(o.x - o.cx, o.y - o.cy); if (t < o.kos && d > .6) { h.var_ = 1; h.x = o.x; h.y = o.y; h.v = o.sakin ? 2.4 : 6.4; return; }
-                            if (S.j < 2 && !o.sakin) { S.j = 2; jestEkle(i, o.son === 15 ? 15 : 12, T9 + .3, 1.8, 1); } S.bx = 52.5; S.by = 34; if (o.dv > 4.5) { h.var_ = 1; h.x = 52.5; h.y = 34; h.v = 1.7; if (S.j < 3) { S.j = 3; jestEkle(i, 19, T9 + .5, 2.4, 1); } } return;
+                            if (S.j < 2 && !o.sakin) { S.j = 2; S.po = t; jestEkle(i, o.son === 14 ? 12 : o.son, T9 + .15, o.son > 24 ? 2.1 : 1.8, 1); } if (o.son > 24 && S.po != null && t < S.po + 1.7) { S.bx = o.cx; S.by = o.cy < 34 ? -20 : PH + 20; } else { S.bx = 52.5; S.by = 34; } if (S.po != null && !S.kar && o.yak > 0 && t > S.po + 1.6) { S.kar = 1; jestEkle(i, 8, T9, 2.2, 1); } if (o.dv > 4.5) { h.var_ = 1; h.x = 52.5; h.y = 34; h.v = 1.7; if (S.j < 3) { S.j = 3; jestEkle(i, 19, T9 + .5, 2.4, 1); } } return;
                         }
                         d = hyp(r.x[p] - o.cx, r.y[p] - o.cy); S.bx = o.cx; S.by = o.cy; if (!r.bk) r.bk = { t0: SH.k0 * DT + .3, t1: 1e9, i: o.c };
-                        if (S.uz == null && t > .25 + .5 * hz) { S.uz = d < 42 && o.say < 7 ? 1 : 0; if (S.uz) S.sira = o.say++; if (hz < .7) jestEkle(i, hz < .35 ? 12 : 1 + 18 * (hz < .55 ? 1 : 0), T9, 1.6, hz < .5 ? 1 : -1); }
-                        if (S.uz === 1 && o.dv < 4.5) { var ay = o.ya + (S.sira % 2 ? 1 : -1) * (Math.floor(S.sira / 2) * .95 + .45), rr = S.sira < 4 ? 1.0 : 1.45; h.var_ = 1; h.x = o.cx + Math.sin(ay) * rr; h.y = o.cy + Math.cos(ay) * rr; h.v = o.kayan ? 5 : 6; if (d < 1.9 && o.cv < 1.5 && !S.sar) { S.sar = 1; jestEkle(i, S.sira < 3 ? 8 : S.sira === 3 ? 15 : 19, T9, 2.6, 1); } return; }
+                        if (S.uz == null && t > .15 + .35 * hz) { S.uz = d < 52 && o.say < 8 ? 1 : 0; if (S.uz) S.sira = o.say++; if (hz < .7) jestEkle(i, hz < .35 ? 12 : 1 + 18 * (hz < .55 ? 1 : 0), T9, 1.6, hz < .5 ? 1 : -1); }
+                        if (S.uz === 1 && o.dv < 4.5) { var ay = o.ya + (S.sira % 2 ? 1 : -1) * (Math.floor(S.sira / 2) * .95 + .45), rr = S.sira < 4 ? 1.0 : 1.45; h.var_ = 1; h.x = o.cx + Math.sin(ay) * rr; h.y = o.cy + Math.cos(ay) * rr; h.v = d > 9 ? 7.6 : d > 4 ? 6.2 : 4.4; if (d < 2.3 && o.cv < 1.5 && !S.sar) { S.sar = 1; o.yak = (o.yak || 0) + 1; jestEkle(i, S.sira < 3 ? 8 : S.sira % 2 ? 15 : 12, T9, S.sira < 3 ? 1.5 : 2.6, hz < .5 ? 1 : -1); } if (S.sar === 1 && S.sira < 6 && o.dv > 1.9) { S.sar = 2; jestEkle(i, 15, T9 + .25 * hz, 2.3, hz < .5 ? 1 : -1); } return; }      // [v215] önce sarılma, sonra hep birlikte zıplama
                         if (S.uz != null && t > 1.4 + hz) { h.var_ = 1; h.x = 52.5 + (o.gs > 0 ? -1 : 1) * (4 + 14 * hz); h.y = kis(r.y[p], 8, 60); h.v = S.uz ? 1.8 : 1.5; if (!S.al && hz < .6) { S.al = 1; jestEkle(i, 19, T9, 2, 1); } }
                         return;
                     }
@@ -188,12 +188,13 @@
         H.sevinc = function (g) {
             var p = (H.n - 1) % N, i, r, o = { c: g.c, tm: g.tm, gs9: g.x > 52.5 ? PW : 0, gs: g.x > 52.5 ? 1 : -1, say: 0, sakin: g.kendi ? 1 : 0, tohum: g.tohum || 1 }, en = 1e9, od = O.length ? O[O.length - 1] : null;
             if (g.kendi || !(o.c >= 0) || P[o.c].off[p] || P[o.c].tm !== g.tm) { o.c = -1; for (i = 0; i < 22; i++) { r = P[i]; if (r.tm !== g.tm || r.gk || r.off[p]) continue; var d = hyp(r.x[p] - o.gs9, r.y[p] - 34); if (d < en) { en = d; o.c = i; } } if (o.c < 0) o.c = g.tm * 11; }
-            r = P[o.c]; var ax = o.gs9 + (o.gs > 0 ? -5 : 5), ay = r.y[p] < 34 ? 4 : PH - 4, dx = ax - r.x[p], dy = ay - r.y[p], l = hyp(dx, dy) || 1, uz = Math.min(l, 17); o.x = r.x[p] + dx / l * uz; o.y = r.y[p] + dy / l * uz; o.ya = Math.atan2(-dx, -dy); o.kos = 3.6;
-            var h = Math.abs(Math.sin((g.tohum || 1) * 78.233 + o.c) * 43758.5453) % 1; o.son = o.sakin ? 12 : h < .36 && l > 9 ? 14 : h < .66 ? 15 : 12; if (od) od.ag = 1; for (i = 0; i < 22; i++) P[i].bk = null; sahneKur('gol', o); H.sur(75); return o;
+            r = P[o.c]; var ax = o.gs9 + (o.gs > 0 ? -5 : 5), ay = r.y[p] < 34 ? 4 : PH - 4, dx = ax - r.x[p], dy = ay - r.y[p], l = hyp(dx, dy) || 1, uz = Math.min(l, 12); o.x = r.x[p] + dx / l * uz; o.y = r.y[p] + dy / l * uz; o.ya = Math.atan2(-dx, -dy); o.kos = 2.9;
+            var h = Math.abs(Math.sin((g.tohum || 1) * 78.233 + o.c) * 43758.5453) % 1; o.son = o.sakin ? 12 : h < .26 && l > 9 ? 14 : h < .42 ? 15 : h < .58 ? 25 : h < .74 ? 26 : h < .88 ? 27 : 12; if (od) od.ag = 1; for (i = 0; i < 22; i++) P[i].bk = null; sahneKur('gol', o); H.sur(75); return o;
         };
         /* görüntü anı t'den ayrılan dal: geçmiş aynı, gelecek sahnenindir */
         H.dal = function (t, tip, o) {
-            var D = kur({ gk: gk, hs: hs, ws: ws }); D._al(H, P, { bx: bx, by: by, bz: bz, bvx: bvx, bvy: bvy, bvz: bvz, bo: bo, bm: bm }, X, J, T, O, KS, Math.min(H.n - 1, Math.max(1, Math.round(t / DT))), tip || 'dur', o); return D;
+            var kd = Math.min(H.n - 1, Math.max(1, Math.round(t / DT))); while (kd > 1 && kd * DT > t - .01 && P.some(function (r) { return r.kirQ.indexOf(kd) >= 0; })) kd--;      // dal, yol kesmesinin (devre arası dizilişi) öncesinden ayrılır
+            var D = kur({ gk: gk, hs: hs, ws: ws }); D._al(H, P, { bx: bx, by: by, bz: bz, bvx: bvx, bvy: bvy, bvz: bvz, bo: bo, bm: bm }, X, J, T, O, KS, kd, tip || 'dur', o); return D;
         };
         H._al = function (A, AP, B, aX, aJ, aT, aO, aK, k, tip, o) {
             var t = k * DT, i, j, r, a, f, l, kop = function (L, sn) { return L.filter(sn).map(function (e) { return Object.assign({}, e); }); };
@@ -204,7 +205,7 @@
                 a = AP[i]; r = P[i]; ['x', 'y', 'a', 'fx', 'fy', 'fa', 'off'].forEach(function (n) { r[n].set(a[n]); }); r.hs = a.hs; r.ws = a.ws; r.gay = a.gay; r.fin = Math.min(a.fin, k); if (r.fin < k) { r.fin = a.fin; }
                 for (j = Math.max(0, k - 24); j <= Math.min(k, a.fin); j++) { l = j % N; r.x[l] = a.fx[l]; r.y[l] = a.fy[l]; r.a[l] = a.fa[l]; r.sx[l] = r.sy[l] = 0; }      // kök, düzeltilmiş yoldan sürer
                 r.kirQ = []; r.giz = a.giz; r.cik = a.cik ? Object.assign({}, a.cik) : null; r.G = a.G ? Object.assign({}, a.G) : null; r.Jt = kop(a.Jt, function (e) { return e.t0 <= t; }); r.C = kop(a.C, function (e) { return e.t <= t; }); r.C.forEach(function (c) { c.coz = 1; c.ox = c.oy = c.dya = 0; c.ra = c.rb = .3; }); r.A = kop(a.A, function (e) { return e.t0 < t; });
-                ['L', 'R'].forEach(function (f) { r[f] = a[f].filter(function (e) { return !(e.t0 > t && (e.s0 == null || e.s0 > t)); }).map(function (e) { return Object.assign({}, e); }); l = r[f][r[f].length - 1]; if (l) { if (l.t1 > t) l.t1 = 1e9; if (l.c && l.c.t > t) l.c = null; } });
+                ['L', 'R'].forEach(function (f) { r[f] = a[f].filter(function (e) { return !(e.t0 > t && (e.s0 == null || e.s0 > t)); }).map(function (e) { return Object.assign({}, e); }); l = r[f][r[f].length - 1]; if (l) { if (l.t1 > t) l.t1 = 1e9; if (l.c && l.c.t > t) l.c = null; if (l.t0 > t + .02) l.yh = t; } });
                 if (!r.L.length || !r.R.length) { r.L = []; r.R = []; r.son = t; } else { var tl = r.L[r.L.length - 1].t0, tr = r.R[r.R.length - 1].t0; r.son = Math.max(t, tl, tr); r.sir = tl > tr ? 'R' : 'L'; } r.enaz = t + (k > 1 && hyp(r.x[k % N] - r.x[(k - 1) % N], r.y[k % N] - r.y[(k - 1) % N]) > .08 ? .02 : .1);
             }
             sahneKur(tip, o); SH.o.t0 = t; H.sur(60);
@@ -217,7 +218,7 @@
                 var q = k % N, p = (k + N - 1) % N, a = r.fa[q] + aci(d.yaw - r.fa[q]); y = yol(d, D.t, _kp); r.fx[q] = d.X; r.fy[q] = d.Z; r.fa[q] = a; r.fx[p] = d.X - y[3] * DT; r.fy[p] = d.Z - y[4] * DT; r.fa[p] = a;
                 var ey = d.A.filter(function (e) { return e.k !== 'tut' && e.t0 < D.t && e.t1 > D.t; }).map(kay); r.A = r.A.filter(function (e) { return e.t1 <= t || e.t0 > t; });
                 if (ey.length) r.A.push(ey[0]); r.A.sort(function (u, v) { return u.t - v.t; });
-                ['L', 'R'].forEach(function (f) { r[f] = d[f].filter(function (e) { return e.t0 <= D.t || (e.s0 != null && e.s0 < D.t); }).map(kay); var s = r[f][r[f].length - 1]; if (s) { s.t1 = 1e9; s.c = null; } }); if (!r.L.length || !r.R.length) { r.L = []; r.R = []; r.son = t; } else { var tl = r.L[r.L.length - 1].t0, tr = r.R[r.R.length - 1].t0; r.son = Math.max(t, tl, tr); r.sir = tl > tr ? 'R' : 'L'; } r.enaz = t + (hyp(y[3], y[4]) > 2 ? .02 : .1);
+                ['L', 'R'].forEach(function (f) { r[f] = d[f].filter(function (e) { return e.t0 <= D.t || (e.s0 != null && e.s0 < D.t); }).map(kay); var s = r[f][r[f].length - 1]; if (s) { s.t1 = 1e9; s.c = null; if (s.t0 > t + .02) s.yh = t; } }); if (!r.L.length || !r.R.length) { r.L = []; r.R = []; r.son = t; } else { var tl = r.L[r.L.length - 1].t0, tr = r.R[r.R.length - 1].t0; r.son = Math.max(t, tl, tr); r.sir = tl > tr ? 'R' : 'L'; } r.enaz = t + (hyp(y[3], y[4]) > 2 ? .02 : .1);
                 r.C = r.C.filter(function (c) { return c.t > t; }); r.C.forEach(function (c) { if (c.pl) { c.pl = 0; c.f = null; } }); r.Jt = d.Jt.filter(function (e) { return e.t0 < D.t; }).map(kay); r.G = d.G ? Object.assign({}, d.G, { k: k, t1: d.G.t1 < 1e8 ? d.G.t1 - fk : 1e9 }) : ey.length ? null : { k: k, t1: 0 };      // t1: 0 → doğrudan dönüş (ivmesi sınırlı)
             }
         };
@@ -357,15 +358,31 @@
         function bas(r, f, t0, t, o) { var l = r[f], s = l[l.length - 1], p = { t0: t0, t1: 1e9, x: 0, y: 0, a: 0 }; dik(r, f, t, p); if (o) for (var q in o) p[q] = o[q]; l.push(p); if (l.length > 140) l.splice(0, 40); return p; }
         function yerles(r, t) { ['L', 'R'].forEach(function (f) { var l = r[f], s = l[l.length - 1]; if (s && s.t1 > t) s.t1 = t; if (s && s.t0 > t) { s.t0 = t; } bas(r, f, t, t + .02, { sw: 0 }); }); r.son = t; r.sir = 'R'; }
         function salla(r, f, t0, t1, c, ek) {      // f ayağı t0'da kalkar, t1'de basar; c: arada dokunacağı temas
-            var l = r[f], s = l[l.length - 1], yk; t0 = Math.max(t0, s.t0 + .05, r.enaz); while (t0 > s.t0 + .07 && t0 > r.enaz) { yk = yol(r, t0, ya0); if (hyp(yk[0] - s.x, yk[1] - s.y) < .6) break; t0 -= .02; } if (t1 < t0 + .09) t1 = t0 + .09; if (!c) { yk = dik(r, f, t1, {}); t1 = Math.max(t1, t0 + Math.min(.3, hyp(yk.x - s.x, yk.y - s.y) / 13)); } s.t1 = t0;
-            var y = yol(r, (t0 + t1) / 2, ya0), v = hyp(y[3], y[4]), p = bas(r, f, t1, t1 + Math.min(.16, basis(v) * .45), { sw: 1, s0: t0, c: c || null, v: v }); if (ek) for (var q in ek) p[q] = ek[q]; else { y = yol(r, t1, ya0); var dx = p.x - y[0], dy = p.y - y[1], d = hyp(dx, dy); if (d > .42) { p.x = y[0] + dx * .42 / d; p.y = y[1] + dy * .42 / d; } }      // ayak, gövdenin en çok 42 cm önüne basar
+            var l = r[f], s = l[l.length - 1], yk; t0 = Math.max(t0, s.t0 + .05, r.enaz); while (t0 > s.t0 + .07 && t0 > r.enaz) { yk = yol(r, t0, ya0); if (hyp(yk[0] - s.x, yk[1] - s.y) < .6) break; t0 -= .02; } if (t1 < t0 + .09) t1 = t0 + .09; if (!c) { yk = dik(r, f, t1, {}); t1 = Math.max(t1, t0 + Math.min(.3, hyp(yk.x - s.x, yk.y - s.y) / 13)); } var ks = 1e9; for (var qi = 0; qi < r.kirQ.length; qi++) { var kq = r.kirQ[qi] * DT; if (kq > t0 + .02 && kq < ks) ks = kq; } if (t1 > ks - .01) t1 = Math.max(t0 + .02, ks - .01);      // adım yol kesmesini (yeni diziliş) aşamaz: ayak öbür yarıdaki yere uçmasın
+            s.t1 = t0;
+            var y = yol(r, (t0 + t1) / 2, ya0), v = hyp(y[3], y[4]), p = bas(r, f, t1, Math.min(t1 + Math.min(.16, basis(v) * .45), Math.max(t1, ks - .005)), { sw: 1, s0: t0, c: c || null, v: v }); if (ek) for (var q in ek) p[q] = ek[q]; else { y = yol(r, t1, ya0); var dx = p.x - y[0], dy = p.y - y[1], d = hyp(dx, dy); if (d > .42) { p.x = y[0] + dx * .42 / d; p.y = y[1] + dy * .42 / d; } }      // ayak, gövdenin en çok 42 cm önüne basar
             if (c) { c.pl = 1; c.f = f; } return p;
         }
+        /* görüntü geriye atladı (tekrar): gösterilen bölüm canlıda atlanmış olabilir, o bölümün kök yolu ve adımları yoktur; hepsi buradan baştan kurulur */
+        function geriSar(t, k) {
+            for (var i = 0; i < 22; i++) { var r = P[i], j, c; r.fin = Math.max(-1, k - 60, H.n - N + 10); r.ilk = r.fin + 1; r.tah = -9; r.G = null; r.L = []; r.R = []; r.son = 0; r.enaz = 0; r.kirP = null; for (j = r.C.length - 1; j >= 0; j--) { c = r.C[j]; if (c.t < t - 1) break; if (c.tur !== 'el') { c.pl = 0; c.zp = 0; c.f = null; } } }
+        }
+        /* sahneden dönüşte havadaki ayak: basacağı yer sahnenin yoluna göre planlanmıştı; oyunun yoluna göre, salınım sürerken (en çok 14 m/sn) kaydırılır */
+        function yenHedef(r, f) {
+            var s = null, t = H.t, d, e, m; for (var j = r[f].length - 1; j >= 0 && j > r[f].length - 5; j--) if (r[f][j].yh != null) { s = r[f][j]; break; } if (!s) return;      // sonraki adımlar çoktan planlanmış olabilir
+            if (t >= s.t0 || t < s.yh - .1) { s.yh = null; return; } if (t <= s.yh) return;      // dalın başı adıma yuvarlanır: görüntü anı bir iki yüzde birlik geride olabilir
+           
+            var o = dik(r, f, s.t0 + .04, {}); d = hyp(o.x - s.x, o.y - s.y); m = Math.max(0, t - s.yh) * 14; s.yh = t; if (d < 1e-3) return; e = Math.min(1, m / d); s.x += (o.x - s.x) * e; s.y += (o.y - s.y) * e; s.a += aci(o.a - s.a) * e;
+        }
+        function geriAl(r, t) { ['L', 'R'].forEach(function (f) { var l = r[f]; while (l.length > 1 && l[l.length - 1].t0 >= t) { var c = l.pop().c; if (c) c.pl = 0; } l[l.length - 1].t1 = 1e9; }); r.son = Math.min(r.son, t - .001); r.sir = 'R'; }
         function adimla(r, hedef) {      // hedef anına dek basışları planla
             var koru = 0, i, c;
+            r.L.length && yenHedef(r, 'L'); r.R.length && yenHedef(r, 'R');
             if (!r.L.length) yerles(r, Math.max(0, hedef - .4)); else if (hedef - r.son > 6) yerles(r, hedef - 1);
-            while (r.son < hedef && koru++ < 200) {
-                var t = r.son; kirik(r, Math.floor(t / DT)); if (r.kb < 1e8 && (r.kb + 1) * DT <= t + .3) { yerles(r, (r.kb + 1) * DT); r.kirQ = r.kirQ.filter(function (q) { return q > r.kb + 1 || q * DT > t - 12; }); r.son = (r.kb + 1) * DT + .01; continue; }
+            for (i = 0; i < r.kirQ.length; i++) { var kt = r.kirQ[i] * DT; if (r.son > kt + .011 && r.son < kt + 1.2 && hedef > kt && r.kirP !== r.kirQ[i] && r.L[r.L.length - 1].t0 !== kt) { r.kirP = r.kirQ[i]; geriAl(r, kt); } }      // yol kesmesi planın içinde kaldı: sonrası yeni yola göre planlanır
+            var kg = 0, kisit = function () { if (kg && r.son > kg * DT - .005) r.son = kg * DT - .005; return r.son < hedef; };      // adım kesmede bitirildiyse plan da oradan sürer
+            while (kisit() && koru++ < 200) {
+                var t = r.son; kirik(r, Math.floor(t / DT)); var kk = r.kb + 1; if (kk < 1e8 && kk * DT <= t + .3) { if (kk * DT - t > .1) { var yk9 = yol(r, t, ya0); if (hyp(yk9[3], yk9[4]) > 1) salla(r, r.sir, t - .1, kk * DT - .01, null); } yerles(r, kk * DT); kg = 0; r.kirQ = r.kirQ.filter(function (q) { return q > kk || q * DT > t - 40; }); r.son = kk * DT + .01; continue; } kg = kk < 1e8 ? kk : 0;      // kk: yerles → yol, r.kb'yi değiştirir (v215: okunan sınır 1e9 olunca planlama duruyor, bacaklar eski yerinde kalıyordu)
                 var y = yol(r, t + .14, ya0), v = hyp(y[3], y[4]), v5, dn = y[2]; y = yol(r, t + .42, ya0); v5 = hyp(y[3], y[4]); dn = Math.abs(y[2] - dn) / .28; if (v5 > v) v = v5 > 1 ? ara(v, v5, .8) : ara(v, v5, .4); var I = 1 / kadans(v); c = null; if (dn > 1.2) I = Math.min(I, Math.max(.2, 1.15 / dn));      // yerinde dönerken adımlar sıklaşır (basan ayak gövdeyle dönmez)
                 for (i = 0; i < r.C.length; i++) if (!r.C[i].pl && r.C[i].t > t - .02 && r.C[i].tur !== 'tac' && r.C[i].tur !== 'elat' && r.C[i].tur !== 'gogus') { c = r.C[i]; break; } else if (!r.C[i].pl && r.C[i].t <= t - .02) r.C[i].pl = 2;
                 if (c && c.t > t + 1.1) c = null;
@@ -378,9 +395,10 @@
                     } else {
                         var on = c.tur === 'vur' ? (c.sut || c.uz ? .17 : .13) : .1, ts = c.t - on, R = ts - t, m = Math.max(0, Math.round(R / I));      // destek ayağının basacağı an
                         var F = c.ayak; if (!F) { F = (m % 2 === 0) ? r.sir : (r.sir === 'R' ? 'L' : 'R'); if (Math.abs(c.s) > .2 && c.tur !== 'surme') F = c.s > 0 ? 'R' : 'L'; }      // m adım sonra vuracak ayak: m çiftse sıradaki
-                        var des = F === 'R' ? 'L' : 'R'; if (((m % 2 === 0) ? r.sir : (r.sir === 'R' ? 'L' : 'R')) !== F) { if (m > 0 && R / (m + 1) < .19) m--; else if (R / (m + 1) >= .19) m++; else { if (c.tur === 'vur' && R > .1) m = 1; else F = r.sir; } }
+                        var des = F === 'R' ? 'L' : 'R'; if (((m % 2 === 0) ? r.sir : (r.sir === 'R' ? 'L' : 'R')) !== F) { var eb = v > 3 ? .125 : .19; if (m > 0 && R / (m + 1) < eb) m--; else if (R / (m + 1) >= eb) m++; else { if (c.tur === 'vur' && R > .1) m = 1; else F = r.sir; } }
                         if (m <= 0 || R <= .1) {      // destek hazır: vuruş salınımı
-                            F = m <= 0 && c.ayak && R > -.1 && c.ayak !== r.sir ? c.ayak : r.sir; var on2 = c.tur === 'vur' ? (c.sut || c.uz ? .34 : .26) : .2, art = c.tur === 'vur' ? (c.sut || c.uz ? .34 : .25) : c.tur === 'surme' ? kis(I * .42, .09, .16) : .16;
+                            F = m <= 0 && c.ayak && R > -.1 && c.ayak !== r.sir ? c.ayak : r.sir; if (F !== r.sir) { var sd = r[r.sir][r[r.sir].length - 1], yd = yol(r, c.t, ya0); if (hyp(sd.x - yd[0], sd.y - yd[1]) > .7) F = r.sir; }      // destek olacak ayak çok geride kaldıysa o ayakla vurur (iki ayak birden havada kalmaz)
+                            var on2 = c.tur === 'vur' ? (c.sut || c.uz ? .34 : .26) : .2, art = c.tur === 'vur' ? (c.sut || c.uz ? ara(.34, .22, kis((v - 2.5) / 3.5, 0, 1)) : ara(.25, .2, kis((v - 2.5) / 3.5, 0, 1))) : c.tur === 'surme' ? kis(I * .42, .09, .16) : .16;
                             var pr = r[F][r[F].length - 1], kal = Math.max(pr.t0 + .04, c.t - on2); salla(r, F, Math.min(kal, c.t - .07), c.t + art, c); r.son = c.t + art; r.sir = F === 'R' ? 'L' : 'R'; continue;
                         }
                         I = kis(R / m, .15, .62);
@@ -418,9 +436,10 @@
                 var fh = zc < .7 ? .42 : .34, ox = fx * (f - kis(f, .25, fh)) + rx * s, oy = fy * (f - kis(f, .25, fh)) + ry * s, ol = hyp(ox, oy), us = 2.3; if (ol > us) { ox *= us / ol; oy *= us / ol; ol = us; }
                 r.C.push({ tur: 'el', t: t, x: x, y: y, z: z, ux: fx, uy: fy, v: 0, coz: 1, pl: 1, ox: ox, oy: oy, ol: ol, dya: aci(ya - b[2]), ra: kis(ol / 1.9, .3, .74), rb: kis(ol / 1.6, .7, 1.1), rd: .5, bx: x, by: y, bz: z, o: 9, ya: ya, s: 0, hiz: 0 }); r.C.sort(function (a, b) { return a.t - b.t; });
             } else {      // uçuş: gövde eğimi, topa erişecek kalça yeri
-                e.k = 'uc'; var th = kis(Math.acos(kis((zc - .62) / 1.17, -.12, .85)), .55, 1.62); e.th = th; var hd = 1.17 * Math.sin(th) * r.hs, hz = Math.max(.24, zc - 1.17 * Math.cos(th) * r.hs); e.hz = hz;
-                var git = kis(d - hd, .1, 2.3), il = kis(f, -.5, 1.4); e.ts = kis(.3 + .11 * d + .1 * Math.max(0, il), .32, .6); e.t0 = t - e.ts; b = tabanT(r, e.t0); e.px = b[0]; e.py = b[1]; e.hx = px + rx * e.s * git + fx * il; e.hy = py + ry * e.s * git + fy * il;
-                e.ti = t + kis(Math.sqrt(2 * Math.max(.02, hz - .2) / 9.81), .1, .34); e.lx = e.hx + rx * e.s * .35; e.ly = e.hy + ry * e.s * .35; kalkis(e, e.ti + (e.el ? .55 : .4));
+                /* [v215] yana giden topta gövde yatay uçar (kalça topun yüksekliğine yakın), üstüne gelen yüksek topta dik sıçrar. Kalça en çok 1,42 m yükselir: daha yükseğe yetişemez, top ellerin üstünden geçer. */
+                e.k = 'uc'; var hzT = kis(.6 + .36 * Math.min(d, 2), .62, 1.25), th = Math.acos(kis((zc - hzT) / 1.17, -.06, .985)); if (zc < .75) th = Math.max(th, 1.45); e.th = th; var hd = 1.17 * Math.sin(th) * r.hs, hz = kis(zc - 1.17 * Math.cos(th) * r.hs, .24, 1.42); e.hz = hz;
+                var git = kis(d - hd, .1, 2.3), il = kis(f, -.5, 1.4); e.ts = kis(.34 + .11 * d + .1 * Math.max(0, il), .38, .66); e.t0 = t - e.ts; b = tabanT(r, e.t0); e.px = b[0]; e.py = b[1]; e.hx = px + rx * e.s * git + fx * il; e.hy = py + ry * e.s * git + fy * il;
+                e.ti = t + kis(Math.sqrt(2 * Math.max(.02, hz - .2) / 9.81), .1, .48); var ks = d < .6 && zc > 1.2 ? .08 : .3 + .18 * git; e.lx = e.hx + rx * e.s * ks; e.ly = e.hy + ry * e.s * ks; e.dik = th < .45 && hz > .8 ? 1 : 0; kalkis(e, e.ti + (e.dik ? .05 : e.el ? .55 : e.kac ? 1.15 : .4));
             }
             if (eylem(r, e) && c.tut) elAl(r, t, [x, y, z], c); else if (c.tut) elAl(r, c.t, [c.x, c.y, c.z], c);
         }
@@ -567,8 +586,10 @@
             var s = e.s, hx, hz, hyk, w = yum((t - e.t0) / (e.k === 'dus' ? .22 : .2)), u, yr = yum((t - (e.t + (e.ti - e.t) * .3)) / Math.max(.08, (e.ti - e.t) * .7)); p.fill(0);
             yer(e, t); hx = _yr[0]; hz = _yr[1]; u = _yr[2];
             if (e.k === 'uc') {
-                var kalk = yum((t - e.t0) / (e.t - e.t0)), th = e.th * ara(.12, 1, Math.pow(kalk, 1.3)); th = ara(th, 1.5, yr); hyk = t < e.t ? ara(.8, e.hz, u) + .18 * u * (1 - u) : ara(e.hz, .17, Math.min(1, Math.pow(kis((t - e.t) / (e.ti - e.t), 0, 1), 1.8)));
-                p[2] = s * th; p[5] = -s * .16 * kalk; var lo = s > 0 ? 21 : 30, hi = s > 0 ? 30 : 21; p[lo] = ara(-.2, .12, kalk); p[lo + 3] = ara(.9, .25, kalk); p[hi] = ara(-.5, -.75, kalk); p[hi + 3] = ara(.7, 1.15, kalk); p[hi + 2] = -s * .2 * kalk; p[lo + 6] = .5; p[hi + 6] = .4; p[9] = p[15] = -2.6; p[12] = p[18] = -.35; p[7] = 0; p[8] = s * .25;
+                var kalk = yum((t - e.t0) / (e.t - e.t0)), th = e.th * ara(.12, 1, Math.pow(kalk, 1.3)), ia = kis((t - e.t0) / (e.t - e.t0), 0, 1), cm = .36, alc = e.dik ? .8 : .17; if (!e.dik) th = ara(th, 1.5, yr);
+                hyk = ia < cm ? ara(.86, .64, yum(ia / cm)) : t < e.t ? ara(.64, e.hz, 1 - Math.pow(1 - (ia - cm) / (1 - cm), 1.7)) : ara(e.hz, alc, Math.min(1, Math.pow(kis((t - e.t) / (e.ti - e.t), 0, 1), 1.8)));      // çök, it, uç, düş
+                var itis = ia < cm ? yum(ia / cm) * .9 : Math.max(0, .9 - (ia - cm) * 3.2);
+                p[2] = s * th; p[5] = -s * .16 * kalk; var lo = s > 0 ? 21 : 30, hi = s > 0 ? 30 : 21; p[lo] = ara(-.2, .12, kalk); p[lo + 3] = ara(.9, .25, kalk); p[hi] = ara(-.5, -.75, kalk); p[hi + 3] = ara(.7, 1.15, kalk); p[hi + 2] = -s * .2 * kalk; p[lo + 6] = .5; p[hi + 6] = .4; if (e.dik) { p[lo] = p[hi] = ara(-.3, -.12, kalk); p[lo + 3] = p[hi + 3] = ara(.8, .35, kalk); if (t > e.t) { p[lo] = p[hi] = ara(-.12, -.4, yr); p[lo + 3] = p[hi + 3] = ara(.35, .8, yr); } } if (itis > 0) { p[lo] = ara(p[lo], -.75, itis); p[lo + 3] = ara(p[lo + 3], 1.35, itis); p[hi] = ara(p[hi], -.35, itis); p[hi + 3] = ara(p[hi + 3], .9, itis); } p[9] = p[15] = -2.6; p[12] = p[18] = -.35; p[7] = 0; p[8] = s * .25;
             } else if (e.k === 'kay') {
                 hyk = t < e.t ? ara(.82, .2, yum(u * 1.15)) : .17; var kq = yum((t - e.t0) / .3); p[0] = -.95 * kq; p[3] = .35 * kq; p[2] = .12; p[21] = ara(-.3, -.66, kq); p[24] = ara(.5, .12, kq); p[27] = .5; p[30] = ara(-.2, -.35, kq); p[33] = ara(.6, 1.85, kq); p[32] = .5 * kq; p[9] = .7 * kq; p[11] = -.8 * kq; p[12] = -.3; p[15] = -.5; p[17] = .9 * kq; p[18] = -.5; p[6] = .35;
             } else {
@@ -587,7 +608,7 @@
         }
         /* T anı: bütün oyuncular ve top */
         H.an = function (t) {
-            var i, r, k, h = null, w, n = H.n - 1; if (n < 3) { H.top.ok = 0; return false; } t = kis(t, Math.max(0, (H.n - N + 40) * DT), n * DT); k = Math.min(n, Math.round(t / DT)); H.t = t;
+            var i, r, k, h = null, w, n = H.n - 1; if (n < 3) { H.top.ok = 0; return false; } t = kis(t, Math.max(0, (H.n - N + 40) * DT), n * DT); k = Math.min(n, Math.round(t / DT)); if (t < H.t - .5) geriSar(t, k); H.t = t;
             var B = topT(t, 0); _bk[0] = B[0]; _bk[1] = B[1]; _bk[2] = B[2]; H.top.elde = -1;
             for (i = T.length - 1; i >= 0; i--) if (T[i].t0 <= t && t < T[i].t1) { h = T[i]; break; } else if (T[i].t1 < t - 1) break;
             var tc = null, tr = null, od = null; for (i = O.length - 1; i >= 0; i--) if (O[i].t0 <= t && t < O[i].t1 + .01) { od = O[i]; break; }

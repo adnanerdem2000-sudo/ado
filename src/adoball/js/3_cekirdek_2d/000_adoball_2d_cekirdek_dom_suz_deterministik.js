@@ -423,7 +423,7 @@
         var INT_REACT = PRM.INT_REACT, INT_SPEED = PRM.INT_SPEED, INT_SLACK = PRM.INT_SLACK, REC_R = PRM.REC_R, LONG_PEN = PRM.LONG_PEN, LANE_PEN = PRM.LANE_PEN, PASS_ARR = PRM.PASS_ARR,
             SAVE_A = PRM.SAVE_A, SAVE_XG = PRM.SAVE_XG, BLOCK_R = PRM.BLOCK_R, JD_MOVE = PRM.JD_MOVE, JD_HOLD = PRM.JD_HOLD, COVER_D = PRM.COVER_D, MARK_R = PRM.MARK_R, MARK_GS = PRM.MARK_GS, MARK_W = PRM.MARK_W,
             SHOT_SD = PRM.SHOT_SD, SHOT_BASE = PRM.SHOT_BASE, SHOT_RANGE = PRM.SHOT_RANGE, DRIB_SF = PRM.DRIB_SF, JOCKEY = PRM.JOCKEY, ENGAGE = PRM.ENGAGE,
-            PV_BASE = PRM.PV_BASE, PV_AMP = PRM.PV_AMP, PV_LEN = PRM.PV_LEN, LOSS_W = PRM.LOSS_W, TURN_C = PRM.TURN_C, SHOT_LOSS = PRM.SHOT_LOSS, PP_BASE = PRM.PP_BASE, PP_LANE = PRM.PP_LANE, PP_C0 = PRM.PP_C0, PP_F0 = PRM.PP_F0, PP_A3 = PRM.PP_A3, PP_HH = PRM.PP_HH, SHOT_W = PRM.SHOT_W, SHOT_MIN = PRM.SHOT_MIN, SPILL = PRM.SPILL, DRIB_EV = PRM.DRIB_EV, DRIB_COST = PRM.DRIB_COST, OFFS_MISS = PRM.OFFS_MISS, THINK_A = PRM.THINK_A, THINK_B = PRM.THINK_B, TEMPO_A = PRM.TEMPO_A, TEMPO_B = PRM.TEMPO_B, HOLD_MAX = PRM.HOLD_MAX, BLOCK_P = PRM.BLOCK_P, PP_CROSS = PRM.PP_CROSS, PP_RUN = PRM.PP_RUN, GK_LONG = PRM.GK_LONG, PRESS_HI_D = PRM.PRESS_HI_D, PRESS_MID_D = PRM.PRESS_MID_D, PROG_W = PRM.PROG_W, DEAD_K = PRM.DEAD_K, DEAD_T = PRM.DEAD_T, DEAD_G = PRM.DEAD_G, DEAD_C = PRM.DEAD_C, DEAD_F = PRM.DEAD_F, DEAD_GOAL = PRM.DEAD_GOAL, PASS_MISS = PRM.PASS_MISS, IDLE_SF = PRM.IDLE_SF, CLEAR_HEAD = PRM.CLEAR_HEAD, CLEAR_BEHIND = PRM.CLEAR_BEHIND, TACKLE_CD = PRM.TACKLE_CD, FOUL_K = PRM.FOUL_K, RUN_RATE = PRM.RUN_RATE, RUN_T = PRM.RUN_T, RUN_CD = PRM.RUN_CD, CARRY_STOP = PRM.CARRY_STOP, SUP_N = PRM.SUP_N, SUP_OPEN = PRM.SUP_OPEN, SUP_LANE = PRM.SUP_LANE, SUP_REACH = PRM.SUP_REACH, SUP_SHAPE = PRM.SUP_SHAPE, SUP_PROG = PRM.SUP_PROG, SUP_EVERY = PRM.SUP_EVERY, MARK_FAR = PRM.MARK_FAR, MARK_ZONE = PRM.MARK_ZONE, TAKEON_R = PRM.TAKEON_R, TAKEON_P = PRM.TAKEON_P, TAKEON_STUN = PRM.TAKEON_STUN, PRESS_REACH = PRM.PRESS_REACH,
+            PV_BASE = PRM.PV_BASE, PV_AMP = PRM.PV_AMP, PV_LEN = PRM.PV_LEN, LOSS_W = PRM.LOSS_W, TURN_C = PRM.TURN_C, SHOT_LOSS = PRM.SHOT_LOSS, PP_BASE = PRM.PP_BASE, PP_LANE = PRM.PP_LANE, PP_C0 = PRM.PP_C0, PP_F0 = PRM.PP_F0, PP_A3 = PRM.PP_A3, PP_HH = PRM.PP_HH, SHOT_W = PRM.SHOT_W, SHOT_MIN = PRM.SHOT_MIN, SPILL = PRM.SPILL, DRIB_EV = PRM.DRIB_EV, DRIB_COST = PRM.DRIB_COST, OFFS_MISS = PRM.OFFS_MISS, THINK_A = PRM.THINK_A, THINK_B = PRM.THINK_B, TEMPO_A = PRM.TEMPO_A, TEMPO_B = PRM.TEMPO_B, HOLD_MAX = PRM.HOLD_MAX, BLOCK_P = PRM.BLOCK_P, PP_CROSS = PRM.PP_CROSS, PP_RUN = PRM.PP_RUN, GK_LONG = PRM.GK_LONG, PRESS_HI_D = PRM.PRESS_HI_D, PRESS_MID_D = PRM.PRESS_MID_D, PROG_W = PRM.PROG_W * (opts.params && opts.params.YZ === 0 ? 1 : 3.3), DEAD_K = PRM.DEAD_K, DEAD_T = PRM.DEAD_T, DEAD_G = PRM.DEAD_G, DEAD_C = PRM.DEAD_C, DEAD_F = PRM.DEAD_F, DEAD_GOAL = PRM.DEAD_GOAL, PASS_MISS = PRM.PASS_MISS, IDLE_SF = PRM.IDLE_SF, CLEAR_HEAD = PRM.CLEAR_HEAD, CLEAR_BEHIND = PRM.CLEAR_BEHIND, TACKLE_CD = PRM.TACKLE_CD, FOUL_K = PRM.FOUL_K, RUN_RATE = PRM.RUN_RATE, RUN_T = PRM.RUN_T, RUN_CD = PRM.RUN_CD, CARRY_STOP = PRM.CARRY_STOP, SUP_N = PRM.SUP_N, SUP_OPEN = PRM.SUP_OPEN, SUP_LANE = PRM.SUP_LANE, SUP_REACH = PRM.SUP_REACH, SUP_SHAPE = PRM.SUP_SHAPE, SUP_PROG = PRM.SUP_PROG, SUP_EVERY = PRM.SUP_EVERY, MARK_FAR = PRM.MARK_FAR, MARK_ZONE = PRM.MARK_ZONE, TAKEON_R = PRM.TAKEON_R, TAKEON_P = PRM.TAKEON_P, TAKEON_STUN = PRM.TAKEON_STUN, PRESS_REACH = PRM.PRESS_REACH,
             BR_ON = PRM.BR_ON, BR_DRIB = PRM.BR_DRIB, BR_SHOOT = PRM.BR_SHOOT, BR_SMIN = PRM.BR_SMIN, BR_PROG = PRM.BR_PROG, BR_RISK = PRM.BR_RISK, BR_LONG = PRM.BR_LONG, BR_URG = PRM.BR_URG, BR_OVL = PRM.BR_OVL, BR_RUNP = PRM.BR_RUNP, BR_MARKQ = PRM.BR_MARKQ, BR_GS = PRM.BR_GS, BR_SEE = PRM.BR_SEE, FIN_ON = !!PRM.FIN_ON, FIN_AIM = PRM.FIN_AIM, FIN_CL = PRM.FIN_CL, FIN_EARLY = PRM.FIN_EARLY, FIN_GK1 = PRM.FIN_GK1, OB_ON = !!PRM.OB_ON, OB_CHK = PRM.OB_CHK, OB_DIAG = PRM.OB_DIAG, OB_3M = PRM.OB_3M, OB_UND = PRM.OB_UND, OB_LATE = PRM.OB_LATE, OB_TRIG = PRM.OB_TRIG, OB_TRP = PRM.OB_TRP, OB_NEAR = PRM.OB_NEAR,
             DEC_ON = PRM.DEC_ON, DEC_G = PRM.DEC_G, DEC_MISS = PRM.DEC_MISS, DEC_ACT = PRM.DEC_ACT, KY_ON = !!PRM.KY_ON, KY_EPV = PRM.KY_EPV || 0, KY_EPS = PRM.KY_EPS || 1, KY_SW = PRM.KY_SW, KY_MIN = PRM.KY_MIN, KY_LON = PRM.KY_LON;
         var TAC_ON = !!PRM.TAC, MT_LOSS = PRM.MT_LOSS, MT_PROG = PRM.MT_PROG, MT_SHOT = PRM.MT_SHOT, MT_SMIN = PRM.MT_SMIN, MT_DRIB = PRM.MT_DRIB, MT_PUSH = PRM.MT_PUSH, MT_D = PRM.MT_D, MT_RUN = PRM.MT_RUN, MT_XG = PRM.MT_XG, PR_XG = PRM.PR_XG, WD_XG = PRM.WD_XG,
@@ -478,6 +478,7 @@
         var RB = mulberry(((opts.seed || 1) ^ 0x5be0cd19) >>> 0);      // [av2] Faz B bayraklarının rastgelelik akışı (yalnız bayrak açıkken tüketilir)
         var RA = mulberry(((opts.seed || 1) ^ 0x3c6ef372) >>> 0);
         function gaussA() { return (RA() + RA() + RA() + RA() - 2) * 1.732; }
+        var YZ = !opts.params || opts.params.YZ !== 0;      // [v215] pas, uzaklaştırma ve kaleci kararları (0 = v214)
         function avp(k, d) { return opts.params && opts.params[k] != null ? +opts.params[k] : d; }      // [av] ince ayar anahtarı (laboratuvar; DEFAULTS dışında)
         // [v209] AV_RCH: temas ancak gerçek top erişimdeyken sayılır (0 = eski: sanal top, süre dolunca uzaktan vuruş, 1,8 m'den kafa). RC_V vuruş, RC_K ilk kontrol, RC_H kafa (gövde merkezinden m)
         var RCH = avp('AV_RCH', 1) > 0, RC_V = avp('AV_RCV', 1.05), RC_K = avp('AV_RCK', 1), RC_H = avp('AV_RCHD', 1.1), RC_G = avp('AV_RCG', 2.1);
@@ -771,7 +772,8 @@
             var pkE = AICAL && CURVE ? Math.exp(-AC_PK * (p.a.pas - 80) / 10) : 0;      // [aical] pas becerisinin elit eğrisi (80 = eski ortalama)
             var ang = Math.atan2(ty - p.y, tx - p.x) + gauss() * (.014 + (pkE ? .017 * pkE : (100 - p.a.pas) / 100 * .085) + (AV_PASS ? (pd < 3 ? avp('AV_PPE', AV_CAL ? .24 : .08) * (3 - pd) / 3 : 0) + avp('AV_PANG', .012) : (pd < 2 ? .03 : 0)) + d * .0007 + TP_ERR * tacOf(p.team).tempo) * fk;      // [av] AV_PASS: baskı altında sapma (StatsBomb baskı altında %70, baskısız %81)
             var mish = R() < clamp((PASS_MISS + (pkE ? .016 * pkE : (100 - p.a.pas) / 100 * .08) + (AV_PASS ? (pd < 3 ? avp('AV_PPM', AV_CAL ? .18 : .08) * (3 - pd) / 3 : 0) : (pd < 2 ? .03 : 0)) + (d > 30 ? .03 : 0) + TP_MISS * tacOf(p.team).tempo) * fk, 0, .3);
-            if (mish) { var mda = (R() < .5 ? -1 : 1) * (.3 + .55 * R()); if (AV_OUT && Math.min(ty, PH - ty) < 8 && RA() < avp('AV_MSO', .9)) { var e1 = Math.abs(p.y + Math.sin(ang + mda) * d - CY), e2 = Math.abs(p.y + Math.sin(ang - mda) * d - CY); if (e2 > e1) mda = -mda; } ang += mda; }     // kötü vuruş: yön şaşar · [av] AV_OUT: kenardaki alıcıya kaçan pas çoğunlukla çizgi dışına
+            if (mish) { var mda = (R() < .5 ? -1 : 1) * (YZ ? avp('YZ_M0', .09) + avp('YZ_M1', .15) * R() + (pd < 3 ? avp('YZ_M2', .3) * (3 - pd) / 3 * R() : 0) : .3 + .55 * R());      // [v215] YZ: kötü vuruş alıcının birkaç metre yanına gider, rastgele bir yöne değil (sertçe şaşan pas yalnız baskı altında)
+                if (AV_OUT && Math.min(ty, PH - ty) < 8 && RA() < avp('AV_MSO', .9)) { var e1 = Math.abs(p.y + Math.sin(ang + mda) * d - CY), e2 = Math.abs(p.y + Math.sin(ang - mda) * d - CY); if (e2 > e1) mda = -mda; } ang += mda; }     // kötü vuruş: yön şaşar · [av] AV_OUT: kenardaki alıcıya kaçan pas çoğunlukla çizgi dışına
             var dd = hyp(tx - p.x, ty - p.y);
             var prog = (q.x - p.x) * S.teams[p.team].dir;
             if (high) {
@@ -787,7 +789,8 @@
                 }
                 kick(p, (lx - p.x) / tf, (ly - p.y) / tf, { high: { tLand: S.t + tf, t0: S.t, x: lx, y: ly, h: Math.min(9, 1.5 + dd / 7) }, sps: cuS });
             } else {
-                var v0 = rollSpeed(dd, clamp(PASS_ARR + .12 * dd, PASS_ARR, PASS_ARR + 3) * (1 + TP_PSPD * tacOf(p.team).tempo));
+                var yum = YZ && kindTag !== 'THROW' && !(info && info.run) ? avp('YZ_YUM', 2.6) * clamp((22 - dd) / 12, 0, 1) * clamp((info && info.free != null ? info.free - 2 : 2) / 4, 0, 1) * clamp((info && info.pay != null ? info.pay : 1) / 2, 0, 1) : 0;      // [v215] boştaki yakın arkadaşa yumuşak pas (8 m'lik pas 12 m/sn ile varıyordu)
+                var v0 = rollSpeed(dd, (clamp(PASS_ARR + .12 * dd, PASS_ARR, PASS_ARR + 3) - yum) * (1 + TP_PSPD * tacOf(p.team).tempo));
                 kick(p, Math.cos(ang) * v0, Math.sin(ang) * v0);
             }
             var setPc = kindTag === 'THROW' || kindTag === 'GOALKICK' || kindTag === 'CORNER' || kindTag === 'KICKOFF';      // duran toptan gelen pasta ofsayt yok
@@ -989,6 +992,18 @@
         }
         // pas başarı inancı (fit2.js ile simülasyon sonuçlarına oturtuldu): koridor boşluğu doygun üstel, alıcı baskısı, uzaklık, yüksek top, pas özelliği
         // [av] AV_PASS: uzunluk cezası AV_PL0 m'den sonra e^(−AV_PL1·Δd) (StatsBomb: 30–45 m %61, 45 m+ %37), havadan AV_PHH, pasçı baskı altındaysa (en yakın rakip < 3 m) ×(.86 + .045·uzaklık)
+        // [v215] YZ: yerden pasın yolunu hangi rakip keser. Yol boyunca her noktada topun varış anı ile rakibin (o anki hızıyla, tepki süresinden sonra) erişimi karşılaştırılır;
+        //   dönen değer en dar noktadaki pay (m): < 0 rakip topa yetişir. Görüş (vis) düşükse rakibin koşusu daha az hesaba katılır.
+        function yolPay(p, lx, ly, d) {
+            var ux = (lx - p.x) / d, uy = (ly - p.y) / d, vb = clamp(7.5 + .22 * d, 8, 15), m = 9, gor = clamp(.55 + (p.a.vis - 50) * .012, .4, 1), j, k, n = Math.max(3, Math.min(8, Math.round(d / 3)));
+            for (j = 0; j < 22; j++) {
+                var o = S.players[j]; if (o.team === p.team || o.off || o.stunT > S.t) continue;
+                var ox = o.x - p.x, oy = o.y - p.y, al = ox * ux + oy * uy; if (al < -3 || al > d + 8 || Math.abs(ox * uy - oy * ux) > 9) continue;
+                for (k = 0; k < n; k++) { var s = k === 0 ? Math.min(1.6, d * .3) : d * .88 * (k + .5) / n, t = s / vb + .05, tr = Math.min(t, .3), e = hyp(ox + o.vx * tr * gor - ux * s, oy + o.vy * tr * gor - uy * s) - .75 - 5.2 * gor * Math.max(0, t - .38); if (e < m) m = e; }
+            }
+            return m;
+        }
+        function yolK(m) { return m >= 1 ? 1 : m <= -1 ? avp('YZ_Y0', .3) : avp('YZ_Y0', .3) + (1 - avp('YZ_Y0', .3)) * (m + 1) / 2; }
         function passProb(p, lane, free, d, high, pdP) {
             var s1 = 1 - Math.exp(-lane / PP_LANE), s2 = PP_C0 + (1 - PP_C0) * (1 - Math.exp(-Math.pow(free / PP_F0, .87)));
             var pr = .995 * s1 * s2 * (AV_PASS ? Math.exp(-PRM.AV_PL1 * Math.max(0, d - PRM.AV_PL0)) : Math.exp(-PP_A3 * Math.max(0, d - 20))) * (high ? PP_HH : 1) * (1 + .003 * (p.a.pas - 70)) * PP_BASE;
@@ -1052,6 +1067,7 @@
                     else pr *= PP_CROSS;
                     pr *= 1 + WD_CROSS * (AV_TLF ? avp('AV_TLW', .5) : 1) * tacOf(p.team).width;
                 }
+                var pay = 9; if (YZ && !high) { pay = yolPay(p, lx, ly, d); pr *= yolK(pay); }      // [v215] yolu kesilecek pas seçilmez
                 if (q.run && q.run.until > S.t) pr *= PP_RUN * clamp(1 + .015 * (q.a.pac - 70), .75, 1.35);      // [v131] hızlı koşucuya ara pas daha cazip
                 var off = AICAL ? offSeen(q, p) : isOffside(q, p.x);      // [aical] gecikmeli algı
                 if (off && (noNoise || R() > OFFS_MISS * (1.5 - p.a.vis / 100))) pr = .03;     // paslaşmaz (nadiren yanlış görür → ofsayt kararı)
@@ -1063,7 +1079,7 @@
                 if (AV_AIR && !cross && pr > .5 && Math.abs(ly - CY) >= 14 && Math.abs(gx - lx) <= 34 && Math.abs(gx - lx) >= 4) ev += avp('AV_WV', .04) * pr;      // [av2] AV_AIR: son 34 m'de kanattaki arkadaşa pas (orta öncesi; gerçekte atakların ~%40'ı kanattan)      // [av] ortanın değeri: dönen top / korner / kafa şansı (gerçekte takım başına ~12 orta, %28 tamamlanır)
                 var s = ev * 100;
                 if (wantProg && prog < wantProg) s -= 4;
-                list.push({ q: q, s: s, ev: ev, pr: pr, vq: vq, d: d, prog: prog, lane: lane, free: free, high: high, cross: cross, run: !!(q.run && q.run.until > S.t) });
+                list.push({ q: q, s: s, ev: ev, pr: pr, vq: vq, d: d, prog: prog, lane: lane, free: free, high: high, cross: cross, pay: pay, run: !!(q.run && q.run.until > S.t) });
             }
             return list;
         }
@@ -1090,10 +1106,12 @@
             var b = sh || lg; if (!b) return null;
             var r = {}; for (var k in b.o) r[k] = b.o[k]; r.lng = !sh; r.cross = false; r.gkd = sh ? (b.o.d <= 14 ? 'yuvarla' : 'el') : 'vole'; return r;
         }
+        // [v215] YZ: savunmacı topu kendi kale çizgisinden dışarı ancak başka çaresi yokken atar: kaleye çok yakın, kalesine doğru koşuyor ve rakip sırtında
+        function geriMecbur(p) { var dir = S.teams[p.team].dir, no = nearestOpp(p); return no.d < 1.9 && p.vx * dir < -2 && Math.abs(p.x - ownGoalX(p.team)) < 9 && (no.p.x - p.x) * dir > -.5; }
         function clearance(p) {
             var dir = S.teams[p.team].dir, ty = p.y < CY ? 1.5 : PH - 1.5, tx = clamp(p.x + dir * 38, 6, PW - 6);
             if (AV_OUT) { var cu = avp('AV_CLI', 1.5) - avp('AV_CLW', 7) * RA(); ty = p.y < CY ? cu : PH - cu;
-                if (Math.abs(p.x - ownGoalX(p.team)) < (AV_OUT2 ? avp('AV_CLBX', 18) : 14) && Math.abs(p.y - CY) > 7 && RA() < avp('AV_CLB', AV_OUT2 ? .95 : .7)) { tx = ownGoalX(p.team) - dir * 4; ty = CY + (p.y < CY ? -1 : 1) * (GW / 2 + 4 + 8 * RA()); }      // [av] baskı altındaki savunmacı topu kale çizgisinin dışına (korner) atar
+                if ((!YZ || geriMecbur(p)) && Math.abs(p.x - ownGoalX(p.team)) < (AV_OUT2 ? avp('AV_CLBX', 18) : 14) && Math.abs(p.y - CY) > 7 && RA() < avp('AV_CLB', AV_OUT2 ? .95 : .7)) { tx = ownGoalX(p.team) - dir * 4; ty = CY + (p.y < CY ? -1 : 1) * (GW / 2 + 4 + 8 * RA()); }      // [av] baskı altındaki savunmacı topu kale çizgisinin dışına (korner) atar
             }      // [av] AV_OUT: uzaklaştırma kenara — yarıya yakını taç çizgisinin dışına (gerçekte taçların çoğu uzaklaştırma ve kaçan toptan)
             if (AV_OUT2 && p.kOut === S.t) { tx = clamp(p.x + dir * (6 + 12 * RB()), 3, PW - 3); ty = p.y < CY ? -2 - 3 * RB() : PH + 2 + 3 * RB(); S.dbg.o2k = (S.dbg.o2k || 0) + 1; }      // [av2] taça atma
             var tf = .8 + hyp(tx - p.x, ty - p.y) / 24, fo = footFor(p, tx - p.x, ty - p.y, false, nearestOpp(p).d, false);
@@ -1195,7 +1213,7 @@
                 var missP = clamp(DEC_MISS * decK(p), 0, .55);
                 if (R() < missP) {
                     var sortedOpts = opts.slice().sort(function (x, y) { return y.ev - x.ev; });
-                    var pool = sortedOpts.slice(1, Math.min(sortedOpts.length, 5)).filter(function (o) { return !isOffside(o.q, p.x); });   // ofsayttaki oyuncu "yanlışlıkla" seçilmez - bu OFFS_MISS'in işi
+                    var pool = sortedOpts.slice(1, Math.min(sortedOpts.length, 5)).filter(function (o) { return !isOffside(o.q, p.x) && (!YZ || o.pr >= Math.min(.72, best.pr * .85)); });   // ofsayttaki oyuncu "yanlışlıkla" seçilmez - bu OFFS_MISS'in işi
                     if (pool.length) passTarget = pool[Math.floor(R() * pool.length)];
                 }
             }
@@ -1477,6 +1495,20 @@
             if (AIR_TGT && B.high) {      // [air] yüksek top: inişe yetişebilen tam iniş noktasına, iniş anına koşar (yetişemeyen inişten sonraki yörüngeye bakar)
                 var tL = Math.max(0, B.high.tLand - S.t), dxh = B.high.x - p.x, dyh = B.high.y - p.y, dh = hyp(dxh, dyh) || .001, awh = Math.max(0, -(p.vx * dxh + p.vy * dyh) / dh);
                 if (dh + awh * awh / p.acc <= vI * spd * Math.max(0, tL - react) + slack) { p.tInt = tL; p.ix = B.high.x; p.iy = B.high.y; return; }
+            }
+            /* [v215] YZ: yol noktaları .2 sn aralıklıdır (hızlı topta ~3 m): aradaki en yakın yer atlanıyor, alıcı 1 m yanından geçen topa yetişemez sanılıp topun duracağı uzak
+               noktaya koşuyordu. Topun sahibi takım ara noktalara da bakar; ucu ucuna kaçan topa (açık < 1,1 m) uzanır. */
+            if (YZ && !opp && RCH) {
+                var bA = 9, bT = 0, bX = 0, bY = 0, bL = S.pass && S.pass.to === p ? 1.1 : .7;
+                for (i = i0; i <= trajEnd; i++) for (var ai = 0; ai < (i < trajEnd && i < 15 ? 4 : 1); ai++) {
+                    var af = ai / 4, t1 = traj[i], t2 = traj[Math.min(trajEnd, i + 1)], zx = t1[2] + (t2[2] - t1[2]) * af; if (BALL3D && zx > BL_CTRLZ && !(B.high && i === i0 && !ai)) continue;
+                    var at = (i + af) * .2, ax = t1[0] + (t2[0] - t1[0]) * af, ay = t1[1] + (t2[1] - t1[1]) * af, adx = ax - p.x, ady = ay - p.y, ad = hyp(adx, ady) || .001, aw = Math.max(0, -(p.vx * adx + p.vy * ady) / ad), yan = Math.abs(p.vx * ady - p.vy * adx) / ad;
+                    var ac = ad + aw * aw / p.acc + Math.max(0, yan - 2) * .15 - kosYol((p.vx * adx + p.vy * ady) / ad, vI * avp('AV_RCI', .92), p.acc, at);
+                    if (ac <= .25) { if (bA < bL && at > bT + .5) break; p.tInt = at; p.ix = ax; p.iy = ay; return; }
+                    if (ac < bA) { bA = ac; bT = at; bX = ax; bY = ay; }
+                }
+                if (bA < bL) { p.tInt = bT; p.ix = bX; p.iy = bY; return; }
+                p.ix = traj[trajEnd][0]; p.iy = traj[trajEnd][1]; p.tInt = 40 + hyp(p.x - p.ix, p.y - p.iy) / p.maxV; return;
             }
             for (i = i0; i <= trajEnd; i++) {
                 if (BALL3D && traj[i][2] > BL_CTRLZ && !(B.high && i === i0)) continue;      // [ball] bu noktada top alınamayacak yükseklikte
@@ -1794,6 +1826,9 @@
         function gkReact(g) { return clamp(GK_REACT - .003 * ((g.a.gk_ref != null ? g.a.gk_ref : g.a.gk) - 75), .15, .4); }
         function relaxT(p, ch) {
             var o = ch[1 - p.team], m = o ? o.tInt - p.tInt : 9;
+            if (YZ && p.tInt < 6) {      // [v215] yavaşlama yalnız gerçekten vakti varsa: eskiden hızlanma payı hesaba katılmıyor, alıcı topun yanından geçmesini izliyordu
+                var rx = p.ix - p.x, ry = p.iy - p.y, rd = hyp(rx, ry); if (rd > .25 && kosYol((p.vx * rx + p.vy * ry) / rd, p.maxV * .7, p.acc * .5, p.tInt - .35) < rd) return 0;
+            }
             return m > 1 && p.tInt > .4 && p.tInt < 6 ? p.tInt : 0;
         }
         function assignTargets() {
@@ -2044,7 +2079,7 @@
                 else if (!urgent) { if (p.idle && d < MV_DEAD * 1.8) d = 0; else if (d < MV_DEAD && sp < 1.2) { p.idle = true; d = 0; } else p.idle = false; } else p.idle = false;
                 var brk = (PM ? (avp('AV_HB0', 3.4) + avp('AV_HB1', .2) * sp) * PM.brk * (1 - avp('AV_HFA', .6) * (1 - p.stam)) : MV_BRK * (.9 + .1 * p.stam)) * (FATIGUE ? 1 - .5 * FT_AA * p.anaD : 1);      // [v190] AV_PHY: fren hızla artar (Metrica p99,5: 1 m/sn'de 3,5, 7 m/sn'de 5,2 m/sn²)
                 var want = Math.min(maxV * p.sf * (p.stunT > S.t ? .35 : 1) * (PK && p.stagT > S.t ? .7 : 1), Math.sqrt(2 * brk * (MV_ARRS && !(!live || own || (S.pass && S.pass.to === p) || hyp(p.tx - B.x, p.ty - B.y) < MV_ARRB) ? MV_ARRS : MV_ARR) * d), d / .25);      // [dinamik] topa yakin hedef (pres, kovalama, pas karsilama) ve top sahibi sert; uzaktaki yerlesim / geri donus / kosu bitisi yumusak varir
-                if (p.relax > 0) want = Math.min(want, Math.max(2, d / p.relax * 1.15));      // [ais] topa tam zamanında varır
+                if (p.relax > 0) want = Math.min(want, Math.max(2, YZ ? d / Math.max(.2, p.relax - .3) * 1.15 : d / p.relax * 1.15));      // [ais] topa tam zamanında varır
                 if (FATIGUE && FT_PACE && !urgent && live) want = Math.min(want, p.maxV * (FT_AHI + (1 - FT_AHI) * clamp((p.ana - .8) / .2, 0, 1)));      // [fatigue] tempo ayarı: depo dolana dek kritik hızın altında
                 var mx = d > .05 ? dx / d : 0, my = d > .05 ? dy / d : 0;
                 // gövde yönü: koşarken hareket yönüne; yavaşken ya da kısa ayarlamada (top sahibi değilse) topa bakar → geri / yan adım
@@ -2320,6 +2355,7 @@
                     if (S.refLog && scorer && !owng) S.refLog.push({ goal: 1, t: S.t, mo: asst != null ? la.mo : -9, pen: !!(S.shot && S.shot.pen) });
                     var goalNow = function (vrX) {
                     if (vrX) emit('VAR', vrX.ev);
+                    if (S.hc && !(S.shot && S.shot.hmK)) { var gkU = gkOf(1 - atkTm); if (gkU && !gkU.off && Math.abs(gkU.x - goalLine) < 9) hcL('uzan', gkU, { tq: 0 }); }      // [v215] sapan / kafayla giren topta da kaleci uzanır (yalnız görüntü kaydı)
                     S.teams[atkTm].score++;
                     if (S.shot && S.shot.force) S.forceGoal = null;
                     S.lastAst = null;
@@ -2344,7 +2380,7 @@
                 }
                 if (S.shot) { S.shot.off = true; emit('OFF', { team: S.shot.team, p: S.shot.shooter.id, meta: { xg: S.shot.xg } }); }
                 var defTm = 1 - atkTm;
-                if (AV_OUT2 && S.shot && S.shot.team === atkTm && B.last === S.shot.shooter && !S.shot.on && RB() < avp('AV_SDC', AV_CLK ? .2 : .8)) {      // [av2] AV_OUT2: auta giden şut yoldaki savunmacıdan sekip kornere (kale çizgisini savunmacı geçirdi)
+                if (AV_OUT2 && S.shot && S.shot.team === atkTm && B.last === S.shot.shooter && !S.shot.on && RB() < (YZ ? 0 : avp('AV_SDC', AV_CLK ? .2 : .8))) {      // [av2] AV_OUT2: auta giden şut yoldaki savunmacıdan sekip kornere (kale çizgisini savunmacı geçirdi)
                     var sdx = null, sdd = avp('AV_SDR', 3.5); for (var si2 = 0; si2 < 22; si2++) { var sq = S.players[si2]; if (sq.team !== defTm || sq.off || sq.role === 'GK') continue; var sdq = segDist(sq.x, sq.y, S.shot.ox, S.shot.oy, px, py); if (sdq < sdd) { sdd = sdq; sdx = sq; } }
                     if (sdx) { B.last = sdx; S.lastTeam = defTm; S.dbg.a2d = (S.dbg.a2d || 0) + 1; }
                 }

@@ -43,6 +43,7 @@
     function gecikme() { return DL.on && S.sim && S.ring && S.ring.n ? (S.ring.n - 1 - dlFa(S.ring, dlLo(), S.ring.n - 1, DL.dT)) * DT : 0; }      // [v208] görüntü simülasyondan kaç sn geride (hakem kararı penceresi, pozisyon görüntüye ulaşınca açılır)
     function dlFlush(all) {      // goruntu saatine gelen olaylar (gol/kart/VAR duraklamasi baslarsa durur)
         var q = DL.q;
+        if (!all) for (var j = 0; j < q.length; j++) if (q[j].type === 'HALFTIME') { var ht = q[j].t - 4 * DT; if (DL.dT < ht) break; DL.dT = ht; DL.ht = q[j].t + 2 * DT; for (; j >= 0; j--) if (q[j].t > ht) q[j].t = ht; break; }      // [v215] ilk yarı biter bitmez takımlar kayıtta ikinci yarının dizilişine geçer: görüntü o kareye varmadan devre sahnesi başlar (eskiden 2 sn ikinci yarı dizilişi görünüyordu)
         while (q.length && (all || !S.hold)) { var e = q[0]; if (!all && e.t - DT > DL.dT + 1e-6) break; q.shift(); var of0 = S.clkOff || 0, of1 = offAt(e.t); try { S.clkOff = of1; handle(e); } catch (x) { warn('olay ' + e.type, x); } S.clkOff += of0 - of1; }
     }
     function dlOff() { if (!DL.on) return; DL.on = 0; dlFlush(true); DL.fz = 0; if (S.sim) DL.dT = S.sim.t; }
@@ -1118,7 +1119,7 @@
                 S.hold = null; S.last = performance.now();
             };
             /* [v186] TV akışı: GOL bandı kalkınca kamera sevinçteki golcü ve arkadaşlarında kalır (sevinç → tekrar → santra); eskiden bant kalkar kalkmaz tekrar başlıyordu, sevinç görünmüyordu */
-            var cm = S.skip || G.__abLive ? 0 : S.preset >= 4 ? 900 : S.preset >= 2 ? 1500 : 2300;
+            var cm = S.skip || G.__abLive ? 0 : S.preset >= 4 ? 900 : S.preset >= 2 ? 2200 : 4300;      /* [v215] takım arkadaşları golcüye varıp birlikte sevinene dek */
             if (cm > 0 && !own) setTimeout(go, cm); else go();
         });
     }
@@ -1790,7 +1791,7 @@
         var H = HMX.H; if (!sim.hc) sim.hc = []; H.it(sim, sim.hc); sim.hc.length = 0; HMX.k[o % RING] = H.n - 1;
         if (HMX.ev > sim.events.length) HMX.ev = 0;
         var gl = null; for (; HMX.ev < sim.events.length; HMX.ev++) { var e = sim.events[HMX.ev]; if (e.type === 'GOAL') gl = e; if (e.type === 'FOUL' && e.p2 >= 0) H.dus(e.p2); }
-        if (sim.mode === 'dead' && sim.dead && sim.dead.afterGoal && H.O.length && H.O[H.O.length - 1].k0 === H.n - 1) { var gm = gl && gl.meta || {}; H.sevinc({ c: gl ? gl.p : -1, tm: gl ? gl.team : 1 - (sim.dead.team | 0), kendi: !!gm.own, x: gl && gl.x != null ? gl.x : sim.ball.x, y: gl && gl.y != null ? gl.y : PH / 2, tohum: gl ? gl.t : 1 }); }      // gol: top ağa girip durulana, oyuncular yavaşlayana dek
+        if (sim.mode === 'dead' && sim.dead && sim.dead.afterGoal && H.O.length && !H.O[H.O.length - 1].sv && H.O[H.O.length - 1].k0 === H.n - 1) { H.O[H.O.length - 1].sv = 1; var gm = gl && gl.meta || {}; H.sevinc({ c: gl ? gl.p : -1, tm: gl ? gl.team : 1 - (sim.dead.team | 0), kendi: !!gm.own, x: gl && gl.x != null ? gl.x : sim.ball.x, y: gl && gl.y != null ? gl.y : PH / 2, tohum: gl ? gl.t : 1 }); }      // gol: top ağa girip durulana, oyuncular yavaşlayana dek
     }
     function hmT(fa) { var n1 = S.ring.n - 1, i = Math.max(0, Math.min(n1, Math.floor(fa))), f = fa - i, a = HMX.k[i % RING]; return (a + Math.max(0, f)) * DT; }
     /* kurgu buradan kesebilir mi: ölü topta top durulduktan sonra ve atıştan önce, canlıda yakında şut / duran top yokken */
@@ -1830,6 +1831,7 @@
                 if (bek && HMX.gT >= 0) bek = 0;
                 if (bek) {
                     var tip = hd === 'v7ht' && V7.half ? 'tunel' : 'dur'; if (HMX.D && HMX.dTip === 'dur' && tip === 'tunel') { HMX.D = null; }
+                    if (!HMX.D && DL.on) { var T9 = hmT(Math.max(0, dlFa(S.ring, dlLo(), S.ring.n - 1, DL.dT))); if (Math.abs(T9 - HMX.T) > 1) { HMX.T = T9; H.kesme(T9); H.an(T9); } }      // [v215] kurgu geçişi doğrudan bir beklemeye indi: dal, geçişten önceki (halkadan silinmiş) andan değil ekrana gelen andan ayrılır
                     if (!HMX.D && HMX.w > .5) hmDal(tip, tip === 'tunel' ? { x: PW / 2 + 1, y: PH + 4.6, es: V7.half.fin ? V7.half.pair : null } : {});
                     var D = HMX.D; if (D) { if (S.running || hd) HMX.dT += dt; if (HMX.dT > (D.n - 1) * DT - 1.9 && D.n - D.sahne().k0 < 420) D.sur(25); D.hak = H.hak; if (!D.an(HMX.dT)) { HMX.D = null; HMX.w = 0; return 0; } w1 = 1; T = HMX.T; } else w1 = 0;
                 } else if (HMX.D) hmDalBit(0);
@@ -1868,7 +1870,7 @@
     function afterSteps() {
         var sim = S.sim;
         if (S.halfPending) {
-            S.halfPending = false; S.running = false; S.hold = 'half'; syncStats();
+            S.halfPending = false; S.running = false; S.hold = 'half'; if (DL.on && DL.ht > DL.dT) DL.dT = Math.min(sim.t, DL.ht); DL.ht = 0; syncStats();
             $('match-time').innerText = '45:00'; triggerHalfTime(45); return;
         }
         if (sim.finished) {
@@ -1944,7 +1946,7 @@
                 if (S.mtSid !== S.sid || !(S.ckS <= sim.t) || S.skip) S.ckS = sim.t; else { var ckG = sim.t - S.ckS; S.ckS += Math.min(ckG, Math.max(dt * 3, ckG * (1 - Math.exp(-dt / .7)))); }      // [v197] ölü topta sıçrayan maç saati ekranda akarak ilerler
                 var mtI = Math.floor(S.ckS * CK); if (mtI !== S.mtI || S.mtSid !== S.sid) { S.mtI = mtI; S.mtSid = S.sid; var mtT = fmt(S.ckS); setTxt($('match-time'), mtT); if (S.bhud) setTxt($('ab-hud-clock'), mtT); }   // [opt] yalnız saniye değişince (yayın HUD saati de aynı anda)
                 matchData.currentTimeMs = Math.max(1, Math.round(sim.t / SIM_TOTAL * matchData.totalDurationMs)); matchData.currentHalf = sim.half; matchData.lastSimulatedMinute = Math.floor(sim.t * CK / 60);
-                if (!DL.on || (!DL.q.length && DL.dT >= sim.t - 1e-6)) afterSteps();      // [v135] devre/mac sonu goruntu yetisince
+                if (KG.ph !== 2 && (!DL.on || S.halfPending || (!DL.q.length && DL.dT >= sim.t - 1e-6))) afterSteps();      // [v135] devre/mac sonu goruntu yetisince
             }
             var hz = S.hold === 'goal' || S.hold === 'var' || S.hold === 'card' || S.hold === 'v7ht', pf = hz && now - S.pumpAt > 900;             // simülasyon saati donmuşken satır aralığı gerçek zamanla (≥ 0,9 sn) ayarlanır
             if (hz) S.clkOff = (S.clkOff || 0) + dt * Math.max(.3, liveSpeed() * S.pace);                                       // [gk] başlamış plonjon/kalkış duraklamada havada donmasın
@@ -4706,7 +4708,7 @@
 
     G.ado2d = {
         setMode: setMode, mode: function () { return mode; }, active: function () { return mode === '2d'; }, running: function () { return mode === '2d' && S.running; },
-        sim: function () { return S.sim; }, state: S, _cr: function () { return CRD; },      // [carry] test kancası: görünen top durumu
+        sim: function () { return S.sim; }, state: S, _cr: function () { return CRD; }, _hm: function () { return HMX; }, _kg: function () { return KG; }, _dl: function () { return { on: DL.on, dT: DL.dT, fz: DL.fz, ht: DL.ht, q: DL.q.map(function (e) { return e.type; }), half: V7.half ? V7.half.t : null, vs: !!S.vs, gp: !!S.goalPend }; },      // [carry] test kancası: görünen top durumu
         _v188: function (o) { if (o) for (var k in o) if (k in V8B) V8B[k] = o[k]; return V8B; },      // [v188] A/B ölçümü
         // test/hata ayıklama: çizim beklemeden maçı belirtilen hızla oynat
         setSpeedFactor: function (v) { S.speed = v; S.raw = true; }, _tlog: function () { return S.tlog || []; }, _rp: function () { return S.rp; }, _rpFreeze: function (v) { S.rpFreeze = !!v; }, _gb: function () { return S.gb; },
