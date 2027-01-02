@@ -1,0 +1,12 @@
+/* NASA POWER (kamu verisi) günlük ölçümlerinden aylık ortalama: T2M_MAX/MIN, PRECTOTCORR, CLOUD_AMT, WS10M_MAX, RH2M; 2014-2023.
+   Kullanım: node tools/iklim/nasa_cek.js <önbellek klasörü>   (ağ gerekir, ~10 dk; kaldığı yerden sürer) → tools/iklim/normal.json
+   Her nokta 0,5° × 0,625° ızgaradadır. Ardından: node tools/iklim/uret.js */
+const fs=require('fs'),{execFile}=require('child_process'),S=require('./sehir.json'),O=process.argv[2];process.chdir(O);if(!fs.existsSync('pw'))fs.mkdirSync('pw');
+const P={};for(const k in S){const la=Math.round(S[k].lat*2)/2,lo=Math.round(S[k].lon/.625)*.625;P[la+'_'+lo]=[la,lo];}const L=Object.keys(P).filter(k=>!fs.existsSync('pw/'+k+'.json'));console.log('nokta',Object.keys(P).length,'kalan',L.length);let i=0,h=0;
+const al=u=>new Promise(z=>execFile('curl',['-s','-m','90',u],{maxBuffer:5e7},(e,s)=>z(s)));
+(async()=>{await Promise.all([1,2,3,4,5].map(async()=>{while(i<L.length){const k=L[i++],[la,lo]=P[k];let ok=0;for(let t=0;t<3&&!ok;t++){const s=await al(`https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M_MAX,T2M_MIN,PRECTOTCORR,CLOUD_AMT,WS10M_MAX,RH2M&community=AG&longitude=${lo}&latitude=${la}&start=20140101&end=20231231&format=JSON`);
+ try{const j=JSON.parse(s),q=j.properties.parameter;const A=Array.from({length:12},()=>({n:0,mx:0,mn:0,p:0,r1:0,r12:0,sn:0,cl:0,ac:0,bu:0,ws:0,w9:0,h:0,mx2:0,wy:0,wk:0}));let y0=0;for(const d in q.T2M_MAX){const a=A[+d.slice(4,6)-1],mx=q.T2M_MAX[d],mn=q.T2M_MIN[d],p=q.PRECTOTCORR[d],c=q.CLOUD_AMT[d],w=q.WS10M_MAX[d];if(mx<-90||p<0||c<0)continue;const y=p>=1?1:0;a.n++;a.mx+=mx;a.mn+=mn;a.mx2+=mx*mx;a.p+=p;a.r1+=y;a.r12+=p>=12?1:0;if(y&&(mx+mn)/2<1)a.sn++;a.cl+=c;if(c<35)a.ac++;if(c>70)a.bu++;a.ws+=w;if(w>=10)a.w9++;a.h+=q.RH2M[d];if(y&&y0)a.wy++;if(y0)a.wk++;y0=y;}
+  fs.writeFileSync('pw/'+k+'.json',JSON.stringify({el:j.geometry.coordinates[2],A}));ok=1;}catch(e){h++;await new Promise(z=>setTimeout(z,4000));}}}}));console.log('bitti hata',h);})();
+/* tek dosyada özet */
+process.on('exit',()=>{const o={};for(const f of fs.readdirSync('pw')){const p=JSON.parse(fs.readFileSync('pw/'+f));o[f.replace('.json','')]=[Math.round(p.el),p.A.map(a=>{const n=a.n,r=(x,k)=>Math.round(x*k)/k,m=a.mx/n;return [r(m,10),r(a.mn/n,10),r(Math.sqrt(Math.max(0,a.mx2/n-m*m)),10),r(a.r1/n,100),r(a.r12/Math.max(1,a.r1),100),r(a.ac/n,100),r(a.bu/n,100),r(a.w9/n,100),Math.round(a.h/n),r(a.wk?a.wy/a.wk:0,100)];})];}
+fs.writeFileSync(__dirname+'/normal.json','{'+Object.entries(o).map(([k,v])=>JSON.stringify(k)+':'+JSON.stringify(v)).join(',\n')+'}');});

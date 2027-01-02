@@ -145,7 +145,7 @@ function clxIndex(){if(!G||!G.s)return null;const ids=Object.keys(CLUBS);const k
   const alt=[...map.keys()].sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
   CLX={key,map,first,re:alt?clxRe(alt):null};return CLX;}
 function clubIdByName(n){const I=clxIndex();return I&&I.map?I.map.get(n)||null:null;}
-const CLX_SKIP='.tmk,button,a,input,textarea,select,option,label,svg,canvas,[data-act],[contenteditable],.plink,.clink,.ib-av,.msg-tag,.tab,.top,#tabs,.ng-id,.cp-hd h2,.cp-hd h3,.cp-name';
+const CLX_SKIP='.tmk,.hv-p,button,a,input,textarea,select,option,label,svg,canvas,[data-act],[contenteditable],.plink,.clink,.ib-av,.msg-tag,.tab,.top,#tabs,.ng-id,.cp-hd h2,.cp-hd h3,.cp-name';
 /* iOS 16.4 öncesi Safari geriye bakışı (?<!) desteklemez: yoksa sözcük başı kontrolü döngüde yapılır */
 const CLX_LB=(()=>{try{new RegExp('(?<!a)b');return true;}catch(e){return false;}})();
 function clxRe(alt){return new RegExp((CLX_LB?'(?<![\\p{L}\\p{N}])':'')+'('+alt+')(?![\\p{L}\\p{N}])','gu');}

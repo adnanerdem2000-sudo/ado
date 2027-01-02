@@ -264,6 +264,8 @@ game/parts/248_v213_giris_ekrani.js
 @z game/data/dil_en.js
 game/parts/249_v213_dil.js
 game/parts/250_v213_kaydirma.js
+@zy game/data/iklim.js
+game/parts/251_v214_saat_mevsim_hava.js
 game/parts/234_v198_topa_vur.js
 game/parts/150_takvim_ligin_gercek_takim_sayisina_gore.js
 game/parts/151_yonetim_tesis_stadyum_talepler.js

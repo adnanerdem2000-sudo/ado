@@ -29,7 +29,8 @@ function dilMotor(SOZ,AY){
   const sayi=s=>AY.sayi?AY.sayi(s):s;
   /* döner: [çeviri, bilinmeyen harf sayısı] */
   function cev(s,d){if(!HARF.test(s))return [sayi(s),0];const m=SON.get(s);if(m)return m;const r=ara(s,d);if(SON.size>6000)SON.clear();SON.set(s,r);return r;}
-  function ara(s,d){if(s.includes('\u2060')&&/^[\p{L}\u2060’'.-]+$/u.test(s.trim()))return [ek(s),0];const L0=s.length-s.trimStart().length,on=s.slice(0,L0),t=s.trim(),son=s.slice(L0+t.length),o=(x,n)=>[on+x+son,n];
+  function ara(s,d){if(s.includes('\u200b')){s=s.replace(/\u200b[^\u200b]+\u200b/g,z=>TAM.has(z)?'\u200b'+TAM.get(z)+'\u200b':z);if(/^\s*\u200b[^\u200b]+\u200b\s*$/.test(s))return [s,0];}/* şehir adı (251): yalnız işaretli anahtarla çevrilir */
+    if(s.includes('\u2060')&&/^[\p{L}\u2060’'.-]+$/u.test(s.trim()))return [ek(s),0];const L0=s.length-s.trimStart().length,on=s.slice(0,L0),t=s.trim(),son=s.slice(L0+t.length),o=(x,n)=>[on+x+son,n];
     let v=tam(t);if(v!==undefined)return o(sayi(v),0);if(KISA.test(t))return o(ek(t),0);
     if(AY.ozel){v=AY.ozel(t,x=>cev(x,d+1));if(v!=null)return o(v,0);}
     let mk=null,ms=1e9;const dene=(x,n)=>{if(n<ms){ms=n;mk=x;}return n===0;};

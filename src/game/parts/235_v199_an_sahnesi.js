@@ -20,8 +20,10 @@ function an3Kapat(){if(AN3.R)try{AN3.R.onLost=null;AN3.R.dispose();}catch(e){}if
 /* oyuncu görünüşü (012 / 016'daki alanlardan) */
 function an3Bak(e,i){const h=e.isC&&G&&G.p&&G.p.h?G.p.h*100:180+((e.hgt||1)-1)*83,m=clamp(h,163,203)/100;
   return {team:e.side==='us'?0:1,role:e.isGK?'GK':'MID',name:e.isC?PN():e.pname||'',h:m*100,w:22.4*(e.bld||1)*m*m,skc:f3Hex(e.skin),hcc:f3Hex(e.hs==='bald'?'#2a211c':e.hair),hs:F3_HS[e.hs]!=null?F3_HS[e.hs]:1,bd:e.bd==='full'?2:e.bd?1:0,ft:'R',bt:e.isC?krTas():null,db:{no:e.num}};}
+let an3Hava=null;
+function an3Gok(S){return havaSec(S.C.us&&S.C.us.id,S.C.opp&&S.C.opp.id,LASTCFG_WX&&!S.C.drill?LASTCFG_WX:S.wx,S.C.drill||typeof MR==='undefined'||!MR?0:MR.min);}
 function an3Mac(S){const R=AN3.R,us=S.all.find(e=>e.side==='us'&&!e.isGK)||S.hero,op=S.all.find(e=>e.side==='opp'&&!e.isGK),ku=us.kit,ko=op?op.kit:{shirt:S.C.opp.c1||'#223a7a',trim:S.C.opp.c2,shorts:'#20242c',socks:S.C.opp.c1},kt=k=>({p3:k.p3,shorts:k.shorts,socks:k.socks,trim:k.trim});
-  R.setHava(havaSec(S.C.us&&S.C.us.id,S.C.opp&&S.C.opp.id,S.wx));
+  an3Hava=an3Gok(S);R.setHava(an3Hava);
   R.setMatch({keep:1,cols:[ku.shirt,ko.shirt],names:[S.C.us.short||S.C.us.name,S.C.opp.short||S.C.opp.name],players:S.all.map(an3Bak),kits:[kt(ku),kt(ko)]});
   const n=S.all.length;AN3.S=S;AN3.n=n;AN3.ev=null;AN3.faz=S.phase;AN3.sev=0;AN3.boy='';AN3.clk+=10;S.all.forEach(e=>e._a3=null);
   AN3.V={x:new Float32Array(n),y:new Float32Array(n),fx:new Float32Array(n),fy:new Float32Array(n),bx:0,by:0,bz:0,owner:-1,rx:null,ry:null,rfx:0,rfy:1,ar:null,fo:null};
@@ -102,7 +104,7 @@ function an3Ciz(S,c){if(!an3Acik()||!an3Kur())return false;const R=AN3.R,W=MG.W,
     if(AN3.cv.hidden)AN3.cv.hidden=false;
     c.setTransform(MG.dpr,0,0,MG.dpr,0,0);c.clearRect(0,0,W,H);if(MG.shake>0.2)c.translate(sx,sy);
   }catch(e){console.warn('an 3B',e);an3Kapat();AN3.olu=1;camMode();return false;}
-  if(S.gates)drawGates(c);drawAim(c);drawParts(c);drawWeather(c);if(typeof mgDrawExtra==='function'){try{mgDrawExtra(c);}catch(e){}}
+  if(S.gates)drawGates(c);drawAim(c);drawParts(c);/* yağışı motor çizer */if(typeof mgDrawExtra==='function'){try{mgDrawExtra(c);}catch(e){}}
   drawOverlay(c);drawGoalFlash(c);an3Hiz();clearTimeout(AN3.T);AN3.T=setTimeout(an3Kapat,75000);return true;}
 /* cihaz yetişemiyorsa önce çözünürlük, sonra kalite iner; oyunun hızı görüntüden önemlidir */
 function an3Hiz(){const n=performance.now(),d=n-AN3.son;AN3.son=n;if(d>250||!AN3.dpr)return;AN3.yav+=(d-AN3.yav)*0.04;if(++AN3.kn<80||AN3.yav<26)return;AN3.kn=0;const q=AN3.R.quality().name;

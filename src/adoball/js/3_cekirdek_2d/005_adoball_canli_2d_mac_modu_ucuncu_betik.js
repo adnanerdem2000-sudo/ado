@@ -160,7 +160,7 @@
         var h = matchData.h, a = matchData.a; if (!h || !a) return;
         S.seed = newSeed();
         S.tac = G.__abTac ? [tacNorm(G.__abTac[0]), tacNorm(G.__abTac[1])] : [loadTac(h.name), loadTac(a.name)]; S.tacOk = [false, false]; S.tacOpen = false; { var tov = $('tac-overlay'); if (tov) { tov.hidden = true; tov.innerHTML = ''; } document.body.classList.remove('tac-open'); }
-        var sim = S.sim = Sim2D.create({ seed: S.seed, names: [h.name, a.name], curve: 'elite', roster: [teamRoster(h), teamRoster(a)], takers: [takers(h), takers(a)], spr: G.__abSpr || null, brainBase: G.__abNoBrainBase ? undefined : brainBase(), homes: G.__abHomes || undefined, tactics: S.tac });
+        var sim = S.sim = Sim2D.create({ seed: S.seed, weather: G.__abWx || undefined, names: [h.name, a.name], curve: 'elite', roster: [teamRoster(h), teamRoster(a)], takers: [takers(h), takers(a)], spr: G.__abSpr || null, brainBase: G.__abNoBrainBase ? undefined : brainBase(), homes: G.__abHomes || undefined, tactics: S.tac });
         S.sid = matchSessionId;
         S.eng2db = sim.players.map(function (p) { return p.db ? p.db.id : null; });
         S.db2eng = {}; S.eng2db.forEach(function (d, i) { if (d != null) S.db2eng[d] = i; });
@@ -2272,7 +2272,17 @@
         if (o.live) drawWallSpray();
         if (o.live) drawRefFx(v, o);
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        yagis2B();
         overlayCommon(o);
+    }
+    /* [v214] 2B görünümde yağış ve sis (3B'de motor çizer) */
+    function yagis2B() {
+        var k = G.__abGok, i, n, t, x, y; if (!k || !(k.yag || k.kar || k.sis > .5)) return;
+        if (k.sis > .5) { g.fillStyle = 'rgba(222,228,234,.22)'; g.fillRect(0, 0, W, H); return; }
+        t = performance.now() / 1000; n = Math.round(W * H / (k.kar ? 6500 : 5000)); g.save();
+        if (k.kar) { g.fillStyle = 'rgba(255,255,255,.10)'; g.fillRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,.85)'; for (i = 0; i < n; i++) { x = ((i * 97.3 + Math.sin(t + i) * 14) % W + W) % W; y = (i * 53.7 + t * 34 * (1 + i % 3 * .4)) % (H + 8) - 4; g.fillRect(x, y, 2, 2); } }
+        else { g.strokeStyle = 'rgba(206,224,255,.34)'; g.lineWidth = 1; g.beginPath(); for (i = 0; i < n * (.6 + k.yag * .8); i++) { x = ((i * 97.3 - t * 60) % W + W) % W; y = (i * 53.7 + t * 620) % (H + 16) - 14; g.moveTo(x, y); g.lineTo(x - 2.5, y + 11); } g.stroke(); }
+        g.restore();
     }
     function overlayCommon(o) {
         var sim = S.sim;
@@ -2655,6 +2665,12 @@
         st: { now: 0, v: null, cam: { mode: 'bcast', zoom: 1, replay: false, vs: false, dead: null, style: 'std' }, rings: null, ringN: 0, hasGround: false, tscale: 1, celeb: null, refPose: null, refCard: null, varOn: false, crowdPulse: 0, crowdSide: .5, carry: null, clock: null, ready: null, voff: null, hand: -1, noAct: false } };
     function hexC(h) { var c = RG.hex[h]; if (!c) c = RG.hex[h] = hexRGB(h); return c; }
     function ringPut(x, z, r, col, a) { var q = RG.arr[RG.n]; if (!q) q = RG.arr[RG.n] = { x: 0, z: 0, r: 0, col: null, a: 0 }; q.x = x; q.z = z; q.r = r; q.col = col; q.a = a; RG.n++; }
+    /* [v214] maçın havası ve saati: güneş maç ilerledikçe alçalır, projektörler yanar (gök durumunu oyun hesaplar: ADO_GOK(dakika)) */
+    function gokGun(R3, now, ilk) {
+        var P = window.parent, dk = Math.max(0, S.viewT || 0) * CK / 60; S.gokT = now + 1500; if (!R3.setHava) return;
+        if (P.ADO_GOK) { if (ilk || S.gokS !== S.sid || Math.abs(dk - (S.gokDk || 0)) > .6) { S.gokS = S.sid; S.gokDk = dk; var h = P.ADO_GOK(dk); if (h) { R3.setHava(h); return; } } else return; }
+        if (ilk && P.ADO_HAVA) R3.setHava(P.ADO_HAVA);
+    }
     function renderScene3D(v, o) {
         var R3 = S.r3, sim = S.sim, now = (o.live && S.fNow) || performance.now(), live = !!o.live,      // [v133] canli: rAF kare saati (sim ara degeriyle ayni saat, kamera titremez)
             i, j, p, key = S.sid + '|' + S.seed;
@@ -2663,9 +2679,10 @@
         if (S.r3t && !S.r3low) { var dtf = now - S.r3t; if (dtf < 250) { S.r3fs = (S.r3fs || 0) + 1; S.r3fsum = (S.r3fsum || 0) + dtf; if (S.r3fs >= 90) { var avg = S.r3fsum / S.r3fs; if (S.gfx === 'auto' && avg > 19 && effGfx() !== 'low') { S.gfxAuto = effGfx() === 'high' ? 'mid' : 'low'; applyGfx(); syncOptUI(); } else if (avg > 24 && dpr > 1) { S.r3low = true; S.r3size = ''; sync3dSize(); } S.r3fs = 0; S.r3fsum = 0; } } }
         S.r3t = now;
         if (S.r3key !== key) {
-            try { if (R3.setHava && window.parent.ADO_HAVA) R3.setHava(window.parent.ADO_HAVA); } catch (e) { }
+            try { gokGun(R3, now, 1); } catch (e) { }
             R3.setMatch({ cols: S.cols, players: buildR3Players(), names: S.tnames || [] }); S.r3key = key;
         }
+        if (live && now > (S.gokT || 0)) try { gokGun(R3, now); } catch (e) { }
         S.lastV = v; ZC = 1; try { refAk(v, live, now); } catch (e) { warn('hakem', e); } var hmw = 0; try { hmw = hmKur(v, live, now); } catch (e) { warn('hareket motoru', e); HMX.on = 0; HMX.w = 0; }      // [v208]
         g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
         var dd = (live && S.ov.dec) ? decCalc() : null, has = groundLayer(v, o, live, dd);

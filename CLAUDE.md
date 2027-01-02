@@ -3,7 +3,7 @@
 Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yorumlar ve commit mesajları da Türkçe.
 
 ## Derle ve test et
-- `bash build.sh` → `dist/futbol-kariyeri.html` (~15,23 milyon bayt, tek dosya; v213). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
+- `bash build.sh` → `dist/futbol-kariyeri.html` (~15,34 milyon bayt, tek dosya; v214). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
 - `node tools/mac_goz.js` ve `node tools/an_goz.js`: 3B görüntünün ölçümü (aşağıda “3B maçta görünen hareket”). `tools/mac3b.js` şu an çalışmıyor (“ABM hazır olmadı”).
 - `node tools/hareket_test.js [--tohum 3] [--sn 240] [--ayrinti]`: maçta görünen hareketin sayısal sınaması (ayak–top uzaklığı, ayak kayması, eklem ve top sıçraması, iç içe geçme); tarayıcısız, ~20 sn. Son satır HAREKET_OK.
 - `node tools/sahne_test.js [--tohum 1] [--ayrinti] [--motor eski_hareket.js]`: gol sevinci, kart, değişiklik, devre arası, sahneden dönüş ve “simülasyon beklerken görüntü yetişti” durumu; ayak kayması, sıçrama, ani hız değişimi. ~25 sn, son satır SAHNE_OK. (İki sınama `tools/iskelet_fk.js`'i paylaşır.)
@@ -121,6 +121,14 @@ Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yoru
 ## Transfer ekranı (v208)
 - Kullanıcı isteği: sade ve süzgeçli. `245_v208_transfer_ekrani.js`: Oyuncu ara (`trTabs`: Pazar, Serbest, İzlediklerim) · Görüşmeler (`viewTrc`) · Tüm transferler (`viewTrl`). Varsayılan liste bütçeye uygun ve gelmek isteyenlerdir; başka süzgeç “Filtrele” içine girer, dışarıya düğme sırası ekleme. Boş bölüm çizilmez.
 - `askPrice` pahalıdır (~0,3 ms): sıralama piyasa değeriyle yapılır, bedel yalnız gösterilecek satırlarda hesaplanır. Eski `trHTML`, `faHTML` ekranda kullanılmaz.
+
+## Saat, mevsim ve hava (v214)
+- `251_v214_saat_mevsim_hava.js`. Veri `IKL` (`src/game/data/iklim.js`, elle düzenleme): 613 şehrin yeri, saat dilimi ve aylık iklim normalleri (NASA POWER, 2014–2023), kulüp→şehir. Üretim: `tools/iklim/` (`sehir.json`, `kulup_sehir.json` → `nasa_cek.js` → `normal.json` → `node tools/iklim/uret.js`). Yeni kulüp eklenince `kulup_sehir.json`'a da yaz ve yeniden üret. Hava canlı hava durumu değildir; normallerden, tarihe ve konuma bağlı üretilir (aynı gün hep aynı, yakın şehirler benzer).
+- Hava için zar atma: gün `hvGun(s,ts)`, saat `hvSaat`, maç `hvMac(homeId,day)`, yerdeki kar `hvKar`, güneş `gunes(s,ts)`, mevsim `mevsim(s,ts)` (güney yarımkürede ters; tropikte yağmur/kurak). Maçta `S.wx` (096 `wxOf`) ve 3B ışık (`gokDurum(W,dk)`) aynı kaynaktandır.
+- Maç saati `macSaati(homeId,day,tür)`: oyunun kendi programı (gerçek fikstür saati değil). Şehir adı görünmez `U+200B` ile sarılıdır (Roma kulübü / Roma şehri çeviride ayrılır); karşılaştırırken `slice(1,-1)`, sözlük anahtarı da işaretlidir.
+- Oyun saati `GZ`/`G.gz`: gün 08:00'de başlar, ana sayfa açıkken ilerler, maçtan 1 saat önce durur; hiçbir şeyi engellemez, yalnız gökyüzü bandını (`gkGun`) yeniler, `render()` çağırma.
+- 3B: `R.setHava(ad | gokDurum nesnesi)` → `gokKur` (güneş yönü, renk, bulut, yağış, kar, mevsim çimi); yayın maçında `window.ADO_GOK(dk)` ile dakika ilerledikçe değişir (005 `gokGun`), anlarda 235 `an3Gok`. 2B görünümde yağış `yagis2B`. Kar varken top turuncudur.
+- Adoball simülasyonuna yalnız `wet`/`heavy` verilir (`__abWx`); `wind` ölçümde top hatası verdi (temassız top, saha dışı), düzeltmeden açma.
 
 ## Giriş ekranı, ayarlar, müzik (v213)
 - Giriş ekranı kullanıcının seçtiği “C” tasarımıdır (kulüp merkezi): `248_v213_giris_ekrani.js`, `body.grs`, sınıflar `grs-`. Aynı dosyadaki `AYR` tablosu Ayarlar sekmesidir (ses, müzik, dil, görünüm, oyun); yeni genel ayarı bu tabloya ekle, ayrı pencere açma.

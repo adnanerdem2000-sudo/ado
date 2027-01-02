@@ -1679,7 +1679,7 @@ html.alt-cubuk #tabsIn .tab .badge{position:absolute;top:-2px;right:18%}
 .jub-l{flex:1;overflow:auto;text-align:left;display:flex;flex-direction:column;gap:8px;min-height:200px;max-height:60vh}.jub-l p{margin:0;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.06);animation:jubIn .6s ease}.jub-l p.goal{background:rgba(76,195,138,.18);font-weight:700}.jub-l p.big{background:rgba(255,209,102,.14)}
 .jub-b{display:flex;gap:8px;justify-content:center;margin-top:12px}@keyframes jubIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .lg-tag{display:inline-block;margin-bottom:6px;padding:3px 9px;border-radius:999px;background:rgba(255,209,102,.2);font-size:12px;font-weight:700}
-.wx-band{display:flex;gap:12px;align-items:center}.wx-ic{font-size:30px}.wx-band>div{flex:1;min-width:0}.wx-band b{display:block}.wx-band small{display:block;color:var(--chalk-2,#c9d3e0);font-size:12px;margin-top:2px}
+
 .dd-k{text-align:center;letter-spacing:.25em;font-size:12px;color:#ff6b6b;margin:0;font-weight:800}
 .dd-clock{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:54px;font-weight:800;text-align:center;letter-spacing:.06em;color:#ffd166;text-shadow:0 0 18px rgba(255,209,102,.35)}.dd-clock.hot{color:#ff6b6b;animation:ddPulse 1s infinite}
 @keyframes ddPulse{50%{opacity:.6}}
@@ -3482,3 +3482,26 @@ html.alt-cubuk #tabsIn .tab.cont small{grid-column:1/-1;grid-row:2;font-size:11p
 /* v213: Türkçe dışındaki dillerde daha uzun kelimeler */
 html:not([lang=tr]).alt-cubuk #tabsIn .tab.cont b{font-size:12px;letter-spacing:0}
 html:not([lang=tr]).alt-cubuk #tabsIn .tab>span:not(.badge),html:not([lang=tr]).alt-cubuk #tabsIn .tab.cont small{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+/* v214: saat, mevsim ve hava — ana sayfadaki gökyüzü, hava durumu penceresi */
+.gk-b{position:relative;display:block;width:100%;height:98px;padding:0;border:0;border-radius:16px;overflow:hidden;text-align:left;color:#fff;cursor:pointer;background:#31506e;font:inherit}
+.gk-b:focus-visible{outline:3px solid var(--gold,#f2c14e);outline-offset:2px}
+.gk-s,.gk-s svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.gk-y{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:10px 14px;background:linear-gradient(90deg,rgba(6,14,26,.66),rgba(6,14,26,.42) 46%,rgba(6,14,26,0) 78%)}
+.gk-u{display:flex;align-items:baseline;gap:9px;white-space:nowrap}
+.gk-t{font-family:var(--f-display);font-size:30px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.gk-d{font-size:18px;font-weight:700}.gk-k{font-size:13px;opacity:.92;overflow:hidden;text-overflow:ellipsis}
+.gk-a,.gk-m{font-size:12.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gk-a{display:flex;align-items:center;font-weight:600}.gk-a i{flex:none;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.gk-m{opacity:.95}
+@keyframes gk-yag{to{transform:translate(-32px,128px)}}
+@keyframes gk-kar{50%{transform:translate(9px,54px)}to{transform:translate(-4px,112px)}}
+@media (prefers-reduced-motion:reduce){.gk-s svg *{animation-play-state:paused!important}}
+.hv-p h3{margin:2px 0 4px}.hv-p .sub-h{margin:14px 0 6px}.hv-h{display:grid;grid-template-columns:repeat(auto-fit,minmax(38px,1fr));gap:4px;margin:12px 0}
+.hv-h div,.hv-g div{display:flex;flex-direction:column;align-items:center;gap:3px;font-variant-numeric:tabular-nums}
+.hv-h span,.hv-g span{font-size:20px;line-height:1.2}.hv-h small,.hv-g small{font-size:12px;opacity:.75}
+.hv-g{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:8px 0 12px}
+.hv-m{display:flex;flex-direction:column;gap:3px;margin:6px 0 12px;font-size:13.5px}
+.hv-n{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 14px}
+.hv-n div{display:grid;grid-template-columns:auto 1fr auto;gap:2px 7px;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(127,140,160,.13);font-size:13px}
+.hv-n div.on{outline:2px solid var(--acc,#6aa3e8)}.hv-n i{width:9px;height:9px;border-radius:50%}.hv-n small{grid-column:2/-1;opacity:.75}
