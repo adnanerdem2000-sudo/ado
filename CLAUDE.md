@@ -3,10 +3,11 @@
 Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yorumlar ve commit mesajları da Türkçe.
 
 ## Derle ve test et
-- `bash build.sh` → `dist/futbol-kariyeri.html` (~15,34 milyon bayt, tek dosya; v214). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
+- `bash build.sh` → `dist/futbol-kariyeri.html` (~15,37 milyon bayt, tek dosya; v215). Son satır `SYNTAX_OK` değilse hata mesajı kaynak dosya:satır verir. Boyut sınırı derlemede denetlenir: 15,5 milyon baytta UYARI, 16.000.000 baytı aşarsa derleme başarısız (artifact sınırı).
 - `node tools/mac_goz.js` ve `node tools/an_goz.js`: 3B görüntünün ölçümü (aşağıda “3B maçta görünen hareket”). `tools/mac3b.js` şu an çalışmıyor (“ABM hazır olmadı”).
 - `node tools/hareket_test.js [--tohum 3] [--sn 240] [--ayrinti]`: maçta görünen hareketin sayısal sınaması (ayak–top uzaklığı, ayak kayması, eklem ve top sıçraması, iç içe geçme); tarayıcısız, ~20 sn. Son satır HAREKET_OK.
 - `node tools/sahne_test.js [--tohum 1] [--ayrinti] [--motor eski_hareket.js]`: gol sevinci, kart, değişiklik, devre arası, sahneden dönüş ve “simülasyon beklerken görüntü yetişti” durumu; ayak kayması, sıçrama, ani hız değişimi. ~25 sn, son satır SAHNE_OK. (İki sınama `tools/iskelet_fk.js`'i paylaşır.)
+- `node tools/gol_test.js --tohum 5 --sn 50 [--ayrinti] [--iz] [--resim x.jpg --yakin | --kaleci]` gerçek maçta gol → sevinç → tekrar → santra → devre arası zincirini oynatır: gövdeden kopan ayak, takılan maç. Son satır GOLTEST_OK. **Maç görüntüsüne dokunan her değişiklikten sonra en az 4 tohumla (paralel) çalıştır**; tohumlar birebir tekrarlanmaz, “örnek yok” çıkarsa başka tohum dene.
 - `node tools/kaydirma_test.js [--sn 45] [--yuk 740] sihirbaz td oyuncu bsk` her ekranda seçim yapar, dokunulan öğe yerinden kayarsa söyler; son satır KAYDIRMA_OK (profilleri ikişer çalıştır).
 - `node tools/kariyer_sim.js <profil> --sezon 2 --dk 25 [--rapor x.json]` çok sezonluk kariyer simülasyonu (maçlar klasik motorla görüntüsüz); son satır SIM_OK.
 - `node tools/an_test.js [--n 60] [--sc f_ceza,…] [--oz 70] [--sut 0.75] [--file eski.html]` futbolcu anlarını (pozisyon modu) bir bota oynatır: sonuç dağılımı, şut/kurtarış oranları, top ışınlanması; `--fizik` top fiziği sınamaları; `--akis [--hz 90] [--ciz]` ekranda çizilen konumları kare kare ölçer (titreme, iç içe geçme, ani dönüş; `--n 3` ile ~12 sn). Fizik ya da yapay zekâ değişince eski derlemeyle karşılaştır. Son satır ANTEST_OK (~20 sn).
@@ -121,6 +122,12 @@ Kullanıcıyla her zaman Türkçe konuş. Oyun Türkçe; arayüz metinleri, yoru
 ## Transfer ekranı (v208)
 - Kullanıcı isteği: sade ve süzgeçli. `245_v208_transfer_ekrani.js`: Oyuncu ara (`trTabs`: Pazar, Serbest, İzlediklerim) · Görüşmeler (`viewTrc`) · Tüm transferler (`viewTrl`). Varsayılan liste bütçeye uygun ve gelmek isteyenlerdir; başka süzgeç “Filtrele” içine girer, dışarıya düğme sırası ekleme. Boş bölüm çizilmez.
 - `askPrice` pahalıdır (~0,3 ms): sıralama piyasa değeriyle yapılır, bedel yalnız gösterilecek satırlarda hesaplanır. Eski `trHTML`, `faHTML` ekranda kullanılmaz.
+
+## Maç, plan ekranları ve olay sıklığı (v215)
+- Maç yapay zekâsı (000) `YZ` anahtarıyladır: `opts.params.YZ===0` v214 davranışıdır, karşılaştırmada kullan. Hedef (maç başı): ~3 gol, 25 şut, 10 korner, %80 pas.
+- `hareket.js` adım planı yol kesmesini (`kirQ`: devre dizilişi, santra) aşamaz; kesmede bitirilen plan `kg` ile oradan sürer. Tekrar ve sahneden dönüşte planı `geriSar`/`yenHedef` tazeler. Devre bitişi, diziliş değişmeden 4 adım önce işlenir (005 `dlFlush`, `DL.ht`). Kaleci yatay uçar; gol sevincinde 5–8 arkadaş golcüye koşar.
+- Plan ekranları `252_v215_plan_ve_taktik.js`, sınıflar `p15-`: sezon öncesi planı (bölüm satırları + seçenekler + altta beklenen sonuç), taktik (açılır listeler + Diziliş · Talimatlar · Analiz · Kayıtlı), maç hazırlığı (Rakip · Özel plan · Duran toplar). Kullanıcı isteği: futbol menajerliği oyunu düzeni, düğme duvarı yok; yeni seçenek var olan bölüme satır olarak eklenir. `sz172Ok` düğmesinde `data-auto="1"` kalmalı (sınamalar basar).
+- Küçük olaylar `253_v215_olay_seyreltme.js`: kullanıcı isteği “her gün bir şey olmasın”. Hayat olayları (EVENTS) ortak hakla en az 38 gün arayla; cevap istemeyen haberler dört haftada bir “Kısa notlar”da (`SY_NOT`); tekrarlayan istekler `SY_ARA`/`SY_TEK` aralıklarıyla. Yeni küçük haber eklerken bu tablolara yaz. Başkan ve SD haftada 1–2 karar alır (201 `want`).
 
 ## Saat, mevsim ve hava (v214)
 - `251_v214_saat_mevsim_hava.js`. Veri `IKL` (`src/game/data/iklim.js`, elle düzenleme): 613 şehrin yeri, saat dilimi ve aylık iklim normalleri (NASA POWER, 2014–2023), kulüp→şehir. Üretim: `tools/iklim/` (`sehir.json`, `kulup_sehir.json` → `nasa_cek.js` → `normal.json` → `node tools/iklim/uret.js`). Yeni kulüp eklenince `kulup_sehir.json`'a da yaz ve yeniden üret. Hava canlı hava durumu değildir; normallerden, tarihe ve konuma bağlı üretilir (aynı gün hep aynı, yakın şehirler benzer).

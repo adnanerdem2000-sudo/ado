@@ -149,7 +149,7 @@ function rlDay(){rlPurge();const R=rlRoll();if(isBsk()){bk172();rlSync();}else{t
   const dw=wdOf(today());if(dayType(G.s.day)==='mac'||dayType(G.s.day)==='kupa')return;
   /* acil kararlar her gün */
   const urgent=isBsk()?rlBskUrgent():rlSdUrgent();if(urgent){urgent.acil=1;v155Push(urgent);return;}
-  const want=(R.n<1&&dw>=1)||(R.n<2&&dw>=3)||(R.n<3&&dw>=5);if(!want)return;
+  const want=(R.n<1&&dw>=1)||(R.n<2&&dw>=4&&rlWk()%2===0);/* v215: haftada 1–2 karar (eskiden 3) */if(!want)return;
   const g=isBsk()?rlBskPool():rlSdPool(),x=rlPick(g);if(!x)return;rlMk(x.id);const ev=x.f();if(ev)v155Push(ev);}
 
 /* ---------- başkan: acil ---------- */
